@@ -114,12 +114,23 @@ public sealed partial class PantryGameplay
             }
             boardTextureDirty = false;
         }
-        GUI.DrawTexture(area, boardTexture);
+        const int strips = 48;
+        for (var strip = 0; strip < strips; strip++)
+        {
+            var top = strip / (float)strips;
+            var bottom = (strip + 1f) / strips;
+            var scale = BoardDepthScale((top + bottom) * 0.5f);
+            var stripWidth = area.width * scale;
+            var bounds = new Rect(area.center.x - stripWidth * 0.5f, area.y + area.height * top,
+                stripWidth, area.height / strips + 0.5f);
+            GUI.DrawTextureWithTexCoords(bounds, boardTexture,
+                new Rect(0, 1f - bottom, 1, 1f / strips), true);
+        }
         foreach (var cell in boardOverlays)
         {
             var position = CellPosition(cell);
             var span = pixelRules[cell] == PixelRule.Big ? 2f * CellPitch : CellPitch;
-            var bounds = new Rect(position.x, position.y, span, span);
+            var bounds = new Rect(position.x, position.y, span * BoardDepthScale((position.y - area.y) / area.height), span);
             DrawMapArt(cell, bounds);
             if (IsReferenceBoard && pixelHp[cell] > 1)
                 GUI.Label(bounds, pixelHp[cell].ToString(), centerStyle);

@@ -2,28 +2,9 @@ using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
-    private static readonly Vector2 NestPosition = new Vector2(200, 435);
     private GUIStyle levelBadgeStyle;
     private bool settingsOpen;
     private float settingsOpenedAt;
-
-    private static void DrawNest()
-    {
-        if (Event.current.type != EventType.Repaint)
-            return;
-        for (var row = -12; row <= 12; row++)
-        {
-            var halfWidth = Mathf.Floor(22f * Mathf.Sqrt(1f - row * row / 169f));
-            Fill(new Rect(NestPosition.x - halfWidth, NestPosition.y + row, 2 * halfWidth, 1),
-                row > 6 ? Toast : BoardRim);
-        }
-        for (var row = -9; row <= 8; row++)
-        {
-            var halfWidth = Mathf.Floor(18f * Mathf.Sqrt(1f - row * row / 100f));
-            var soil = Color.Lerp(Ink, BoardRim, (row + 9) / 34f);
-            Fill(new Rect(NestPosition.x - halfWidth, NestPosition.y + row, 2 * halfWidth, 1), soil);
-        }
-    }
 
     private void OpenSettings()
     {

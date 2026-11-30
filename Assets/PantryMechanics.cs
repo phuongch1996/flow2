@@ -13,7 +13,7 @@ public sealed partial class PantryGameplay
     private enum BlockRule
     {
         Normal, Hidden, Frozen, Locked, Wrapped, Linked, Swap, Switch, Curse,
-        Cursed, Merge, Auto, Archer, Fire, Rescue, Pipe
+        Cursed, Merge, Auto, Archer, Fire, Rescue, Pipe, Clamp
     }
 
     private enum PixelRule
@@ -200,8 +200,31 @@ public sealed partial class PantryGameplay
     private bool CanTransferBlock(int lane, int index)
     {
         if (levelCleared || index < 0 || index >= pending[lane].Count ||
-            index >= PantryLevelCatalog.BlockRows || FindOpenBay() == Empty)
+            index >= PantryLevelCatalog.BlockRows)
             return false;
+        var selected = pending[lane][index];
+        if (selected.Rule == BlockRule.Clamp)
+            return index == 0 && lockedClampBays > 0;
+        if (FindOpenBay() == Empty)
+            return false;
+        if (selected.HasSwitch && !selected.SwitchOpen)
+            return false;
+        if (selected.FrozenRemaining > 0)
+            return false;
+        if (selected.LockCount > 0)
+            return false;
+        if (selected.InPipe && index > 0)
+            return false;
+        if (selected.LinkGroup != 0)
+        {
+            var linkedLane = lane == 0 ? 1 : 0;
+            return index == 0 && HasTwoOpenBays() && pending[linkedLane].Count > 0 &&
+                pending[linkedLane][0].LinkGroup == selected.LinkGroup &&
+                pending[linkedLane][0].FrozenRemaining == 0 &&
+                pending[linkedLane][0].LockCount == 0 &&
+                (!pending[linkedLane][0].HasSwitch || pending[linkedLane][0].SwitchOpen) &&
+                !pending[linkedLane][0].InPipe;
+        }
         switch (pending[lane][index].Rule)
         {
             case BlockRule.Pipe: return index == 0;
@@ -223,8 +246,6 @@ public sealed partial class PantryGameplay
 
     private bool HasPlayableBlock(bool includeWaitingRows)
     {
-        if (FindOpenBay() == Empty)
-            return false;
         var rows = includeWaitingRows ? PantryLevelCatalog.BlockRows : 1;
         for (var lane = 0; lane < pending.Length; lane++)
             for (var row = 0; row < rows && row < pending[lane].Count; row++)
@@ -254,7 +275,13 @@ public sealed partial class PantryGameplay
     {
         var block = pending[lane][index];
         pending[lane].RemoveAt(index);
-        if (block.Rule == BlockRule.Linked)
+        if (block.LinkGroup != 0)
+        {
+            var partnerLane = lane == 0 ? 1 : 0;
+            PlaceWorkerBlock(pending[partnerLane][0]);
+            pending[partnerLane].RemoveAt(0);
+        }
+        else if (block.Rule == BlockRule.Linked)
         {
             var partnerLane = 1 - lane;
             PlaceWorkerBlock(pending[partnerLane][0]);
@@ -275,6 +302,19 @@ public sealed partial class PantryGameplay
 
     private void OnBlockDispatched(int lane, BlockRule rule)
     {
+        if (IsReferenceBoard)
+        {
+            foreach (var column in pending)
+                for (var index = 0; index < column.Count; index++)
+                {
+                    var block = column[index];
+                    if (block.FrozenRemaining > 0)
+                        block.FrozenRemaining--;
+                    if (block.HasSwitch)
+                        block.SwitchOpen = !block.SwitchOpen;
+                    column[index] = block;
+                }
+        }
         switch (lesson)
         {
             case Lesson.FrozenBox:
@@ -327,6 +367,21 @@ public sealed partial class PantryGameplay
                     MarkBlock(lane, index, BlockRule.Normal);
     }
 
+    private void ClearLinkedPartner(int group)
+    {
+        if (group == 0)
+            return;
+        foreach (var lane in pending)
+            for (var index = 0; index < lane.Count; index++)
+            {
+                var block = lane[index];
+                if (block.LinkGroup != group)
+                    continue;
+                block.LinkGroup = 0;
+                lane[index] = block;
+            }
+    }
+
     private bool CanEat(int cell, BlockRule rule)
     {
         switch (pixelRules[cell])
@@ -347,6 +402,8 @@ public sealed partial class PantryGameplay
         if (--pixelHp[cell] > 0)
             return false;
         var rule = pixelRules[cell];
+        if (rule == PixelRule.Key && IsReferenceBoard)
+            CollectCampaignKey(cell);
         if (rule == PixelRule.Key || rule == PixelRule.Knife || rule == PixelRule.Hammer)
             lessonUnlocked = true;
         board[cell] = Empty;
@@ -371,7 +428,19 @@ public sealed partial class PantryGameplay
 
     private string DescribeBlock(AntBlock block, int row)
     {
+        if (block.Rule == BlockRule.Clamp)
+            return "CLAMP";
         var points = block.Remaining.ToString();
+        if (block.LockCount > 0)
+            return "LOCK " + block.LockCount;
+        if (block.FrozenRemaining > 0)
+            return "ICE " + block.FrozenRemaining;
+        if (block.InPipe && row > 0)
+            return "PIPE";
+        if (block.HasSwitch && !(block.Rule == BlockRule.Hidden && row > 0))
+            return (block.SwitchOpen ? "OPEN " : "SHUT ") + points;
+        if (block.LinkGroup != 0)
+            return block.Rule == BlockRule.Hidden && row > 0 ? "? LINK" : "LINK " + points;
         switch (block.Rule)
         {
             case BlockRule.Hidden: if (row > 0) return "? " + points; break;

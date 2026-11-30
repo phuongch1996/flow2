@@ -21,14 +21,14 @@ internal static class PantryLevelCatalog
         public readonly int[] PixelPoints;
         public readonly List<(int Color, int Capacity)>[] Lanes;
 
-        public Level(int size, int colors = ColorCount, bool weightedPixels = false)
+        public Level(int size, int colors = ColorCount, bool weightedPixels = false, int columns = BlockColumns)
         {
             Size = size;
             Pixels = new int[size * size];
             Counts = new int[colors];
             if (weightedPixels)
                 PixelPoints = new int[Pixels.Length];
-            Lanes = new List<(int, int)>[BlockColumns];
+            Lanes = new List<(int, int)>[columns];
             for (var lane = 0; lane < Lanes.Length; lane++)
                 Lanes[lane] = new List<(int, int)>();
         }

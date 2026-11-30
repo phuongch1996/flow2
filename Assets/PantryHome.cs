@@ -57,6 +57,7 @@ public sealed partial class PantryGameplay
         Fill(new Rect(0, 0, 400, 430), Toast);
         Fill(new Rect(0, 0, 400, 8), Ink);
         GUI.Label(new Rect(28, 32, 344, 52), "Pixel Pantry", titleStyle);
+        DrawGold(new Rect(276, 92, 100, 28));
         GUI.Label(new Rect(30, 87, 335, 24), "Send ants. Clear the pixel feast.", leftStyle);
 
         Fill(new Rect(64, 133, 280, 262), BoardRim);

@@ -1,12 +1,38 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+using Random = System.Random;
 
 internal static class PantryCampaignBoard
 {
+    private static int[] columnCounts;
+
+    private static int ColumnCount(int level)
+    {
+        if (columnCounts == null)
+        {
+            var asset = Resources.Load<TextAsset>("PantryColumnCounts");
+            if (asset == null)
+                throw new InvalidOperationException("Campaign column data is missing.");
+            var rows = asset.text.Replace("\r", "").Split('\n');
+            columnCounts = new int[PantryLevelCatalog.CampaignCount];
+            for (var i = 0; i < columnCounts.Length; i++)
+            {
+                var fields = rows[i].Split('|');
+                if (fields.Length != 2 || !int.TryParse(fields[0], out var id) || id != i + 1 ||
+                    !int.TryParse(fields[1], out var count) || count < 2 || count > 5)
+                    throw new InvalidDataException("Invalid column data for level " + (i + 1));
+                columnCounts[i] = count;
+            }
+        }
+        return columnCounts[level - 1];
+    }
+
     public static PantryLevelCatalog.Level Create(int number, PantryReferenceStats.Profile profile)
     {
         var size = (int)Math.Ceiling(Math.Sqrt(profile.Cells / 0.64)) + 2;
-        var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true);
+        var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true, ColumnCount(number));
         var random = new Random(number * 3571 + 9173);
         var shape = CreateShape(size, profile.Cells, random);
         var order = PantryLevelCatalog.GetPeelOrder(shape, size);
