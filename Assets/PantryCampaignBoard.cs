@@ -31,6 +31,8 @@ internal static class PantryCampaignBoard
 
     public static PantryLevelCatalog.Level Create(int number, PantryReferenceStats.Profile profile)
     {
+        if (number == 1)
+            return CreateLevelOne();
         var size = (int)Math.Ceiling(Math.Sqrt(profile.Cells / 0.64)) + 2;
         var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true, ColumnCount(number));
         var random = new Random(number * 3571 + 9173);
@@ -74,6 +76,52 @@ internal static class PantryCampaignBoard
             firstLane = (firstLane + 1) % level.Lanes.Length;
         }
         return level;
+    }
+
+    private static PantryLevelCatalog.Level CreateLevelOne()
+    {
+        var art = Resources.Load<TextAsset>("PantryLevelOneArt");
+        var shots = Resources.Load<TextAsset>("PantryLevelOneShots");
+        if (art == null || shots == null)
+            throw new InvalidOperationException("Level one aircraft art data is missing.");
+        var rows = art.text.Replace("\r", "").TrimEnd('\n').Split('\n');
+        var size = rows.Length;
+        const string symbols = "YOKWPRBTG";
+        var result = new PantryLevelCatalog.Level(size, symbols.Length, true, ColumnCount(1));
+        for (var y = 0; y < size; y++)
+        {
+            if (rows[y].Length != size)
+                throw new InvalidDataException("Invalid level one artwork dimensions.");
+            for (var x = 0; x < size; x++)
+            {
+                var symbol = rows[y][x];
+                var color = symbol == '.' ? -1 : symbols.IndexOf(symbol);
+                if (color < 0 && symbol != '.')
+                    throw new InvalidDataException("Invalid level one artwork color.");
+                var cell = y * size + x;
+                result.Pixels[cell] = color;
+                if (color >= 0)
+                {
+                    result.PixelPoints[cell] = 1;
+                    result.Counts[color]++;
+                }
+            }
+        }
+        var ammunition = new int[symbols.Length];
+        var entries = shots.text.Trim().Split(';');
+        for (var index = 0; index < entries.Length; index++)
+        {
+            var fields = entries[index].Split(':');
+            var color = fields.Length == 2 && fields[0].Length == 1 ? symbols.IndexOf(fields[0][0]) : -1;
+            if (color < 0 || !int.TryParse(fields[1], out var capacity) || capacity <= 0)
+                throw new InvalidDataException("Invalid level one aircraft ammunition.");
+            result.Lanes[index % result.Lanes.Length].Add((color, capacity));
+            ammunition[color] += capacity;
+        }
+        for (var color = 0; color < ammunition.Length; color++)
+            if (ammunition[color] != result.Counts[color])
+                throw new InvalidDataException("Level one ammunition does not match the artwork.");
+        return result;
     }
 
     private static bool[] CreateShape(int size, int cells, Random random)

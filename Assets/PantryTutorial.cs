@@ -20,7 +20,7 @@ public sealed partial class PantryGameplay
         {
             case 1:
                 tutorialTitle = "Start the hunt";
-                tutorialMessage = "Tap a block at the front. Its robot uses the numbered shots on matching reachable pixels.";
+                tutorialMessage = "Tap a plane at the front. It fires its numbered shots at matching reachable pixels.";
                 break;
             case 8:
                 tutorialTitle = "Hidden block";
@@ -28,7 +28,7 @@ public sealed partial class PantryGameplay
                 break;
             case 21:
                 tutorialTitle = "Hidden pixel";
-                tutorialMessage = "A ? on the picture hides its color. Clear a path to reveal it, then use the matching robot.";
+                tutorialMessage = "A ? on the picture hides its color. Clear a path to reveal it, then use the matching plane.";
                 break;
             case 14:
                 tutorialTitle = "Linked blocks";
@@ -112,11 +112,11 @@ public sealed partial class PantryGameplay
                 break;
             case 360:
                 tutorialTitle = "Spider";
-                tutorialMessage = "Use the bow robot to target the spider. Its number shows how much damage it needs.";
+                tutorialMessage = "Use the bow plane to target the spider. Its number shows how much damage it needs.";
                 break;
             case 651:
                 tutorialTitle = "Ice";
-                tutorialMessage = "Use the fire robot to clear ice. Keep a tray slot open for the robot you need.";
+                tutorialMessage = "Use the fire plane to clear ice. Keep a tray slot open for the plane you need.";
                 break;
             default:
                 return;

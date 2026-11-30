@@ -542,6 +542,13 @@ public sealed partial class PantryGameplay
 
     private void DrawReferenceNumbers()
     {
+        if (level == 1 && IsReferenceBoard)
+        {
+            GUI.Label(new Rect(42, 157, 310, 20), "Custom duck boat artwork", leftStyle);
+            GUI.Label(new Rect(42, 180, 310, 20), levelColorCount + " colors  /  " + total + " targets", leftStyle);
+            GUI.Label(new Rect(42, 203, 310, 20), "Aircraft ammunition matches the artwork.", leftStyle);
+            return;
+        }
         const int BlocksPerLine = 10;
         var data = referenceProfile;
         var summary = data.MapColors + " colors  /  " + data.Cells + " targets  /  " + data.BlockCount + " blocks";

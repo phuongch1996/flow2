@@ -258,6 +258,8 @@ public sealed partial class PantryGameplay
             Destroy(boardTexture);
         if (pantryWood != null)
             Destroy(pantryWood);
+        if (aircraftTexture != null)
+            Destroy(aircraftTexture);
         foreach (var texture in mapTextures.Values)
             Destroy(texture);
     }

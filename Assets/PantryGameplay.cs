@@ -170,10 +170,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (IsReferenceBoard)
         {
             pixelHp = data.PixelPoints;
-            total = referenceProfile.Cells;
+            if (level != 1)
+            {
+                total = referenceProfile.Cells;
+                levelColorCount = referenceProfile.MapColors;
+                ApplyReferenceTargets();
+            }
             remaining = total;
-            levelColorCount = referenceProfile.MapColors;
-            ApplyReferenceTargets();
         }
         RefreshOutside();
     }
@@ -582,8 +585,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
         Fill(new Rect(area.x - 8, area.y - 8, area.width + 16, area.height + 16), new Color32(210, 169, 141, 255));
         Fill(new Rect(area.x - 7, area.y - 8, area.width + 14, 3), Paper);
         Fill(new Rect(area.x - 8, area.y - 5, 3, area.height + 12), Toast);
-        Fill(new Rect(area.x - 4, area.y - 4, area.width + 8, area.height + 8), Ink);
-        Fill(area, Soil);
+        var sampleArt = IsReferenceBoard && level == 1;
+        Fill(new Rect(area.x - 4, area.y - 4, area.width + 8, area.height + 8), sampleArt ? Paper : Ink);
+        Fill(area, sampleArt ? new Color32(239, 226, 211, 255) : Soil);
         if (Event.current.type == EventType.Repaint)
             DrawBoardTexture(area);
 
@@ -618,7 +622,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             if (jump < 1f)
                 point.y -= Mathf.Sin(jump * Mathf.PI) * 20f;
             var scale = Mathf.Clamp(0.9f + CellPitch / 32f, 1.1f, 1.55f);
-            DrawMecha(point, BlockColor(robot.Color), scale);
+            DrawAircraft(new Rect(point.x - 14 * scale, point.y - 17 * scale, 28 * scale, 32 * scale), BlockColor(robot.Color));
             if (robot.Target != Empty)
             {
                 var shot = Mathf.InverseLerp(robot.Hit - ProjectileDuration * MovementTimeScale, robot.Hit, now);
@@ -633,19 +637,6 @@ public sealed partial class PantryGameplay : MonoBehaviour
         }
     }
 
-    private static void DrawMecha(Vector2 point, Color color, float scale)
-    {
-        Fill(new Rect(point.x - 8 * scale, point.y - 8 * scale, 16 * scale, 17 * scale), Ink);
-        Fill(new Rect(point.x - 6 * scale, point.y - 5 * scale, 12 * scale, 10 * scale), color);
-        Fill(new Rect(point.x - 5 * scale, point.y - 14 * scale, 10 * scale, 8 * scale), Paper);
-        Fill(new Rect(point.x - 4 * scale, point.y - 11 * scale, 8 * scale, 2 * scale), Palette[6]);
-        Fill(new Rect(point.x - 9 * scale, point.y - 16 * scale, 3 * scale, 6 * scale), Paper);
-        Fill(new Rect(point.x + 6 * scale, point.y - 16 * scale, 3 * scale, 6 * scale), Paper);
-        Fill(new Rect(point.x - 8 * scale, point.y + 7 * scale, 6 * scale, 5 * scale), Ink);
-        Fill(new Rect(point.x + 2 * scale, point.y + 7 * scale, 6 * scale, 5 * scale), Ink);
-    }
-
-
     private static readonly Rect MapArea = new Rect(28, 69, 344, 344);
     private static float BoardDepthScale(float depth) => Mathf.Lerp(0.78f, 1f, Mathf.Clamp01(depth));
     private float CellPitch => MapArea.width / Size;
@@ -657,8 +648,17 @@ public sealed partial class PantryGameplay : MonoBehaviour
         return new Vector2(MapArea.center.x + x * BoardDepthScale(y / MapArea.height), MapArea.y + y);
     }
 
-    private static Color BlockColor(int color)
+    private static readonly Color[] LevelOneColors =
     {
+        new Color32(250,196,24,255), new Color32(245,119,23,255), new Color32(48,54,69,255),
+        new Color32(245,244,239,255), new Color32(240,92,160,255), new Color32(239,55,72,255),
+        new Color32(23,91,211,255), new Color32(24,179,164,255), new Color32(49,174,39,255)
+    };
+
+    private Color BlockColor(int color)
+    {
+        if (IsReferenceBoard && level == 1 && color >= 0 && color < LevelOneColors.Length)
+            return LevelOneColors[color];
         return color < Palette.Length ? Palette[color] :
             Color.HSVToRGB(Mathf.Repeat(0.11f + color * 0.61803399f, 1f), 0.55f, color % 2 == 0 ? 1f : 0.72f);
     }
@@ -680,8 +680,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
             Fill(new Rect(x + 2, 457, TraySlotWidth - 4, 33), Paper);
             if (block.Remaining > 0)
             {
-                DrawAnt(x + TraySlotWidth * 0.5f, 466, BlockColor(block.Color), 1.05f);
-                GUI.Label(new Rect(x, 472, TraySlotWidth, 18), block.Remaining.ToString(), counterStyle);
+                DrawAircraft(new Rect(x + 3, 456, TraySlotWidth - 6, 33), BlockColor(block.Color));
+                Fill(new Rect(x + TraySlotWidth * 0.5f - 10, 476, 20, 13), Paper);
+                GUI.Label(new Rect(x, 476, TraySlotWidth, 14), block.Remaining.ToString(), counterStyle);
             }
         }
     }
@@ -721,9 +722,12 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 }
                 var hidden = (block.Rule == BlockRule.Hidden || block.Rule == BlockRule.Pipe || block.InPipe) && row > 0;
                 var color = hidden ? Sand : BlockColor(block.Color);
-                Fill(bounds, color);
-                GUI.Label(bounds,
-                    DescribeBlock(block, row), centerStyle);
+                DrawAircraft(new Rect(bounds.center.x - 24, bounds.y, 48, bounds.height), color);
+                var text = DescribeBlock(block, row);
+                var badgeWidth = Mathf.Min(bounds.width, text.Length > 3 ? 52 : 22);
+                var badge = new Rect(bounds.center.x - badgeWidth * 0.5f, bounds.y + bounds.height - 15, badgeWidth, 14);
+                Fill(badge, Paper);
+                GUI.Label(badge, text, counterStyle);
                 var canPick = booster == Booster.CherryPick || (booster == Booster.None && row == 0);
                 if (canPick && GUI.Button(bounds, GUIContent.none, GUIStyle.none))
                 {
