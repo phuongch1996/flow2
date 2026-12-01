@@ -7,6 +7,10 @@ using Random = System.Random;
 internal static class PantryCampaignBoard
 {
     private static int[] columnCounts;
+    private static string[] skyArt;
+    private static string[] skyQueues;
+    private static Color[][] skyColors;
+    private static string[] bigPixels;
 
     private static int ColumnCount(int level)
     {
@@ -31,8 +35,8 @@ internal static class PantryCampaignBoard
 
     public static PantryLevelCatalog.Level Create(int number, PantryReferenceStats.Profile profile)
     {
-        if (number == 1)
-            return CreateLevelOne();
+        if (number <= 10)
+            return CreateSkyLevel(number, profile);
         var size = (int)Math.Ceiling(Math.Sqrt(profile.Cells / 0.64)) + 2;
         var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true, ColumnCount(number));
         var random = new Random(number * 3571 + 9173);
@@ -75,52 +79,218 @@ internal static class PantryCampaignBoard
                 opening = false;
             firstLane = (firstLane + 1) % level.Lanes.Length;
         }
-        return level;
+        return AddBigPixels(number, profile, level);
     }
 
-    private static PantryLevelCatalog.Level CreateLevelOne()
+    private static PantryLevelCatalog.Level AddBigPixels(int number, PantryReferenceStats.Profile profile,
+        PantryLevelCatalog.Level source)
     {
-        var art = Resources.Load<TextAsset>("PantryLevelOneArt");
-        var shots = Resources.Load<TextAsset>("PantryLevelOneShots");
-        if (art == null || shots == null)
-            throw new InvalidOperationException("Level one aircraft art data is missing.");
-        var rows = art.text.Replace("\r", "").TrimEnd('\n').Split('\n');
-        var size = rows.Length;
-        const string symbols = "YOKWPRBTG";
-        var result = new PantryLevelCatalog.Level(size, symbols.Length, true, ColumnCount(1));
-        for (var y = 0; y < size; y++)
+        if (bigPixels == null)
         {
-            if (rows[y].Length != size)
-                throw new InvalidDataException("Invalid level one artwork dimensions.");
-            for (var x = 0; x < size; x++)
+            var asset = Resources.Load<TextAsset>("PantryBigPixels");
+            if (asset == null) throw new InvalidOperationException("Big pixel data is missing.");
+            bigPixels = asset.text.Replace("\r", "").Split('\n');
+        }
+        var row = bigPixels[number - 1].Split('|');
+        if (row.Length != 2 || !int.TryParse(row[0], out var id) || id != number)
+            throw new InvalidDataException("Invalid big pixel data for level " + number);
+        var entries = row[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        if (entries.Length == 0) return source;
+        var specs = new List<(int Color, int Hp, int Width, int Height)>();
+        var additional = 0;
+        var maxDimension = 0;
+        foreach (var entry in entries)
+        {
+            var values = entry.Split(':');
+            if (values.Length != 4) throw new InvalidDataException("Invalid big pixel in level " + number);
+            var sourceColor = int.Parse(values[0]);
+            var color = Array.FindIndex(profile.Colors, item => item.SourceColor == sourceColor);
+            var hp = int.Parse(values[1]);
+            var width = int.Parse(values[2]);
+            var height = int.Parse(values[3]);
+            if (color < 0 || hp < 1 || width < 1 || height < 1)
+                throw new InvalidDataException("Invalid big pixel properties in level " + number);
+            specs.Add((color, hp, width, height));
+            additional += width * height - 1;
+            maxDimension = Math.Max(maxDimension, Math.Max(width, height));
+        }
+        var size = Math.Max(source.Size, Math.Max(maxDimension + 4,
+            (int)Math.Ceiling(Math.Sqrt((profile.Cells + additional) / 0.60)) + 4));
+        var result = new PantryLevelCatalog.Level(size, source.Counts.Length, true, source.Lanes.Length)
+        {
+            PixelOwners = new int[size * size], BigWidths = new int[size * size], BigHeights = new int[size * size]
+        };
+        Array.Fill(result.Pixels, -1);
+        Array.Fill(result.PixelOwners, -1);
+        Array.Copy(source.Counts, result.Counts, source.Counts.Length);
+        for (var lane = 0; lane < source.Lanes.Length; lane++) result.Lanes[lane].AddRange(source.Lanes[lane]);
+        var offset = (size - source.Size) / 2;
+        for (var y = 0; y < source.Size; y++)
+            for (var x = 0; x < source.Size; x++)
             {
-                var symbol = rows[y][x];
-                var color = symbol == '.' ? -1 : symbols.IndexOf(symbol);
-                if (color < 0 && symbol != '.')
-                    throw new InvalidDataException("Invalid level one artwork color.");
-                var cell = y * size + x;
-                result.Pixels[cell] = color;
-                if (color >= 0)
+                var old = y * source.Size + x;
+                var cell = (y + offset) * size + x + offset;
+                result.Pixels[cell] = source.Pixels[old];
+                result.PixelPoints[cell] = source.PixelPoints[old];
+            }
+        // Place larger rectangles first to avoid trapping a later group in fragmented space.
+        specs.Sort((a, b) => (b.Width * b.Height).CompareTo(a.Width * a.Height));
+        foreach (var spec in specs)
+        {
+            var best = -1;
+            var bestScore = int.MinValue;
+            for (var y = 1; y + spec.Height < size; y++)
+                for (var x = 1; x + spec.Width < size; x++)
                 {
-                    result.PixelPoints[cell] = 1;
-                    result.Counts[color]++;
+                    var score = 0;
+                    var valid = true;
+                    for (var dy = 0; dy < spec.Height && valid; dy++)
+                        for (var dx = 0; dx < spec.Width; dx++)
+                        {
+                            var c = (y + dy) * size + x + dx;
+                            if (result.PixelOwners[c] >= 0) { valid = false; break; }
+                            score += result.Pixels[c] == spec.Color ? 5 : result.Pixels[c] >= 0 ? 1 : 0;
+                        }
+                    if (valid && score > bestScore) { bestScore = score; best = y * size + x; }
                 }
+            if (best < 0) throw new InvalidDataException("Cannot fit big pixel in level " + number);
+            var chosen = -1;
+            var distance = int.MaxValue;
+            for (var cell = 0; cell < result.Pixels.Length; cell++)
+            {
+                if (result.Pixels[cell] != spec.Color || result.PixelOwners[cell] >= 0) continue;
+                var d = Math.Abs(cell % size - best % size) + Math.Abs(cell / size - best / size);
+                if (d < distance) { distance = d; chosen = cell; }
+            }
+            if (chosen < 0) throw new InvalidDataException("Missing big pixel color in level " + number);
+            result.Pixels[chosen] = -1;
+            result.PixelPoints[chosen] = 0;
+            var displaced = new List<(int Color, int Cell)>();
+            for (var dy = 0; dy < spec.Height; dy++)
+                for (var dx = 0; dx < spec.Width; dx++)
+                {
+                    var cell = best + dy * size + dx;
+                    if (result.Pixels[cell] >= 0) displaced.Add((result.Pixels[cell], cell));
+                    result.Pixels[cell] = spec.Color;
+                    result.PixelPoints[cell] = 0;
+                    result.PixelOwners[cell] = best;
+                }
+            result.PixelPoints[best] = spec.Hp;
+            result.BigWidths[best] = spec.Width;
+            result.BigHeights[best] = spec.Height;
+            foreach (var item in displaced)
+            {
+                var dest = -1;
+                var nearest = int.MaxValue;
+                for (var cell = 0; cell < result.Pixels.Length; cell++)
+                {
+                    if (result.Pixels[cell] >= 0 || result.PixelOwners[cell] >= 0) continue;
+                    var d = Math.Abs(cell % size - item.Cell % size) + Math.Abs(cell / size - item.Cell / size);
+                    if (d < nearest) { nearest = d; dest = cell; }
+                }
+                if (dest < 0) throw new InvalidDataException("No space for displaced pixel in level " + number);
+                result.Pixels[dest] = item.Color;
+                result.PixelPoints[dest] = 1;
             }
         }
-        var ammunition = new int[symbols.Length];
-        var entries = shots.text.Trim().Split(';');
-        for (var index = 0; index < entries.Length; index++)
+        // The extracted profile already includes the full HP of each big pixel.
+        // Restore the remaining HP to the other logical cells without changing ammunition totals.
+        for (var color = 0; color < profile.Colors.Length; color++)
         {
-            var fields = entries[index].Split(':');
-            var color = fields.Length == 2 && fields[0].Length == 1 ? symbols.IndexOf(fields[0][0]) : -1;
-            if (color < 0 || !int.TryParse(fields[1], out var capacity) || capacity <= 0)
-                throw new InvalidDataException("Invalid level one aircraft ammunition.");
-            result.Lanes[index % result.Lanes.Length].Add((color, capacity));
-            ammunition[color] += capacity;
+            var hp = profile.Colors[color].Points;
+            var normals = new List<int>();
+            for (var cell = 0; cell < result.Pixels.Length; cell++)
+                if (result.Pixels[cell] == color && result.PixelOwners[cell] == cell)
+                    hp -= result.PixelPoints[cell];
+                else if (result.Pixels[cell] == color && result.PixelOwners[cell] < 0)
+                    normals.Add(cell);
+            if (hp < normals.Count || (normals.Count == 0 && hp != 0))
+                throw new InvalidDataException("Big pixel HP mismatch in level " + number);
+            for (var i = 0; i < normals.Count; i++)
+                result.PixelPoints[normals[i]] = hp / normals.Count + (i < hp % normals.Count ? 1 : 0);
         }
-        for (var color = 0; color < ammunition.Length; color++)
-            if (ammunition[color] != result.Counts[color])
-                throw new InvalidDataException("Level one ammunition does not match the artwork.");
+        return result;
+    }
+
+    private static void LoadSkyData()
+    {
+        if (skyArt != null)
+            return;
+        var art = Resources.Load<TextAsset>("PantrySkyArt");
+        var queues = Resources.Load<TextAsset>("PantrySkyQueues");
+        var colors = Resources.Load<TextAsset>("PantrySkyColors");
+        if (art == null || queues == null || colors == null)
+            throw new InvalidOperationException("Sky campaign artwork is missing.");
+        var artRows = art.text.Replace("\r", "").TrimEnd('\n').Split('\n');
+        var queueRows = queues.text.Replace("\r", "").TrimEnd('\n').Split('\n');
+        var colorRows = colors.text.Replace("\r", "").TrimEnd('\n').Split('\n');
+        if (artRows.Length != 10 || queueRows.Length != 10 || colorRows.Length != 10)
+            throw new InvalidDataException("Expected ten sky artwork levels.");
+        var palettes = new Color[10][];
+        for (var i = 0; i < 10; i++)
+        {
+            var entries = colorRows[i].Split('|');
+            if (entries.Length != 2 || !int.TryParse(entries[0], out var id) || id != i + 1)
+                throw new InvalidDataException("Invalid sky palette for level " + (i + 1));
+            var values = entries[1].Split(',');
+            palettes[i] = new Color[values.Length];
+            for (var color = 0; color < values.Length; color++)
+                if (!ColorUtility.TryParseHtmlString("#" + values[color], out palettes[i][color]))
+                    throw new InvalidDataException("Invalid sky palette color for level " + (i + 1));
+        }
+        skyColors = palettes;
+        skyQueues = queueRows;
+        skyArt = artRows;
+    }
+
+    internal static Color SkyColor(int level, int color)
+    {
+        LoadSkyData();
+        return skyColors[level - 1][color];
+    }
+
+    private static PantryLevelCatalog.Level CreateSkyLevel(int number, PantryReferenceStats.Profile profile)
+    {
+        LoadSkyData();
+        var art = skyArt[number - 1].Split('|');
+        var queue = skyQueues[number - 1].Split('|');
+        if (art.Length != 3 || queue.Length != 2 || !int.TryParse(art[0], out var id) || id != number ||
+            !int.TryParse(queue[0], out var queueId) || queueId != number ||
+            !int.TryParse(art[1], out var size) || size < 1 || art[2].Length != size * size)
+            throw new InvalidDataException("Invalid sky level " + number);
+        var palette = skyColors[number - 1];
+        var result = new PantryLevelCatalog.Level(size, palette.Length, true, ColumnCount(number));
+        for (var cell = 0; cell < result.Pixels.Length; cell++)
+        {
+            var symbol = art[2][cell];
+            var color = symbol == '.' ? -1 : "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ".IndexOf(symbol);
+            if (color < -1 || color >= palette.Length || (symbol != '.' && color < 0))
+                throw new InvalidDataException("Invalid sky pixel in level " + number);
+            result.Pixels[cell] = color;
+            if (color >= 0)
+            {
+                result.PixelPoints[cell] = 1;
+                result.Counts[color]++;
+            }
+        }
+        var totals = new int[palette.Length];
+        var entries = queue[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        for (var i = 0; i < entries.Length; i++)
+        {
+            var values = entries[i].Split(':');
+            if (values.Length != 2 || !int.TryParse(values[0], out var color) || color < 0 || color >= totals.Length ||
+                !int.TryParse(values[1], out var amount) || amount <= 0)
+                throw new InvalidDataException("Invalid aircraft in sky level " + number);
+            result.Lanes[i % result.Lanes.Length].Add((color, amount));
+            totals[color] += amount;
+        }
+        for (var color = 0; color < totals.Length; color++)
+        {
+            if (totals[color] != result.Counts[color] ||
+                (number > 1 && (profile.Colors[color].Cells != result.Counts[color] ||
+                    profile.Colors[color].Supply != totals[color])))
+                throw new InvalidDataException("Sky artwork and ammunition mismatch in level " + number);
+        }
         return result;
     }
 

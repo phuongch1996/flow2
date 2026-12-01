@@ -42,7 +42,11 @@ public sealed partial class PantryGameplay : MonoBehaviour
         public int Remaining;
         public BlockRule Rule;
         public int LinkGroup;
+        public int SwapGroup;
+        public int SwapOrder;
         public bool InPipe;
+        public int PipeGroup;
+        public int PipeOrder;
         public int FrozenRemaining;
         public int LockColor;
         public int LockCount;
@@ -55,7 +59,11 @@ public sealed partial class PantryGameplay : MonoBehaviour
             Remaining = remaining;
             Rule = rule;
             LinkGroup = 0;
+            SwapGroup = 0;
+            SwapOrder = 0;
             InPipe = false;
+            PipeGroup = 0;
+            PipeOrder = 0;
             FrozenRemaining = 0;
             LockColor = -1;
             LockCount = 0;
@@ -96,6 +104,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
         2f * Mathf.Clamp(27f / total, 0.008f, 0.085f) / BaseBiteSpeed) / (doubleSpeed ? 2f : 1f);
     private bool lost;
     private int lockedClampBays;
+    private Rect ingameSafeBounds = new Rect(0, 0, 400, 704);
+    private float aircraftAnimationTime;
     private Booster booster;
     private int DisplayedBayCount => BayCount + (boosterUsed[(int)Booster.AddSlot] ? 1 : 0) +
         (revived ? ReviveBays : 0);
@@ -133,6 +143,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             practice ? PantryLevelCatalog.Create(level) : PantryLevelCatalog.CreateCampaign(level, part);
         Size = data.Size;
         board = data.Pixels;
+        ResetWood();
         counts = data.Counts;
         total = 0;
         foreach (var count in counts)
@@ -170,14 +181,22 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (IsReferenceBoard)
         {
             pixelHp = data.PixelPoints;
+            pixelOwners = data.PixelOwners;
+            bigWidths = data.BigWidths;
+            bigHeights = data.BigHeights;
+            if (bigWidths != null)
+                for (var cell = 0; cell < bigWidths.Length; cell++)
+                    if (bigWidths[cell] > 0) pixelRules[cell] = PixelRule.Big;
             if (level != 1)
             {
                 total = referenceProfile.Cells;
                 levelColorCount = referenceProfile.MapColors;
                 ApplyReferenceTargets();
+                ApplyReferenceWoodHammer();
             }
             remaining = total;
         }
+        UpdateBoardView();
         RefreshOutside();
     }
 
@@ -186,6 +205,15 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (!CanSendBlock(lane, index))
             return;
         var rule = pending[lane][index].Rule;
+        if (rule == BlockRule.Hammer)
+        {
+            pending[lane].RemoveAt(index);
+            if (booster == Booster.CherryPick) ConsumeBooster(Booster.CherryPick);
+            HitWood();
+            RefreshOutside();
+            FindNextBites();
+            return;
+        }
         if (rule == BlockRule.Clamp)
         {
             pending[lane].RemoveAt(index);
@@ -241,13 +269,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void UseOnBoard(int selected)
     {
-        if ((booster != Booster.Gun && booster != Booster.Ufo) || board[selected] == Empty)
+        if ((booster != Booster.Gun && booster != Booster.Ufo) || board[selected] == Empty || IsWoodCovered(selected))
             return;
         CancelWaitingWorkers();
         var color = board[selected];
         for (var cell = 0; cell < board.Length; cell++)
         {
-            if (board[cell] == Empty)
+            if (board[cell] == Empty || IsWoodCovered(cell))
                 continue;
             var matches = booster == Booster.Ufo ? board[cell] == color :
                 Mathf.Abs(cell % Size - selected % Size) <= 1 &&
@@ -275,6 +303,17 @@ public sealed partial class PantryGameplay : MonoBehaviour
             if (queue[bay].Color != color || queue[bay].Remaining == 0)
                 continue;
             queue[bay].Remaining--;
+            if (queue[bay].Remaining == 0)
+            {
+                queue[bay] = default;
+                foreach (var trip in workerTrips)
+                    if (trip.Bay == bay && !trip.Exiting)
+                    {
+                        trip.Exiting = true;
+                        trip.ExitEnd = Time.unscaledTime + RobotExitDuration * MovementTimeScale;
+                        break;
+                    }
+            }
             return;
         }
         foreach (var lane in pending)
@@ -288,6 +327,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             {
                 lane.RemoveAt(index);
                 ClearLinkedPartner(block.LinkGroup);
+                ClearSwapPartner(block.SwapGroup);
                 OnPendingBlockDepleted(block.Rule);
             }
             else
@@ -300,6 +340,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
     {
         if (atHome || settingsOpen || tutorialOpen)
             return;
+        aircraftAnimationTime += Time.unscaledDeltaTime;
         var now = Time.unscaledTime;
         if (!hasTargets)
             return;
@@ -308,7 +349,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         for (var index = workerTrips.Count - 1; index >= 0; index--)
         {
             var robot = workerTrips[index];
-            if (robot.Exiting)
+            if (robot.Exiting && robot.Target == Empty)
             {
                 if (now >= robot.ExitEnd)
                     workerTrips.RemoveAt(index);
@@ -319,7 +360,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
             reservedHits[PixelOwner(robot.Target)]--;
             removed |= DamagePixel(robot.Target);
             robot.Target = Empty;
-            if (queue[robot.Bay].Remaining == 0)
+            Array.Clear(noReachableTarget, 0, noReachableTarget.Length);
+            if (!robot.Exiting && queue[robot.Bay].Remaining == 0)
             {
                 queue[robot.Bay] = default;
                 robot.Exiting = true;
@@ -384,7 +426,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             var nearestDistance = int.MaxValue;
             for (var cell = 0; cell < board.Length; cell++)
             {
-                if (board[cell] != block.Color || !CanEat(cell, block.Rule))
+                if (board[cell] != block.Color || IsWoodCovered(cell) || !CanEat(PixelOwner(cell), block.Rule))
                     continue;
                 var distance = routeDistance[routeApproach[cell]];
                 if (distance < 0 || distance >= nearestDistance)
@@ -406,9 +448,24 @@ public sealed partial class PantryGameplay : MonoBehaviour
             queue[bay].Remaining--;
             robot.Hit = now + ProjectileDuration * MovementTimeScale;
             robot.NextShot = now + RobotShotInterval * MovementTimeScale;
+            if (queue[bay].Remaining == 0)
+            {
+                // The aircraft has fired its last shot: free the slot immediately,
+                // but retain the trip until the projectile reaches its target.
+                queue[bay] = default;
+                robot.Exiting = true;
+                robot.ExitEnd = now + RobotExitDuration * MovementTimeScale;
+            }
         }
         hasTargets = workerTrips.Count > 0;
-        lost = !levelCleared && !hasTargets && !HasPlayableBlock(false);
+        var canStillProgress = false;
+        foreach (var trip in workerTrips)
+            if (trip.Exiting || trip.Target != Empty || !noReachableTarget[trip.Bay])
+            {
+                canStillProgress = true;
+                break;
+            }
+        lost = !levelCleared && !canStillProgress && !HasPlayableBlock(false);
         if (!lost || !wasLost)
             reviewingLoss = false;
     }
@@ -416,12 +473,12 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private const float WorkerTravelSpeed = 0.75f;
     private float TripDuration(float distance) => BiteInterval * (1f + distance / 420f) / WorkerTravelSpeed;
 
-    private Vector2 WorkerStart(int bay) => new Vector2(TraySlotX(bay) + TraySlotWidth * 0.5f, 470);
+    private Vector2 WorkerStart(int bay) => new Vector2(TraySlotX(bay) + TraySlotWidth * 0.5f, TrayTop + 18.5f);
     private Vector2 WorkerDestination(int cell)
     {
-        var y = (cell / Size + 0.5f) / Size;
-        return new Vector2(MapArea.center.x + ((cell % Size + 0.5f) * CellPitch - MapArea.width * 0.5f) *
-            BoardDepthScale(y), MapArea.y + (cell / Size + 0.5f) * CellPitch);
+        var y = (cell / Size + 0.5f - boardView.y) / boardView.height;
+        var x = (cell % Size + 0.5f - boardView.x) * CellPitch - MapArea.width * 0.5f;
+        return new Vector2(MapArea.center.x + x * BoardDepthScale(y), MapArea.y + y * MapArea.height);
     }
 
     private int FindOpenBay()
@@ -448,12 +505,15 @@ public sealed partial class PantryGameplay : MonoBehaviour
         }
 
         const float width = 400;
-        const float height = 744;
+        var height = atHome ? 744f : 704f;
         var safe = PantryAds.ContentArea(Screen.safeArea, Screen.height);
         var scale = Mathf.Min(safe.width / width, safe.height / height);
         if (scale <= 0)
             return;
         var previous = GUI.matrix;
+        ingameSafeBounds = LogicalSafeBounds(safe, scale);
+        if (!atHome)
+            DrawSkyBackground(new Rect(safe.x, Screen.height - safe.yMax, safe.width, safe.height));
         GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x + (safe.width - width * scale) * 0.5f,
             Screen.height - safe.yMax + (safe.height - height * scale) * 0.5f), Quaternion.identity,
             new Vector3(scale, scale, 1));
@@ -478,18 +538,23 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var showResult = CanShowVictory(Time.unscaledTime) || (lost && !reviewingLoss);
         GUI.enabled = previousEnabled && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial;
 
-        DrawPantryWood(new Rect(0, 0, width, height));
-        if (ResultButton(new Rect(22, 18, 82, 33), "Settings"))
+        var top = ingameSafeBounds.yMin + 4f;
+        var left = ingameSafeBounds.xMin + 4f;
+        var right = ingameSafeBounds.xMax - 86f;
+        if (ResultButton(new Rect(left, top, 82, 33), "Settings"))
             OpenSettings();
-        GUI.Label(new Rect(108, 18, 184, 33), "Level " + level, levelBadgeStyle);
-        if (ResultButton(new Rect(296, 18, 82, 33), doubleSpeed ? "Speed 2x" : "Speed 1x"))
+        GUI.Label(new Rect(108, top, 184, 33), "Level " + level, levelBadgeStyle);
+        if (ResultButton(new Rect(right, top, 82, 33), doubleSpeed ? "Speed 2x" : "Speed 1x"))
             ToggleSpeed();
+        DrawGold(new Rect(right, top + 37, 82, 26));
+        DrawBoosters();
+        GUI.BeginGroup(new Rect(0, 0, width, height));
         DrawBoard();
         DrawQueue();
         DrawWorkerTrips();
+        DrawTrayCounters();
         DrawLanes();
-        DrawBoosters();
-        DrawGold(new Rect(296, 55, 82, 26));
+        GUI.EndGroup();
         if (Event.current.type == EventType.Repaint && levelCleared && workerTrips.Count == 0 &&
             !boardTextureDirty && float.IsPositiveInfinity(victoryPopupAt))
             victoryPopupAt = Time.unscaledTime + 0.20f;
@@ -506,6 +571,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
         else if (showResult)
             DrawResultPopup(nextLabel);
         GUI.matrix = previous;
+    }
+
+    private static Rect LogicalSafeBounds(Rect safe, float scale)
+    {
+        var width = safe.width / scale;
+        var height = safe.height / scale;
+        return new Rect((400f - width) * 0.5f, (704f - height) * 0.5f, width, height);
     }
 
     private void ToggleSpeed()
@@ -526,7 +598,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void DrawResultPopup(string nextLabel)
     {
-        Fill(new Rect(0, 0, 400, 744), new Color(0, 0, 0, 0.65f));
+        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.65f));
         Fill(new Rect(35, 266, 330, 218), Paper);
         var won = levelCleared;
         GUI.Label(new Rect(56, 283, 290, 52), won ? "You win!" : "No moves left", titleStyle);
@@ -585,7 +657,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         Fill(new Rect(area.x - 8, area.y - 8, area.width + 16, area.height + 16), new Color32(210, 169, 141, 255));
         Fill(new Rect(area.x - 7, area.y - 8, area.width + 14, 3), Paper);
         Fill(new Rect(area.x - 8, area.y - 5, 3, area.height + 12), Toast);
-        var sampleArt = IsReferenceBoard && level == 1;
+        var sampleArt = IsReferenceBoard && level <= 10;
         Fill(new Rect(area.x - 4, area.y - 4, area.width + 8, area.height + 8), sampleArt ? Paper : Ink);
         Fill(area, sampleArt ? new Color32(239, 226, 211, 255) : Soil);
         if (Event.current.type == EventType.Repaint)
@@ -595,12 +667,14 @@ public sealed partial class PantryGameplay : MonoBehaviour
             GUI.Button(area, GUIContent.none, GUIStyle.none))
         {
             var pointer = Event.current.mousePosition - area.position;
-            var y = Mathf.Clamp((int)(pointer.y / CellPitch), 0, Size - 1);
+            var y = Mathf.FloorToInt(pointer.y / CellPitch + boardView.y);
             var scale = BoardDepthScale(Mathf.Clamp01(pointer.y / area.height));
             var localX = (pointer.x - area.width * 0.5f) / scale + area.width * 0.5f;
             if (localX < 0 || localX >= area.width)
                 return;
-            var x = Mathf.Clamp((int)(localX / CellPitch), 0, Size - 1);
+            var x = Mathf.FloorToInt(localX / CellPitch + boardView.x);
+            if (x < 0 || x >= Size || y < 0 || y >= Size)
+                return;
             UseOnBoard(PixelOwner(y * Size + x));
         }
     }
@@ -612,22 +686,21 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var now = settingsOpen ? settingsOpenedAt : Time.unscaledTime;
         foreach (var robot in workerTrips)
         {
-            if (now < robot.Start)
-                continue;
-            var jump = Mathf.InverseLerp(robot.Start, robot.Ready, now);
             var exit = robot.Exiting ? Mathf.InverseLerp(robot.ExitEnd - RobotExitDuration * MovementTimeScale, robot.ExitEnd, now) : 0f;
+            var hover = AircraftHoverOffset(aircraftAnimationTime, robot.Bay);
+            var position = new Vector2(TraySlotX(robot.Bay) + TraySlotWidth * 0.5f, TrayTop + 18.5f);
             var point = robot.Exiting
-                ? Vector2.Lerp(robot.FiringPoint, new Vector2(robot.Tray.x < 200 ? -25 : 425, 435), exit)
-                : Vector2.Lerp(robot.Tray, robot.FiringPoint, jump);
-            if (jump < 1f)
-                point.y -= Mathf.Sin(jump * Mathf.PI) * 20f;
+                ? Vector2.Lerp(robot.FiringPoint, new Vector2(robot.Tray.x < 200 ? -25 : 425, TrayTop), exit)
+                : position + hover;
             var scale = Mathf.Clamp(0.9f + CellPitch / 32f, 1.1f, 1.55f);
-            DrawAircraft(new Rect(point.x - 14 * scale, point.y - 17 * scale, 28 * scale, 32 * scale), BlockColor(robot.Color));
+            var bounds = new Rect(point.x - 14 * scale, point.y - 17 * scale, 28 * scale, 32 * scale);
+            DrawAircraftThrusters(bounds, aircraftAnimationTime, robot.Bay);
+            DrawAircraft(bounds, BlockColor(robot.Color));
             if (robot.Target != Empty)
             {
                 var shot = Mathf.InverseLerp(robot.Hit - ProjectileDuration * MovementTimeScale, robot.Hit, now);
-                var projectile = Vector2.Lerp(robot.FiringPoint, robot.TargetPoint, shot);
-                Fill(new Rect(projectile.x - 3, projectile.y - 5, 6, 10), Palette[1]);
+                var projectile = Vector2.Lerp(new Vector2(point.x, point.y - 16 * scale), robot.TargetPoint, shot);
+                Fill(new Rect(projectile.x - 3, projectile.y - 5, 6, 10), BlockColor(robot.Color));
             }
             if (robot.Exiting && exit < 0.35f)
             {
@@ -638,27 +711,52 @@ public sealed partial class PantryGameplay : MonoBehaviour
     }
 
     private static readonly Rect MapArea = new Rect(28, 69, 344, 344);
-    private static float BoardDepthScale(float depth) => Mathf.Lerp(0.78f, 1f, Mathf.Clamp01(depth));
-    private float CellPitch => MapArea.width / Size;
+    private Rect boardView;
+    private const float TrayTop = 437f;
+    private const float LaneTop = 485f;
+    private static float BoardDepthScale(float depth) => Mathf.Lerp(0.94f, 1f, Mathf.Clamp01(depth));
+    private float CellPitch => MapArea.width / boardView.width;
+
+    private void UpdateBoardView()
+    {
+        var minX = Size;
+        var minY = Size;
+        var maxX = -1;
+        var maxY = -1;
+        for (var cell = 0; cell < board.Length; cell++)
+        {
+            if (board[cell] == Empty && pixelRules[cell] != PixelRule.Lake && !IsWoodCovered(cell))
+                continue;
+            var x = cell % Size;
+            var y = cell / Size;
+            minX = Mathf.Min(minX, x);
+            maxX = Mathf.Max(maxX, x);
+            minY = Mathf.Min(minY, y);
+            maxY = Mathf.Max(maxY, y);
+        }
+        if (maxX < 0)
+        {
+            boardView = new Rect(0, 0, Size, Size);
+            return;
+        }
+        var side = Mathf.Min(Size, Mathf.Max(maxX - minX + 1, maxY - minY + 1) + 1f);
+        var centerX = (minX + maxX + 1f) * 0.5f;
+        var centerY = (minY + maxY + 1f) * 0.5f;
+        boardView = new Rect(Mathf.Clamp(centerX - side * 0.5f, 0, Size - side),
+            Mathf.Clamp(centerY - side * 0.5f, 0, Size - side), side, side);
+    }
 
     private Vector2 CellPosition(int cell)
     {
-        var y = (cell / Size) * CellPitch;
-        var x = (cell % Size) * CellPitch - MapArea.width * 0.5f;
+        var y = (cell / Size - boardView.y) * CellPitch;
+        var x = (cell % Size - boardView.x) * CellPitch - MapArea.width * 0.5f;
         return new Vector2(MapArea.center.x + x * BoardDepthScale(y / MapArea.height), MapArea.y + y);
     }
 
-    private static readonly Color[] LevelOneColors =
-    {
-        new Color32(250,196,24,255), new Color32(245,119,23,255), new Color32(48,54,69,255),
-        new Color32(245,244,239,255), new Color32(240,92,160,255), new Color32(239,55,72,255),
-        new Color32(23,91,211,255), new Color32(24,179,164,255), new Color32(49,174,39,255)
-    };
-
     private Color BlockColor(int color)
     {
-        if (IsReferenceBoard && level == 1 && color >= 0 && color < LevelOneColors.Length)
-            return LevelOneColors[color];
+        if (IsReferenceBoard && level <= 10 && color >= 0)
+            return PantryCampaignBoard.SkyColor(level, color);
         return color < Palette.Length ? Palette[color] :
             Color.HSVToRGB(Mathf.Repeat(0.11f + color * 0.61803399f, 1f), 0.55f, color % 2 == 0 ? 1f : 0.72f);
     }
@@ -668,22 +766,28 @@ public sealed partial class PantryGameplay : MonoBehaviour
         for (var bay = 0; bay < DisplayedBayCount; bay++)
         {
             var x = TraySlotX(bay);
-            var rect = new Rect(x, 455, TraySlotWidth, 37);
+            var rect = new Rect(x, TrayTop, TraySlotWidth, 37);
             if (bay >= OpenBayCount)
             {
                 Fill(rect, Soil);
                 GUI.Label(rect, "LOCK", buttonStyle);
                 continue;
             }
-            var block = queue[bay];
             Fill(rect, workerTrips.Exists(robot => robot.Bay == bay && !robot.Exiting) ? Palette[1] : Sand);
-            Fill(new Rect(x + 2, 457, TraySlotWidth - 4, 33), Paper);
-            if (block.Remaining > 0)
-            {
-                DrawAircraft(new Rect(x + 3, 456, TraySlotWidth - 6, 33), BlockColor(block.Color));
-                Fill(new Rect(x + TraySlotWidth * 0.5f - 10, 476, 20, 13), Paper);
-                GUI.Label(new Rect(x, 476, TraySlotWidth, 14), block.Remaining.ToString(), counterStyle);
-            }
+            Fill(new Rect(x + 2, TrayTop + 2, TraySlotWidth - 4, 33), Paper);
+        }
+    }
+
+    private void DrawTrayCounters()
+    {
+        for (var bay = 0; bay < OpenBayCount; bay++)
+        {
+            var block = queue[bay];
+            if (block.Remaining <= 0)
+                continue;
+            var x = TraySlotX(bay);
+            Fill(new Rect(x + TraySlotWidth * 0.5f - 10, TrayTop + 21, 20, 13), Paper);
+            GUI.Label(new Rect(x, TrayTop + 21, TraySlotWidth, 14), block.Remaining.ToString(), counterStyle);
         }
     }
 
@@ -703,10 +807,24 @@ public sealed partial class PantryGameplay : MonoBehaviour
             {
                 var depth = Mathf.Lerp(0.88f, 1f, row / 3f);
                 var bounds = new Rect(200 + (x + width * 0.5f - 200) * depth - width * 0.5f * depth,
-                    507 + row * 39, width * depth, 36);
+                    LaneTop + row * 39, width * depth, 36);
                 if (row >= blocks.Count)
                     continue;
                 var block = blocks[row];
+                if (block.Rule == BlockRule.Hammer)
+                {
+                    var shaft = new Rect(bounds.center.x - 2, bounds.y + 5, 4, 22);
+                    Fill(shaft, new Color32(137, 84, 48, 255));
+                    Fill(new Rect(bounds.center.x - 10, bounds.y + 3, 20, 8), new Color32(162, 175, 185, 255));
+                    GUI.Label(new Rect(bounds.x, bounds.y + bounds.height - 13, bounds.width, 13), "HAMMER", counterStyle);
+                    var canPickHammer = booster == Booster.CherryPick || (booster == Booster.None && row == 0);
+                    if (canPickHammer && GUI.Button(bounds, GUIContent.none, GUIStyle.none))
+                    {
+                        SendBlock(lane, row);
+                        break;
+                    }
+                    continue;
+                }
                 if (block.Rule == BlockRule.Clamp)
                 {
                     Fill(bounds, Soil);
@@ -722,12 +840,29 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 }
                 var hidden = (block.Rule == BlockRule.Hidden || block.Rule == BlockRule.Pipe || block.InPipe) && row > 0;
                 var color = hidden ? Sand : BlockColor(block.Color);
+                if (block.InPipe)
+                {
+                    Fill(new Rect(bounds.x + 4, bounds.y + 2, bounds.width - 8, bounds.height - 4), BoardRim);
+                    Fill(new Rect(bounds.x + 7, bounds.y + 5, bounds.width - 14, bounds.height - 10), Sand);
+                }
                 DrawAircraft(new Rect(bounds.center.x - 24, bounds.y, 48, bounds.height), color);
+                if (block.Rule == BlockRule.Curse)
+                {
+                    var symbol = new Rect(bounds.x + 3, bounds.y + 2, 12, 12);
+                    Fill(symbol, Palette[0]);
+                    Fill(new Rect(symbol.x + 2, symbol.y + 3, 2, 2), Paper);
+                    Fill(new Rect(symbol.x + 8, symbol.y + 3, 2, 2), Paper);
+                    Fill(new Rect(symbol.x + 3, symbol.y + 8, 6, 2), Paper);
+                }
                 var text = DescribeBlock(block, row);
+                if (IsCursedByAdjacentSource(lane, row))
+                    text = "CURSED";
                 var badgeWidth = Mathf.Min(bounds.width, text.Length > 3 ? 52 : 22);
                 var badge = new Rect(bounds.center.x - badgeWidth * 0.5f, bounds.y + bounds.height - 15, badgeWidth, 14);
-                Fill(badge, Paper);
+                Fill(badge, IsCursedByAdjacentSource(lane, row) ? Palette[0] : Paper);
                 GUI.Label(badge, text, counterStyle);
+                if (block.LockCount > 0 && block.LockColor >= 0)
+                    Fill(new Rect(bounds.x + 3, bounds.y + 3, 9, 9), KeyMarkerColor(block.LockColor));
                 var canPick = booster == Booster.CherryPick || (booster == Booster.None && row == 0);
                 if (canPick && GUI.Button(bounds, GUIContent.none, GUIStyle.none))
                 {
@@ -748,7 +883,11 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void DrawBooster(int index, Booster option, string label, bool available)
     {
-        var bounds = new Rect(22 + index * 90, 686, 86, 42);
+        const float margin = 4f;
+        const float gap = 4f;
+        var width = (ingameSafeBounds.width - margin * 2 - gap * 3) / 4;
+        var bounds = new Rect(ingameSafeBounds.xMin + margin + index * (width + gap),
+            ingameSafeBounds.yMax - margin - 42, width, 42);
         var used = option == Booster.AddSlot && boosterUsed[(int)option];
         var enabled = !used && available && !levelCleared;
         var selected = booster == option;

@@ -14,6 +14,7 @@ public sealed partial class PantryGameplay
     {
         public readonly int Bay;
         public readonly int Color;
+        public readonly BlockRule Rule;
         public readonly Vector2 Tray;
         public readonly Vector2 FiringPoint;
         public int Target = Empty;
@@ -25,12 +26,13 @@ public sealed partial class PantryGameplay
         public float Hit;
         public float ExitEnd;
 
-        public WorkerTrip(int bay, int color, Vector2 tray, float now, float scale)
+        public WorkerTrip(int bay, int color, BlockRule rule, Vector2 tray, float now, float scale)
         {
             Bay = bay;
             Color = color;
+            Rule = rule;
             Tray = tray;
-            FiringPoint = new Vector2(tray.x, 430);
+            FiringPoint = tray;
             Start = now + FirstDepartureDelay * scale;
             Ready = Start + RobotJumpDuration * scale;
             NextShot = Ready;
@@ -51,7 +53,7 @@ public sealed partial class PantryGameplay
         var bay = FindOpenBay();
         queue[bay] = block;
         noReachableTarget[bay] = false;
-        workerTrips.Add(new WorkerTrip(bay, block.Color, WorkerStart(bay), Time.unscaledTime, MovementTimeScale));
+        workerTrips.Add(new WorkerTrip(bay, block.Color, block.Rule, WorkerStart(bay), Time.unscaledTime, MovementTimeScale));
     }
 
     private void ResetWorkerTrips()
@@ -130,7 +132,7 @@ public sealed partial class PantryGameplay
         if (x > 0 && x < width - 1 && y > 0 && y < width - 1)
         {
             var cell = (y - 1) * Size + x - 1;
-            if (board[cell] != Empty || pixelRules[cell] == PixelRule.Lake)
+            if (board[cell] != Empty || pixelRules[cell] == PixelRule.Lake || IsWoodCovered(cell))
                 return;
         }
         routeParent[node] = parent;
@@ -142,13 +144,21 @@ public sealed partial class PantryGameplay
 
     private void CancelWaitingWorkers()
     {
-        foreach (var trip in workerTrips)
+        for (var index = workerTrips.Count - 1; index >= 0; index--)
         {
+            var trip = workerTrips[index];
             if (trip.Target == Empty)
                 continue;
             reservedHits[PixelOwner(trip.Target)]--;
             trip.Target = Empty;
-            queue[trip.Bay].Remaining++;
+            if (trip.Exiting)
+            {
+                // The final projectile no longer owns its old tray slot.
+                pending[0].Insert(0, new AntBlock(trip.Color, 1, trip.Rule));
+                workerTrips.RemoveAt(index);
+            }
+            else
+                queue[trip.Bay].Remaining++;
         }
     }
 

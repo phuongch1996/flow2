@@ -22,7 +22,7 @@ public sealed partial class PantryGameplay
 
     private void DrawSettings()
     {
-        Fill(new Rect(0, 0, 400, 744), new Color(0, 0, 0, 0.65f));
+        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.65f));
         Fill(new Rect(40, 248, 320, 248), Paper);
         GUI.Label(new Rect(60, 261, 238, 45), "Settings", titleStyle);
         if (ResultButton(new Rect(60, 317, 280, 37), "Resume"))

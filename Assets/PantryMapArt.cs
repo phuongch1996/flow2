@@ -65,10 +65,10 @@ public sealed partial class PantryGameplay
     private readonly Dictionary<PixelRule, Texture2D> mapTextures = new Dictionary<PixelRule, Texture2D>();
     private readonly List<int> boardOverlays = new List<int>();
     private Texture2D boardTexture;
-    private const int TileTexels = 6;
+    private const int TileTexels = 8;
     private Color32[] boardColors;
     private Color32[] lastCellColors;
-    private Texture2D pantryWood;
+    private Texture2D skyBackground;
     private bool boardTextureDirty = true;
 
     private void DrawBoardTexture(Rect area)
@@ -123,70 +123,69 @@ public sealed partial class PantryGameplay
             var stripWidth = area.width * scale;
             var bounds = new Rect(area.center.x - stripWidth * 0.5f, area.y + area.height * top,
                 stripWidth, area.height / strips + 0.5f);
+            var viewX = boardView.x / Size;
+            var viewY = boardView.y / Size;
+            var viewSize = boardView.width / Size;
             GUI.DrawTextureWithTexCoords(bounds, boardTexture,
-                new Rect(0, 1f - bottom, 1, 1f / strips), true);
+                new Rect(viewX, 1f - viewY - bottom * viewSize, viewSize, viewSize / strips), true);
         }
         foreach (var cell in boardOverlays)
         {
             var position = CellPosition(cell);
-            var span = pixelRules[cell] == PixelRule.Big ? 2f * CellPitch : CellPitch;
-            var bounds = new Rect(position.x, position.y, span * BoardDepthScale((position.y - area.y) / area.height), span);
+            var width = pixelRules[cell] == PixelRule.Big ? (bigWidths != null ? bigWidths[cell] : 2) : 1;
+            var height = pixelRules[cell] == PixelRule.Big ? (bigHeights != null ? bigHeights[cell] : 2) : 1;
+            var bounds = new Rect(position.x, position.y, width * CellPitch * BoardDepthScale((position.y - area.y) / area.height), height * CellPitch);
             DrawMapArt(cell, bounds);
-            if (IsReferenceBoard && pixelHp[cell] > 1)
+            if (IsReferenceBoard && pixelRules[cell] != PixelRule.Big && pixelHp[cell] > 1)
                 GUI.Label(bounds, pixelHp[cell].ToString(), centerStyle);
+        }
+        foreach (var wood in woodBarriers)
+        {
+            if (wood.Hp <= 0) continue;
+            var position = CellPosition(wood.Anchor);
+            var width = wood.Width * CellPitch * BoardDepthScale((position.y - area.y) / area.height);
+            var height = wood.Height * CellPitch;
+            var bounds = new Rect(position.x, position.y, width, height);
+            Fill(bounds, new Color32(92, 48, 28, 255));
+            var edge = Mathf.Max(1f, Mathf.Min(width, height) * 0.06f);
+            Fill(new Rect(bounds.x + edge, bounds.y + edge, Mathf.Max(0, width - 2 * edge), Mathf.Max(0, height - 2 * edge)),
+                new Color32(169, 101, 51, 255));
+            for (var stripe = 1; stripe < 4; stripe++)
+                Fill(new Rect(bounds.x + edge, bounds.y + height * stripe / 4f, Mathf.Max(0, width - 2 * edge), Mathf.Max(1f, edge * 0.5f)),
+                    new Color32(126, 70, 35, 255));
+            GUI.Label(bounds, wood.Hp.ToString(), centerStyle);
         }
     }
 
     private void StampBeveledTile(int cell, Color32 face, int resolution)
     {
         var index = ((Size - 1 - cell / Size) * resolution + cell % Size) * TileTexels;
-        var light = Color.Lerp(face, Color.white, 0.25f);
-        var mid = Color.Lerp(face, Color.white, 0.06f);
-        var shade = Color.Lerp(face, Ink, 0.25f);
-        var seam = Color.Lerp(face, Ink, 0.53f);
+        var light = Color.Lerp(face, Color.white, 0.42f);
+        var mid = Color.Lerp(face, Color.white, 0.08f);
+        var shade = Color.Lerp(face, Ink, 0.32f);
+        var seam = Color.Lerp(face, Ink, 0.56f);
         for (var y = 0; y < TileTexels; y++)
         {
             for (var x = 0; x < TileTexels; x++)
             {
                 Color tint = y == 0 || x == TileTexels - 1 ? seam :
-                    y == 1 ? shade : y == TileTexels - 1 || x == 0 ? light : mid;
+                    y <= 2 || x == TileTexels - 2 ? shade :
+                    y == TileTexels - 1 || x == 0 ? light : mid;
                 boardColors[index + y * resolution + x] = face.a == 0 ? face : (Color32)tint;
             }
         }
     }
 
-    private void DrawPantryWood(Rect area)
+    private void DrawSkyBackground(Rect area)
     {
         if (Event.current.type != EventType.Repaint)
             return;
-        if (pantryWood == null)
-        {
-            const int width = 240;
-            const int height = 384;
-            var colors = new Color32[width * height];
-            var amber = new Color32(183, 125, 92, 255);
-            var maple = new Color32(250, 216, 176, 255);
-            for (var y = 0; y < height; y++)
-            {
-                var lighting = 0.64f + 0.22f * Mathf.Sin(Mathf.PI * y / height);
-                for (var x = 0; x < width; x++)
-                {
-                    var seam = x % 34;
-                    var grain = Mathf.Sin(x * 1.93f + 0.8f * Mathf.Sin(y * 0.032f + x * 0.16f));
-                    var tone = lighting + 0.075f * Mathf.Sin(x / 34 * 1.8f) + 0.04f * grain;
-                    tone += seam == 0 ? -0.25f : seam == 1 ? 0.12f : 0f;
-                    colors[y * width + x] = Color.Lerp(amber, maple, tone);
-                }
-            }
-            pantryWood = new Texture2D(width, height, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Clamp
-            };
-            pantryWood.SetPixels32(colors);
-            pantryWood.Apply(false, true);
-        }
-        GUI.DrawTexture(area, pantryWood);
+        if (skyBackground == null)
+            skyBackground = Resources.Load<Texture2D>("PantrySkyBackground");
+        if (skyBackground != null)
+            GUI.DrawTexture(area, skyBackground, ScaleMode.ScaleAndCrop, true);
+        else
+            Fill(area, new Color32(156, 218, 239, 255));
     }
 
     private void DrawMapArt(int cell, Rect bounds)
@@ -194,6 +193,19 @@ public sealed partial class PantryGameplay
         if (Event.current.type != EventType.Repaint || !MapArtVisible(cell))
             return;
         var rule = pixelRules[cell];
+
+        if (rule == PixelRule.Big)
+        {
+            var color = GetPixelColor(cell, board[cell]);
+            Fill(bounds, Color.Lerp(color, Ink, 0.55f));
+            var edge = Mathf.Max(1f, Mathf.Min(bounds.width, bounds.height) * 0.09f);
+            Fill(new Rect(bounds.x + edge, bounds.y + edge, Mathf.Max(0f, bounds.width - 2 * edge),
+                Mathf.Max(0f, bounds.height - 2 * edge)), Color.Lerp(color, Color.white, 0.08f));
+            Fill(new Rect(bounds.x + edge, bounds.y + edge, Mathf.Max(0f, bounds.width - 2 * edge), edge),
+                Color.Lerp(color, Color.white, 0.5f));
+            GUI.Label(bounds, pixelHp[cell].ToString(), centerStyle);
+            return;
+        }
 
         if (!mapTextures.TryGetValue(rule, out var texture))
         {
@@ -214,13 +226,13 @@ public sealed partial class PantryGameplay
         var inset = rule == PixelRule.Big || rule == PixelRule.Lake ? 0f : bounds.width * 0.1f;
         var art = new Rect(bounds.x + inset, bounds.y + inset, bounds.width - 2 * inset, bounds.height - 2 * inset);
         GUI.DrawTexture(art, texture);
-        if (rule == PixelRule.Big)
+        if (rule == PixelRule.Key && IsReferenceBoard && campaignKeyColors != null &&
+            cell < campaignKeyColors.Length && campaignKeyColors[cell] >= 0)
         {
-            var readout = new Rect(bounds.x + 4, bounds.y + 5, bounds.width - 8, bounds.height - 10);
-            Fill(readout, Paper);
-            GUI.Label(readout, pixelHp[cell].ToString(), centerStyle);
+            var mark = Mathf.Max(2f, bounds.width * 0.35f);
+            Fill(new Rect(bounds.xMax - mark, bounds.y, mark, mark), KeyMarkerColor(campaignKeyColors[cell]));
         }
-        else if (rule == PixelRule.Hidden)
+        if (rule == PixelRule.Hidden)
         {
             GUI.Label(bounds, "?", buttonStyle);
         }
@@ -231,6 +243,11 @@ public sealed partial class PantryGameplay
         var rule = pixelRules[cell];
         return rule != PixelRule.Normal && (rule != PixelRule.Hidden || !IsExposed(cell)) &&
             (!lessonUnlocked || (rule != PixelRule.Wood && rule != PixelRule.Vine));
+    }
+
+    private static Color KeyMarkerColor(int code)
+    {
+        return Color.HSVToRGB(Mathf.Repeat(code * 0.61803399f, 1f), 0.8f, 0.95f);
     }
 
     private static Color MapDot(char symbol)
@@ -256,8 +273,6 @@ public sealed partial class PantryGameplay
     {
         if (boardTexture != null)
             Destroy(boardTexture);
-        if (pantryWood != null)
-            Destroy(pantryWood);
         if (aircraftTexture != null)
             Destroy(aircraftTexture);
         foreach (var texture in mapTextures.Values)

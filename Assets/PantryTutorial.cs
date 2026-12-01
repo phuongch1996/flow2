@@ -24,7 +24,7 @@ public sealed partial class PantryGameplay
                 break;
             case 8:
                 tutorialTitle = "Hidden block";
-                tutorialMessage = "A block marked ? hides its color. It reveals the color when it reaches the front of its column.";
+                tutorialMessage = "A plane marked ? hides its color and ammo until it reaches the front of its column.";
                 break;
             case 21:
                 tutorialTitle = "Hidden pixel";
@@ -36,12 +36,13 @@ public sealed partial class PantryGameplay
                 break;
             case 32:
                 tutorialTitle = "Key and lock";
-                tutorialMessage = "Collect the matching key to open the locked queue. Try the mechanic before continuing your level.";
+                tutorialMessage = "Shoot a key to reduce the matching lock counter. Match the colored marker on the key and lock.";
                 tutorialPreview = Lesson.KeyLock;
                 break;
             case 56:
+            case 181:
                 tutorialTitle = "Wood and hammer";
-                tutorialMessage = "Collect the hammer to break the wood and reach the pixels underneath.";
+                tutorialMessage = "Tap hammers at the front of the columns. Each hit reduces the wood counter; break it to reach the pixels underneath.";
                 tutorialPreview = Lesson.Wood;
                 break;
             case 71:
@@ -51,12 +52,12 @@ public sealed partial class PantryGameplay
                 break;
             case 86:
                 tutorialTitle = "Pipe";
-                tutorialMessage = "The pipe contains blocks further back in the queue. Free the front to release them.";
+                tutorialMessage = "Planes inside a pipe emerge one at a time. Take the front plane to reveal the next one.";
                 tutorialPreview = Lesson.Pipe;
                 break;
             case 127:
                 tutorialTitle = "Frozen block";
-                tutorialMessage = "Select other blocks to reduce the ice counter until the frozen block can be used.";
+                tutorialMessage = "Select other planes to reduce the ice counter. A linked pair counts as one selection.";
                 tutorialPreview = Lesson.FrozenBox;
                 break;
             case 152:
@@ -64,18 +65,20 @@ public sealed partial class PantryGameplay
                 tutorialMessage = "Selecting other blocks toggles the switch. Pick the marked block when it is open.";
                 tutorialPreview = Lesson.SwitchBox;
                 break;
+            case 91:
             case 175:
                 tutorialTitle = "Swap blocks";
-                tutorialMessage = "The marked blocks swap positions when another block is selected.";
+                tutorialMessage = "The two marked planes swap places after you select another plane. Selecting one ends its pair.";
                 tutorialPreview = Lesson.SwapBoxes;
                 break;
             case 205:
                 tutorialTitle = "Clamp";
                 tutorialMessage = "When the clamp reaches the front, tap it to open the locked tray slot.";
                 break;
+            case 151:
             case 241:
                 tutorialTitle = "Curse";
-                tutorialMessage = "A curse blocks nearby boxes. Pick its source to release them.";
+                tutorialMessage = "A curse plane blocks neighboring planes in the same row. Select it to release them.";
                 tutorialPreview = Lesson.CurseBox;
                 break;
             case 295:
@@ -128,7 +131,7 @@ public sealed partial class PantryGameplay
 
     private void DrawTutorial()
     {
-        Fill(new Rect(0, 0, 400, 744), new Color(0, 0, 0, 0.72f));
+        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.72f));
         Fill(new Rect(38, 250, 324, 226), Paper);
         GUI.Label(new Rect(56, 264, 288, 44), tutorialTitle, titleStyle);
         GUI.Label(new Rect(58, 320, 280, 87), tutorialMessage, statusStyle);

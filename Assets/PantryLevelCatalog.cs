@@ -19,6 +19,9 @@ internal static class PantryLevelCatalog
         public readonly int[] Pixels;
         public readonly int[] Counts;
         public readonly int[] PixelPoints;
+        public int[] PixelOwners;
+        public int[] BigWidths;
+        public int[] BigHeights;
         public readonly List<(int Color, int Capacity)>[] Lanes;
 
         public Level(int size, int colors = ColorCount, bool weightedPixels = false, int columns = BlockColumns)

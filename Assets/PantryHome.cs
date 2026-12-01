@@ -53,8 +53,7 @@ public sealed partial class PantryGameplay
 
     private void DrawHome()
     {
-        Fill(new Rect(0, 0, 400, 744), Paper);
-        Fill(new Rect(0, 0, 400, 430), Toast);
+        DrawSkyBackground(new Rect(0, 0, 400, 744));
         Fill(new Rect(0, 0, 400, 8), Ink);
         GUI.Label(new Rect(28, 32, 344, 52), "Pixel Pantry", titleStyle);
         DrawGold(new Rect(276, 92, 100, 28));

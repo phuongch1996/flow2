@@ -66,7 +66,7 @@ public sealed partial class PantryGameplay
 
     private void DrawBoosterPurchase()
     {
-        Fill(new Rect(0, 0, 400, 744), new Color(0, 0, 0, 0.65f));
+        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.65f));
         Fill(new Rect(40, 260, 320, 200), Paper);
         GUI.Label(new Rect(58, 274, 280, 38), "Booster", titleStyle);
         GUI.Label(new Rect(58, 321, 280, 26),

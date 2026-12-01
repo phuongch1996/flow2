@@ -2,6 +2,28 @@ using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
+    private static Vector2 AircraftHoverOffset(float time, int bay)
+    {
+        var phase = time * 5f + bay * 0.9f;
+        return new Vector2(Mathf.Sin(phase * 0.62f) * 1.1f, Mathf.Sin(phase) * 2f);
+    }
+
+    private static void DrawAircraftThrusters(Rect bounds, float time, int bay)
+    {
+        if (Event.current.type != EventType.Repaint)
+            return;
+        var flicker = 0.5f + 0.5f * Mathf.Sin(time * 22f + bay * 1.7f);
+        var flameLength = bounds.height * (0.16f + 0.11f * flicker);
+        var width = Mathf.Max(2f, bounds.width * 0.105f);
+        var y = bounds.yMax - bounds.height * 0.08f;
+        for (var engine = -1; engine <= 1; engine += 2)
+        {
+            var x = bounds.center.x + engine * bounds.width * 0.12f;
+            Fill(new Rect(x - width * 0.5f, y, width, flameLength), new Color(0.17f, 0.65f, 1f, 0.8f));
+            Fill(new Rect(x - width * 0.25f, y, width * 0.5f, flameLength * 0.65f), new Color(0.8f, 0.97f, 1f, 1f));
+        }
+    }
+
     private Texture2D aircraftTexture;
     private static readonly Vector2[] AircraftOutline =
     {

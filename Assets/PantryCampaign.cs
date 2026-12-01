@@ -9,10 +9,12 @@ public sealed partial class PantryGameplay
     private static string[] hiddenBoxSchedule;
     private static string[] hiddenPixelSchedule;
     private static string[] linkedPairSchedule;
-    private static string[] pipeBoxSchedule;
+    private static string[] pipeGroupSchedule;
     private static string[] frozenBoxSchedule;
     private static string[] keyLockSchedule;
     private static string[] switchBoxSchedule;
+    private static string[] swapPairSchedule;
+    private static string[] curseBoxSchedule;
     private static string[] clampSchedule;
     private int[] campaignKeyColors;
     private bool practice;
@@ -48,6 +50,23 @@ public sealed partial class PantryGameplay
 
         referenceProfile = PantryReferenceStats.Get(level);
         referenceTags = ReferenceSchedule()[level - 1];
+        // These introductions are part of this game's progression, not the APK schedule.
+        var introduction = level == 91 ? "SwapBoxes" : level == 151 ? "CurseBox" : null;
+        if (introduction != null && Array.IndexOf(referenceTags, introduction) < 0)
+        {
+            var expanded = new string[referenceTags.Length + 1];
+            Array.Copy(referenceTags, expanded, referenceTags.Length);
+            expanded[expanded.Length - 1] = introduction;
+            referenceTags = expanded;
+        }
+        if (level == 181)
+        {
+            var expanded = new string[referenceTags.Length + 2];
+            Array.Copy(referenceTags, expanded, referenceTags.Length);
+            expanded[expanded.Length - 2] = "Wood";
+            expanded[expanded.Length - 1] = "Hammer";
+            referenceTags = expanded;
+        }
         var playable = new SortedSet<Lesson>();
         foreach (var tag in referenceTags)
         {
@@ -166,6 +185,237 @@ public sealed partial class PantryGameplay
         ApplyReferenceLocks();
         ApplyReferenceSwitchBoxes();
         ApplyReferenceClamps();
+        SeparateReferenceBlockMechanics();
+        ArrangeReferencePipes();
+        ApplyReferenceSwapPairs();
+        ApplyReferenceCurseBoxes();
+        PlaceReferenceKeys();
+    }
+
+    private void ApplyReferenceCurseBoxes()
+    {
+        if (curseBoxSchedule == null)
+        {
+            var asset = Resources.Load<TextAsset>("PantryCurseBoxes");
+            if (asset == null) throw new InvalidOperationException("Curse plane data is missing.");
+            curseBoxSchedule = asset.text.Replace("\r", "").Split('\n');
+        }
+        var row = curseBoxSchedule[level - 1].Split('|');
+        if (row.Length != 2 || !int.TryParse(row[0], out var id) || id != level)
+            throw new InvalidDataException("Invalid curse plane data for level " + level);
+        var entries = row[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        var count = entries.Length + (level == 151 ? 1 : 0);
+        for (var i = 0; i < count; i++)
+        {
+            var values = i < entries.Length ? entries[i].Split(':') : null;
+            if (values != null && values.Length != 4)
+                throw new InvalidDataException("Invalid curse plane in level " + level);
+            var desiredLane = values == null ? 1 : int.Parse(values[0]);
+            var desiredIndex = values == null ? 0 : int.Parse(values[1]);
+            var color = values == null ? -1 : Array.FindIndex(referenceProfile.Colors,
+                item => item.SourceColor == int.Parse(values[2]));
+            var points = values == null ? -1 : int.Parse(values[3]);
+            if (values != null && color < 0) throw new InvalidDataException("Invalid curse color in level " + level);
+            FindFreeSwapAircraft(color, points, out var sourceLane, out var sourceIndex);
+            var source = pending[sourceLane][sourceIndex];
+            source.Rule = BlockRule.Curse;
+            pending[sourceLane][sourceIndex] = source;
+            var bestLane = sourceLane; var bestIndex = sourceIndex; var bestScore = int.MaxValue;
+            for (var lane = 0; lane < pending.Length; lane++)
+                for (var index = 0; index < pending[lane].Count; index++)
+                {
+                    var candidate = pending[lane][index];
+                    if (!(lane == sourceLane && index == sourceIndex) &&
+                        (candidate.InPipe || BlockMechanicCount(candidate) != 0)) continue;
+                    var score = Math.Abs(index - desiredIndex) + (lane == desiredLane ? 0 : 1000);
+                    if (level == 151)
+                    {
+                        var neighbors = 0;
+                        for (var side = -1; side <= 1; side += 2)
+                        {
+                            var neighbor = lane + side;
+                            if (neighbor >= 0 && neighbor < pending.Length && index < pending[neighbor].Count &&
+                                pending[neighbor][index].Rule != BlockRule.Clamp &&
+                                pending[neighbor][index].Rule != BlockRule.Curse)
+                                neighbors++;
+                        }
+                        score = index * 100 - neighbors * 10 + Math.Abs(lane - 1);
+                    }
+                    if (score >= bestScore) continue;
+                    bestLane = lane; bestIndex = index; bestScore = score;
+                }
+            pending[sourceLane][sourceIndex] = pending[bestLane][bestIndex];
+            pending[bestLane][bestIndex] = source;
+        }
+    }
+
+    private void ApplyReferenceSwapPairs()
+    {
+        if (swapPairSchedule == null)
+        {
+            var asset = Resources.Load<TextAsset>("PantrySwapPairs");
+            if (asset == null) throw new InvalidOperationException("Swap pair data is missing.");
+            swapPairSchedule = asset.text.Replace("\r", "").Split('\n');
+        }
+        var row = swapPairSchedule[level - 1].Split('|');
+        if (row.Length != 2 || !int.TryParse(row[0], out var id) || id != level)
+            throw new InvalidDataException("Invalid swap pair data for level " + level);
+        var pairs = row[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        var groupCount = pairs.Length + (level == 91 ? 1 : 0);
+        var desiredLanes = new int[groupCount];
+        var desiredIndices = new int[groupCount];
+        for (var pair = 0; pair < groupCount; pair++)
+        {
+            var values = pair < pairs.Length ? pairs[pair].Split(':') : null;
+            if (values != null && values.Length != 8)
+                throw new InvalidDataException("Invalid swap pair in level " + level);
+            var desiredLane = values == null ? 0 : int.Parse(values[0]);
+            var desiredIndex = values == null ? 0 : int.Parse(values[1]);
+            desiredLanes[pair] = desiredLane;
+            desiredIndices[pair] = desiredIndex;
+            var firstColor = -1;
+            for (var member = 0; member < 2; member++)
+            {
+                var color = values == null ? (member == 0 ? -1 : -2 - firstColor) : Array.FindIndex(referenceProfile.Colors,
+                    item => item.SourceColor == int.Parse(values[4 + member * 2]));
+                var points = values == null ? -1 : int.Parse(values[5 + member * 2]);
+                if (values != null && color < 0) throw new InvalidDataException("Invalid swap color in level " + level);
+                FindFreeSwapAircraft(color, points, out var lane, out var index);
+                var block = pending[lane][index];
+                if (member == 0) firstColor = block.Color;
+                block.Rule = BlockRule.Swap;
+                block.SwapGroup = pair + 1;
+                block.SwapOrder = member;
+                pending[lane][index] = block;
+            }
+        }
+        ArrangeSwapPairs(desiredLanes, desiredIndices);
+    }
+
+    private void FindFreeSwapAircraft(int color, int points, out int bestLane, out int bestIndex)
+    {
+        bestLane = -1; bestIndex = -1;
+        var bestScore = int.MinValue;
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = 0; index < pending[lane].Count; index++)
+            {
+                var block = pending[lane][index];
+                if (block.Remaining <= 0 || block.InPipe || BlockMechanicCount(block) != 0) continue;
+                var score = (color < -1 && block.Color != -color - 2 ? 4 : 0) + (block.Color == color ? 4 : 0) +
+                    (block.Color == color && block.Remaining == points ? 4 : 0);
+                if (score <= bestScore) continue;
+                bestLane = lane; bestIndex = index; bestScore = score;
+            }
+        if (bestLane >= 0 && (color < 0 || bestScore == 8)) return;
+        // When the APK puts two mechanics on the same plane, move the older
+        // plane mechanic to a free aircraft and retain this exact swap color/ammo.
+        if (bestLane >= 0 && color >= 0)
+        {
+            for (var lane = 0; lane < pending.Length; lane++)
+                for (var index = 0; index < pending[lane].Count; index++)
+                {
+                    var source = pending[lane][index];
+                    if (source.Color != color || source.Remaining != points || source.InPipe ||
+                        BlockMechanicCount(source) != 1 || source.Rule == BlockRule.Swap ||
+                        source.Rule == BlockRule.Archer || source.Rule == BlockRule.Fire ||
+                        source.Rule == BlockRule.Rescue || source.Rule == BlockRule.Clamp) continue;
+                    var target = pending[bestLane][bestIndex];
+                    target.Rule = source.Rule;
+                    target.LinkGroup = source.LinkGroup;
+                    target.FrozenRemaining = source.FrozenRemaining;
+                    target.LockColor = source.LockColor;
+                    target.LockCount = source.LockCount;
+                    target.HasSwitch = source.HasSwitch;
+                    target.SwitchOpen = source.SwitchOpen;
+                    source.Rule = BlockRule.Normal;
+                    source.LinkGroup = 0;
+                    source.FrozenRemaining = 0;
+                    source.LockColor = -1;
+                    source.LockCount = 0;
+                    source.HasSwitch = false;
+                    source.SwitchOpen = false;
+                    if (target.LinkGroup != 0)
+                    {
+                        // Keep a linked aircraft in its original queue position.
+                        pending[lane][index] = target;
+                        pending[bestLane][bestIndex] = source;
+                    }
+                    else
+                    {
+                        pending[lane][index] = source;
+                        pending[bestLane][bestIndex] = target;
+                        bestLane = lane; bestIndex = index;
+                    }
+                    return;
+                }
+        }
+        if (bestLane >= 0) return;
+        // Split only as a last resort when every suitable plane already has a mechanic.
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = pending[lane].Count - 1; index >= 0; index--)
+            {
+                var block = pending[lane][index];
+                if (block.Remaining < 2 || block.InPipe || block.LinkGroup != 0 ||
+                    block.Rule == BlockRule.Swap || block.Rule == BlockRule.Archer ||
+                    block.Rule == BlockRule.Fire || block.Rule == BlockRule.Rescue || block.Rule == BlockRule.Clamp) continue;
+                var split = block.Remaining / 2;
+                block.Remaining -= split;
+                pending[lane][index] = block;
+                pending[lane].Add(new AntBlock(block.Color, split));
+                bestLane = lane; bestIndex = pending[lane].Count - 1;
+                return;
+            }
+        throw new InvalidDataException("Cannot assign swap aircraft in level " + level);
+    }
+
+    private void ArrangeSwapPairs(int[] desiredLanes, int[] desiredIndices)
+    {
+        // Form a maximum set of disjoint adjacent slots before assigning groups,
+        // so earlier placements cannot fragment the available space.
+        var slots = new List<(int Lane, int Index)>();
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = 0; index + 1 < pending[lane].Count;)
+            {
+                var a = pending[lane][index]; var b = pending[lane][index + 1];
+                if (SwapSlotAvailable(a) && SwapSlotAvailable(b))
+                {
+                    slots.Add((lane, index));
+                    index += 2;
+                }
+                else index++;
+            }
+        for (var group = 1; group <= desiredLanes.Length && slots.Count > 0; group++)
+        {
+            var selected = 0; var bestScore = int.MaxValue;
+            for (var i = 0; i < slots.Count; i++)
+            {
+                var score = Math.Abs(slots[i].Index - desiredIndices[group - 1]) +
+                    (level == 91 || slots[i].Lane == desiredLanes[group - 1] ? 0 : 1000);
+                if (score >= bestScore) continue;
+                selected = i; bestScore = score;
+            }
+            var destination = slots[selected];
+            slots.RemoveAt(selected);
+            MoveSwapMember(group, 0, destination.Lane, destination.Index);
+            MoveSwapMember(group, 1, destination.Lane, destination.Index + 1);
+        }
+    }
+
+    private static bool SwapSlotAvailable(AntBlock block) =>
+        !block.InPipe && block.LinkGroup == 0 && block.Rule != BlockRule.Clamp;
+
+    private void MoveSwapMember(int group, int member, int destinationLane, int destinationIndex)
+    {
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = 0; index < pending[lane].Count; index++)
+            {
+                var block = pending[lane][index];
+                if (block.SwapGroup != group || block.SwapOrder != member) continue;
+                pending[lane][index] = pending[destinationLane][destinationIndex];
+                pending[destinationLane][destinationIndex] = block;
+                return;
+            }
+        throw new InvalidDataException("Swap member missing in level " + level);
     }
 
     private void ApplyReferenceClamps()
@@ -213,18 +463,20 @@ public sealed partial class PantryGameplay
             var color = Array.FindIndex(referenceProfile.Colors, item => item.SourceColor == int.Parse(values[0]));
             var points = int.Parse(values[1]);
             var found = false;
-            for (var lane = 0; lane < pending.Length && !found; lane++)
-                for (var index = 0; index < pending[lane].Count; index++)
-                {
-                    var block = pending[lane][index];
-                    if (block.Color != color || block.Remaining != points || block.HasSwitch)
-                        continue;
-                    block.HasSwitch = true;
-                    block.SwitchOpen = values[2] == "1";
-                    pending[lane][index] = block;
-                    found = true;
-                    break;
-                }
+            for (var pass = 0; pass < 2 && !found; pass++)
+                for (var lane = 0; lane < pending.Length && !found; lane++)
+                    for (var index = 0; index < pending[lane].Count; index++)
+                    {
+                        var block = pending[lane][index];
+                        if (block.Color != color || block.Remaining != points || block.HasSwitch ||
+                            (pass == 0 && BlockMechanicCount(block) != 0))
+                            continue;
+                        block.HasSwitch = true;
+                        block.SwitchOpen = values[2] == "1";
+                        pending[lane][index] = block;
+                        found = true;
+                        break;
+                    }
             if (!found)
                 throw new InvalidDataException("Switch block has no matching color and capacity in level " + level);
         }
@@ -244,19 +496,6 @@ public sealed partial class PantryGameplay
             throw new InvalidDataException("Invalid key and lock data for level " + level);
         campaignKeyColors = new int[board.Length];
         Array.Fill(campaignKeyColors, -1);
-        foreach (var item in row[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-        {
-            var sourceColor = int.Parse(item);
-            var color = Array.FindIndex(referenceProfile.Colors, value => value.SourceColor == sourceColor);
-            for (var cell = board.Length - 1; cell >= 0; cell--)
-            {
-                if (board[cell] != color || pixelRules[cell] != PixelRule.Normal || campaignKeyColors[cell] != -1)
-                    continue;
-                campaignKeyColors[cell] = sourceColor;
-                pixelRules[cell] = PixelRule.Key;
-                break;
-            }
-        }
         foreach (var item in row[2].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
         {
             var values = item.Split(':');
@@ -264,17 +503,211 @@ public sealed partial class PantryGameplay
             var amount = int.Parse(values[1]);
             var lane = Mathf.Clamp(int.Parse(values[2]), 0, pending.Length - 1);
             var start = Mathf.Clamp(int.Parse(values[3]), 0, Mathf.Max(0, pending[lane].Count - 1));
-            for (var index = start; index < pending[lane].Count; index++)
+            var found = false;
+            for (var pass = 0; pass < 2 && !found; pass++)
+                for (var index = start; index < pending[lane].Count; index++)
+                {
+                    var block = pending[lane][index];
+                    if (block.LockCount > 0 || (pass == 0 && BlockMechanicCount(block) != 0))
+                        continue;
+                    block.LockColor = color;
+                    block.LockCount = amount;
+                    pending[lane][index] = block;
+                    found = true;
+                    break;
+                }
+        }
+    }
+
+    private void PlaceReferenceKeys()
+    {
+        var row = keyLockSchedule[level - 1].Split('|');
+        var keys = row[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+        if (keys.Length == 0)
+            return;
+        RefreshOutside();
+        var availableColors = new HashSet<int>();
+        for (var lane = 0; lane < pending.Length; lane++)
+            if (pending[lane].Count > 0 && CanTransferBlock(lane, 0))
+                availableColors.Add(pending[lane][0].Color);
+        foreach (var item in keys)
+        {
+            var keyColor = int.Parse(item);
+            var preferred = Array.FindIndex(referenceProfile.Colors, value => value.SourceColor == keyColor);
+            var best = -1;
+            var bestScore = -1;
+            for (var cell = 0; cell < board.Length; cell++)
+            {
+                var color = board[cell];
+                if (color == Empty || PixelOwner(cell) != cell || pixelRules[cell] != PixelRule.Normal || campaignKeyColors[cell] != -1)
+                    continue;
+                var score = (IsExposed(cell) ? 4 : 0) + (availableColors.Contains(color) ? 2 : 0) +
+                    (color == preferred ? 1 : 0);
+                if (score <= bestScore)
+                    continue;
+                best = cell;
+                bestScore = score;
+            }
+            if (best < 0)
+            {
+                Debug.LogWarning("Could not place key in level " + level);
+                continue;
+            }
+            campaignKeyColors[best] = keyColor;
+            pixelRules[best] = PixelRule.Key;
+        }
+    }
+
+    private enum ExtraMechanicKind { Rule, Frozen, Lock, Switch }
+
+    private struct ExtraMechanic
+    {
+        public ExtraMechanicKind Kind;
+        public BlockRule Rule;
+        public int Color;
+        public int Points;
+        public int Value;
+        public int KeyColor;
+    }
+
+    private static int BlockMechanicCount(AntBlock block)
+    {
+        return (block.Rule != BlockRule.Normal ? 1 : 0) + (block.LinkGroup != 0 ? 1 : 0) +
+            (block.FrozenRemaining > 0 ? 1 : 0) +
+            (block.LockCount > 0 ? 1 : 0) + (block.HasSwitch ? 1 : 0);
+    }
+
+    private void SeparateReferenceBlockMechanics()
+    {
+        var extras = new List<ExtraMechanic>();
+        // Linked special aircraft keep their special targeting. Move the link to
+        // an ordinary aircraft and swap their positions so the pair still lines up.
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = 0; index < pending[lane].Count; index++)
             {
                 var block = pending[lane][index];
-                if (block.LockCount > 0)
+                if (block.LinkGroup == 0 || (block.Rule != BlockRule.Archer &&
+                    block.Rule != BlockRule.Fire && block.Rule != BlockRule.Rescue))
                     continue;
-                block.LockColor = color;
-                block.LockCount = amount;
-                pending[lane][index] = block;
-                break;
+                if (!FindFreeAircraft(block.Color, block.Remaining, out var targetLane, out var targetIndex))
+                    throw new InvalidDataException("Cannot separate linked aircraft in level " + level);
+                var target = pending[targetLane][targetIndex];
+                target.LinkGroup = block.LinkGroup;
+                block.LinkGroup = 0;
+                pending[lane][index] = target;
+                pending[targetLane][targetIndex] = block;
             }
+        foreach (var lane in pending)
+            for (var index = 0; index < lane.Count; index++)
+            {
+                var block = lane[index];
+                if (BlockMechanicCount(block) <= 1)
+                    continue;
+                // A pipe is a container, not an additional aircraft mechanic.
+                // Keep linked pairs together and move conflicting plane mechanics.
+                var hasMechanic = block.LinkGroup != 0;
+                if (block.Rule != BlockRule.Normal)
+                {
+                    if (hasMechanic && block.Rule == BlockRule.Hidden)
+                    {
+                        extras.Add(new ExtraMechanic { Kind = ExtraMechanicKind.Rule, Rule = block.Rule,
+                            Color = block.Color, Points = block.Remaining });
+                        block.Rule = BlockRule.Normal;
+                    }
+                    else
+                        hasMechanic = true;
+                }
+                if (block.LockCount > 0)
+                {
+                    if (hasMechanic)
+                    {
+                        extras.Add(new ExtraMechanic { Kind = ExtraMechanicKind.Lock, Color = block.Color,
+                            Points = block.Remaining, Value = block.LockCount, KeyColor = block.LockColor });
+                        block.LockCount = 0;
+                        block.LockColor = -1;
+                    }
+                    else hasMechanic = true;
+                }
+                if (block.FrozenRemaining > 0)
+                {
+                    if (hasMechanic)
+                    {
+                        extras.Add(new ExtraMechanic { Kind = ExtraMechanicKind.Frozen, Color = block.Color,
+                            Points = block.Remaining, Value = block.FrozenRemaining });
+                        block.FrozenRemaining = 0;
+                    }
+                    else hasMechanic = true;
+                }
+                if (block.HasSwitch)
+                {
+                    if (hasMechanic)
+                    {
+                        extras.Add(new ExtraMechanic { Kind = ExtraMechanicKind.Switch, Color = block.Color,
+                            Points = block.Remaining, Value = block.SwitchOpen ? 1 : 0 });
+                        block.HasSwitch = false;
+                        block.SwitchOpen = false;
+                    }
+                    else hasMechanic = true;
+                }
+                lane[index] = block;
+            }
+
+        foreach (var extra in extras)
+        {
+            if (!FindFreeAircraft(extra.Color, extra.Points, out var bestLane, out var bestIndex))
+                throw new InvalidDataException("Cannot separate " + extra.Kind + " in level " + level);
+            var target = pending[bestLane][bestIndex];
+            switch (extra.Kind)
+            {
+                case ExtraMechanicKind.Rule: target.Rule = extra.Rule; break;
+                case ExtraMechanicKind.Frozen: target.FrozenRemaining = extra.Value; break;
+                case ExtraMechanicKind.Lock: target.LockColor = extra.KeyColor; target.LockCount = extra.Value; break;
+                case ExtraMechanicKind.Switch: target.HasSwitch = true; target.SwitchOpen = extra.Value != 0; break;
+            }
+            pending[bestLane][bestIndex] = target;
         }
+    }
+
+    private bool FindFreeAircraft(int color, int points, out int bestLane, out int bestIndex)
+    {
+        bestLane = -1;
+        bestIndex = -1;
+        var bestScore = -1;
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = 0; index < pending[lane].Count; index++)
+            {
+                var candidate = pending[lane][index];
+                if (candidate.Remaining <= 0 || BlockMechanicCount(candidate) != 0)
+                    continue;
+                var score = (candidate.Color == color ? 2 : 0) +
+                    (candidate.Color == color && candidate.Remaining == points ? 1 : 0);
+                if (score <= bestScore)
+                    continue;
+                bestLane = lane;
+                bestIndex = index;
+                bestScore = score;
+            }
+        if (bestLane >= 0)
+            return true;
+
+        // If every aircraft already has a mechanic, split ordinary-color ammo
+        // between two aircraft so no mechanic is silently discarded.
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var index = pending[lane].Count - 1; index >= 0; index--)
+            {
+                var original = pending[lane][index];
+                if (original.Remaining < 2 || original.LinkGroup != 0 || original.Rule == BlockRule.Clamp ||
+                    original.Rule == BlockRule.Archer || original.Rule == BlockRule.Fire || original.Rule == BlockRule.Rescue)
+                    continue;
+                var split = original.Remaining / 2;
+                original.Remaining -= split;
+                pending[lane][index] = original;
+                pending[lane].Add(new AntBlock(original.Color, split));
+                bestLane = lane;
+                bestIndex = pending[lane].Count - 1;
+                return true;
+            }
+        return false;
     }
 
     private void CollectCampaignKey(int cell)
@@ -316,19 +749,21 @@ public sealed partial class PantryGameplay
             var frozen = int.Parse(values[2]);
             var color = Array.FindIndex(referenceProfile.Colors, item => item.SourceColor == sourceColor);
             var found = false;
-            for (var lane = 0; lane < pending.Length && !found; lane++)
-                for (var index = 0; index < pending[lane].Count; index++)
-                {
-                    var key = ((long)lane << 32) | (uint)index;
-                    var block = pending[lane][index];
-                    if (block.Color != color || block.Remaining != points || matched.Contains(key))
-                        continue;
-                    block.FrozenRemaining = frozen;
-                    pending[lane][index] = block;
-                    matched.Add(key);
-                    found = true;
-                    break;
-                }
+            for (var pass = 0; pass < 2 && !found; pass++)
+                for (var lane = 0; lane < pending.Length && !found; lane++)
+                    for (var index = 0; index < pending[lane].Count; index++)
+                    {
+                        var key = ((long)lane << 32) | (uint)index;
+                        var block = pending[lane][index];
+                        if (block.Color != color || block.Remaining != points || matched.Contains(key) ||
+                            (pass == 0 && BlockMechanicCount(block) != 0))
+                            continue;
+                        block.FrozenRemaining = frozen;
+                        pending[lane][index] = block;
+                        matched.Add(key);
+                        found = true;
+                        break;
+                    }
             if (!found)
                 throw new InvalidDataException("Frozen block has no matching color and capacity in level " + level);
         }
@@ -336,35 +771,77 @@ public sealed partial class PantryGameplay
 
     private void ApplyReferencePipeBoxes()
     {
-        if (pipeBoxSchedule == null)
+        if (pipeGroupSchedule == null)
         {
-            var asset = Resources.Load<TextAsset>("PantryPipeBoxes");
+            var asset = Resources.Load<TextAsset>("PantryPipeGroups");
             if (asset == null)
-                throw new InvalidOperationException("Pipe-box data is missing.");
-            pipeBoxSchedule = asset.text.Replace("\r", "").Split('\n');
+                throw new InvalidOperationException("Pipe-group data is missing.");
+            pipeGroupSchedule = asset.text.Replace("\r", "").Split('\n');
         }
-        var row = pipeBoxSchedule[level - 1].Split('|');
+        var row = pipeGroupSchedule[level - 1].Split('|');
         if (row.Length != 2 || !int.TryParse(row[0], out var id) || id != level)
             throw new InvalidDataException("Invalid pipe-box data for level " + level);
-        foreach (var entry in row[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+        var groups = row[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        for (var group = 0; group < groups.Length; group++)
         {
-            var values = entry.Split(':');
-            var color = Array.FindIndex(referenceProfile.Colors, item => item.SourceColor == int.Parse(values[0]));
-            var points = int.Parse(values[1]);
-            var found = false;
-            for (var lane = 0; lane < pending.Length && !found; lane++)
-                for (var index = pending[lane].Count - 1; index >= 0; index--)
-                {
-                    var block = pending[lane][index];
-                    if (block.Color != color || block.Remaining != points || block.InPipe || block.LinkGroup != 0)
-                        continue;
-                    block.InPipe = true;
-                    pending[lane][index] = block;
-                    found = true;
-                    break;
-                }
-            if (!found)
-                throw new InvalidDataException("Pipe block has no matching color and capacity in level " + level);
+            var first = groups[group].IndexOf(':');
+            var second = groups[group].IndexOf(':', first + 1);
+            if (first < 0 || second < 0)
+                throw new InvalidDataException("Invalid pipe group in level " + level);
+            var entries = groups[group].Substring(second + 1).Split(',');
+            for (var order = 0; order < entries.Length; order++)
+            {
+                var values = entries[order].Split(':');
+                var color = Array.FindIndex(referenceProfile.Colors, item => item.SourceColor == int.Parse(values[0]));
+                var points = int.Parse(values[1]);
+                var found = false;
+                for (var pass = 0; pass < 2 && !found; pass++)
+                    for (var lane = 0; lane < pending.Length && !found; lane++)
+                        for (var index = pending[lane].Count - 1; index >= 0; index--)
+                        {
+                            var block = pending[lane][index];
+                            if (block.Color != color || block.Remaining != points || block.InPipe || block.LinkGroup != 0 ||
+                                (pass == 0 && BlockMechanicCount(block) != 0))
+                                continue;
+                            block.InPipe = true;
+                            block.PipeGroup = group + 1;
+                            block.PipeOrder = order;
+                            pending[lane][index] = block;
+                            found = true;
+                            break;
+                        }
+                if (!found)
+                    throw new InvalidDataException("Pipe block has no matching color and capacity in level " + level);
+            }
+        }
+    }
+
+    private void ArrangeReferencePipes()
+    {
+        var groups = pipeGroupSchedule[level - 1].Split('|')[1]
+            .Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        var contents = new List<AntBlock>[groups.Length];
+        for (var group = 0; group < groups.Length; group++)
+            contents[group] = new List<AntBlock>();
+        foreach (var lane in pending)
+            for (var index = lane.Count - 1; index >= 0; index--)
+            {
+                var block = lane[index];
+                if (block.PipeGroup == 0)
+                    continue;
+                contents[block.PipeGroup - 1].Add(block);
+                lane.RemoveAt(index);
+            }
+        for (var group = 0; group < groups.Length; group++)
+        {
+            var first = groups[group].IndexOf(':');
+            var second = groups[group].IndexOf(':', first + 1);
+            var lane = int.Parse(groups[group].Substring(0, first));
+            var index = int.Parse(groups[group].Substring(first + 1, second - first - 1));
+            if (lane < 0 || lane >= pending.Length)
+                throw new InvalidDataException("Invalid pipe column in level " + level);
+            contents[group].Sort((a, b) => a.PipeOrder.CompareTo(b.PipeOrder));
+            pending[lane].InsertRange(Mathf.Min(index, pending[lane].Count), contents[group]);
         }
     }
 
@@ -391,17 +868,19 @@ public sealed partial class PantryGameplay
                 var capacity = int.Parse(value[1]);
                 var color = Array.FindIndex(referenceProfile.Colors, item => item.SourceColor == sourceColor);
                 var found = false;
-                for (var lane = 0; lane < pending.Length && !found; lane++)
-                    for (var index = 0; index < pending[lane].Count; index++)
-                    {
-                        var block = pending[lane][index];
-                        if (block.Color != color || block.Remaining != capacity || block.LinkGroup != 0)
-                            continue;
-                        block.LinkGroup = group + 1;
-                        pending[lane][index] = block;
-                        found = true;
-                        break;
-                    }
+                for (var pass = 0; pass < 2 && !found; pass++)
+                    for (var lane = 0; lane < pending.Length && !found; lane++)
+                        for (var index = 0; index < pending[lane].Count; index++)
+                        {
+                            var block = pending[lane][index];
+                            if (block.Color != color || block.Remaining != capacity || block.LinkGroup != 0 ||
+                                (pass == 0 && BlockMechanicCount(block) != 0))
+                                continue;
+                            block.LinkGroup = group + 1;
+                            pending[lane][index] = block;
+                            found = true;
+                            break;
+                        }
                 if (!found)
                     throw new InvalidDataException("Linked block has no matching color and capacity in level " + level);
             }
@@ -456,7 +935,7 @@ public sealed partial class PantryGameplay
             for (var index = order.Count - 1; index >= 0 && left > 0; index--)
             {
                 var cell = order[index];
-                if (board[cell] != color || pixelRules[cell] != PixelRule.Normal)
+                if (board[cell] != color || PixelOwner(cell) != cell || pixelRules[cell] != PixelRule.Normal)
                     continue;
                 pixelRules[cell] = PixelRule.Hidden;
                 left--;
@@ -486,18 +965,24 @@ public sealed partial class PantryGameplay
             var capacity = int.Parse(values[1]);
             var color = Array.FindIndex(referenceProfile.Colors, item => item.SourceColor == sourceColor);
             var found = false;
-            for (var lane = 0; lane < pending.Length && !found; lane++)
-                for (var index = 0; index < pending[lane].Count; index++)
-                {
-                    var key = ((long)lane << 32) | (uint)index;
-                    var block = pending[lane][index];
-                    if (block.Color != color || block.Remaining != capacity || matched.Contains(key))
-                        continue;
-                    MarkBlock(lane, index, BlockRule.Hidden);
-                    matched.Add(key);
-                    found = true;
-                    break;
-                }
+            // A hidden plane must not overwrite an Archer/Fire/Rescue plane.
+            // Prefer its original color and capacity, then an ordinary plane.
+            for (var pass = 0; pass < 4 && !found; pass++)
+                for (var lane = 0; lane < pending.Length && !found; lane++)
+                    for (var index = 0; index < pending[lane].Count; index++)
+                    {
+                        var key = ((long)lane << 32) | (uint)index;
+                        var block = pending[lane][index];
+                        if (block.Rule != BlockRule.Normal || matched.Contains(key) ||
+                            (pass == 0 && (block.Color != color || block.Remaining != capacity)) ||
+                            (pass == 1 && block.Color != color) ||
+                            (pass == 2 && block.Remaining != capacity))
+                            continue;
+                        MarkBlock(lane, index, BlockRule.Hidden);
+                        matched.Add(key);
+                        found = true;
+                        break;
+                    }
             if (!found)
                 throw new InvalidDataException("Hidden block has no matching color and capacity in level " + level);
         }
@@ -544,7 +1029,7 @@ public sealed partial class PantryGameplay
     {
         if (level == 1 && IsReferenceBoard)
         {
-            GUI.Label(new Rect(42, 157, 310, 20), "Custom duck boat artwork", leftStyle);
+            GUI.Label(new Rect(42, 157, 310, 20), "Custom UFO artwork", leftStyle);
             GUI.Label(new Rect(42, 180, 310, 20), levelColorCount + " colors  /  " + total + " targets", leftStyle);
             GUI.Label(new Rect(42, 203, 310, 20), "Aircraft ammunition matches the artwork.", leftStyle);
             return;
