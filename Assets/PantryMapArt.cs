@@ -155,6 +155,7 @@ public sealed partial class PantryGameplay
                     new Color32(126, 70, 35, 255));
             GUI.Label(bounds, wood.Hp.ToString(), centerStyle);
         }
+        DrawPixelCaves(area);
     }
 
     private void StampBeveledTile(int cell, Color32 face, int resolution)

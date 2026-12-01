@@ -86,6 +86,7 @@ public sealed partial class PantryGameplay
 
     private void ApplyReferenceWoodHammer()
     {
+        if (level == 271) return;
         if (woodHammerSchedule == null)
         {
             var asset = Resources.Load<TextAsset>("PantryWoodHammer");

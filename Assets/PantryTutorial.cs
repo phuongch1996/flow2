@@ -75,15 +75,22 @@ public sealed partial class PantryGameplay
                 tutorialTitle = "Clamp";
                 tutorialMessage = "When the clamp reaches the front, tap it to open the locked tray slot.";
                 break;
+            case 103:
+            case 211:
+                tutorialTitle = "Pixel cave";
+                tutorialMessage = "Clear the white-bordered pixels beside the cave. Its counter shows border targets left / pixels stored. At zero, the cave opens; matching planes keep firing at the released pixels.";
+                tutorialPreview = Lesson.Cave;
+                break;
             case 151:
             case 241:
                 tutorialTitle = "Curse";
                 tutorialMessage = "A curse plane blocks neighboring planes in the same row. Select it to release them.";
                 tutorialPreview = Lesson.CurseBox;
                 break;
+            case 271:
             case 295:
-                tutorialTitle = "Match three";
-                tutorialMessage = "Three marked blocks combine into one block with their total ammunition.";
+                tutorialTitle = "Merge three planes";
+                tutorialMessage = "Bring three same-color planes with the same M number to column heads. Tap any one to merge their ammo into one plane. Only one free tray slot is needed; Cherry Pick cannot skip this requirement.";
                 tutorialPreview = Lesson.MatchThree;
                 break;
             case 451:

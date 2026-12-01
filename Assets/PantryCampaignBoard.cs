@@ -35,6 +35,8 @@ internal static class PantryCampaignBoard
 
     public static PantryLevelCatalog.Level Create(int number, PantryReferenceStats.Profile profile)
     {
+        if (number == 211) return CreateCaveIntroduction();
+        if (number == 271) return CreateMergeIntroduction();
         if (number <= 10)
             return CreateSkyLevel(number, profile);
         var size = (int)Math.Ceiling(Math.Sqrt(profile.Cells / 0.64)) + 2;
@@ -80,6 +82,54 @@ internal static class PantryCampaignBoard
             firstLane = (firstLane + 1) % level.Lanes.Length;
         }
         return AddBigPixels(number, profile, level);
+    }
+
+    private static PantryLevelCatalog.Level CreateMergeIntroduction()
+    {
+        var result = new PantryLevelCatalog.Level(9, 2, true, 3);
+        Array.Fill(result.Pixels, -1);
+        for (var y = 2; y <= 4; y++)
+            for (var x = 2; x <= 6; x++)
+            {
+                result.Pixels[y * 9 + x] = 0;
+                result.PixelPoints[y * 9 + x] = 1;
+                result.Counts[0]++;
+            }
+        for (var y = 6; y <= 7; y++)
+            for (var x = 3; x <= 4; x++)
+            {
+                result.Pixels[y * 9 + x] = 1;
+                result.PixelPoints[y * 9 + x] = 1;
+                result.Counts[1]++;
+            }
+        result.Lanes[0].Add((0, 4));
+        result.Lanes[1].Add((0, 5));
+        result.Lanes[2].Add((0, 6));
+        result.Lanes[1].Add((1, 4));
+        return result;
+    }
+
+    private static PantryLevelCatalog.Level CreateCaveIntroduction()
+    {
+        var result = new PantryLevelCatalog.Level(9, 2, true, 3);
+        Array.Fill(result.Pixels, -1);
+        for (var y = 2; y <= 4; y++)
+            for (var x = 2; x <= 4; x++)
+            {
+                result.Pixels[y * 9 + x] = 0;
+                result.PixelPoints[y * 9 + x] = 1;
+                result.Counts[0]++;
+            }
+        for (var y = 6; y <= 7; y++)
+            for (var x = 5; x <= 6; x++)
+            {
+                result.Pixels[y * 9 + x] = 1;
+                result.PixelPoints[y * 9 + x] = 1;
+                result.Counts[1]++;
+            }
+        result.Lanes[0].Add((0, 9));
+        result.Lanes[1].Add((1, 4));
+        return result;
     }
 
     private static PantryLevelCatalog.Level AddBigPixels(int number, PantryReferenceStats.Profile profile,

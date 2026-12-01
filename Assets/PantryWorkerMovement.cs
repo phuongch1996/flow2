@@ -77,6 +77,7 @@ public sealed partial class PantryGameplay
 
     private void RefreshOutside()
     {
+        OpenReadyCaves();
         boardTextureDirty = true;
         Array.Clear(noReachableTarget, 0, noReachableTarget.Length);
         var width = RouteWidth;
@@ -132,7 +133,7 @@ public sealed partial class PantryGameplay
         if (x > 0 && x < width - 1 && y > 0 && y < width - 1)
         {
             var cell = (y - 1) * Size + x - 1;
-            if (board[cell] != Empty || pixelRules[cell] == PixelRule.Lake || IsWoodCovered(cell))
+            if (board[cell] != Empty || pixelRules[cell] == PixelRule.Lake || IsWoodCovered(cell) || IsCaveCovered(cell))
                 return;
         }
         routeParent[node] = parent;

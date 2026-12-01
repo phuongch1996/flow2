@@ -7,7 +7,7 @@ public sealed partial class PantryGameplay
     private enum Lesson
     {
         None, HiddenBox, FrozenBox, KeyLock, WrappedBox, LinkedBoxes, SwapBoxes,
-        SwitchBox, CurseBox, MatchThree, AutoBox, ArcherAnts, FireAnts, RescueAnts,
+        SwitchBox, CurseBox, MatchThree, AutoBox, ArcherAnts, FireAnts, Cave,
         HiddenPixel, BigPixel, Wood, Vines, Lake, Pipe
     }
 
@@ -25,8 +25,8 @@ public sealed partial class PantryGameplay
     private static readonly string[] LessonTitles =
     {
         "", "HIDDEN BOX", "FROZEN BOX", "KEY AND LOCK", "WRAPPED BOX", "LINKED BOXES",
-        "SWAP BOXES", "SWITCH BOX", "CURSED BOXES", "MATCH THREE BOXES", "AUTO BOX",
-        "ARCHER ANTS", "FIRE ANTS", "RESCUE ANTS", "HIDDEN PIXEL", "BIG PIXEL",
+        "SWAP BOXES", "SWITCH BOX", "CURSED BOXES", "MERGE THREE PLANES", "AUTO BOX",
+        "ARCHER ANTS", "FIRE ANTS", "PIXEL CAVE", "HIDDEN PIXEL", "BIG PIXEL",
         "WOOD AND HAMMER", "VINES", "LAKE", "PIPE"
     };
 
@@ -40,11 +40,11 @@ public sealed partial class PantryGameplay
         "Send another box to swap the two arrows.",
         "Send another box to toggle OPEN / SHUT.",
         "Send the skull box to lift both curses.",
-        "Tap a 3 box to combine the three boxes.",
+        "Bring all three matching M-marked planes to column heads. Tap one to combine their ammo into one tray slot.",
         "The AUTO box enters once it reaches the front.",
         "Bow boxes can defeat the spider.",
         "Fire boxes can break the ice crystal.",
-        "Rescue boxes can clear the cave.",
+        "Clear the white-bordered pixels to open the cave and release its pixels.",
         "Clear a path to reveal the ? pixel.",
         "The large pixel takes ten bites.",
         "Collect the hammer to break the wood.",
@@ -116,12 +116,7 @@ public sealed partial class PantryGameplay
                 MarkBlock(2, 0, BlockRule.Cursed);
                 break;
             case Lesson.MatchThree:
-                var original = pending[0][0];
-                pending[0].RemoveAt(0);
-                var third = original.Remaining / 3;
-                pending[0].Insert(0, new AntBlock(original.Color, original.Remaining - 2 * third, BlockRule.Merge));
-                pending[1].Insert(0, new AntBlock(original.Color, third, BlockRule.Merge));
-                pending[2].Insert(0, new AntBlock(original.Color, third, BlockRule.Merge));
+                AddPracticeMergeGroup();
                 break;
             case Lesson.AutoBox:
                 MarkBlock(0, 1, BlockRule.Auto);
@@ -132,8 +127,8 @@ public sealed partial class PantryGameplay
             case Lesson.FireAnts:
                 SetAntTarget(cellZero, PixelRule.Ice, BlockRule.Fire);
                 break;
-            case Lesson.RescueAnts:
-                SetAntTarget(cellZero, PixelRule.Cave, BlockRule.Rescue);
+            case Lesson.Cave:
+                AddPracticeCave();
                 break;
             case Lesson.HiddenPixel:
                 pixelRules[cellZero] = PixelRule.Hidden;
@@ -224,6 +219,8 @@ public sealed partial class PantryGameplay
             return false;
         if (IsCursedByAdjacentSource(lane, index))
             return false;
+        if (selected.Rule == BlockRule.Merge || selected.MergeGroup != 0)
+            return CanMergeGroup(lane, index);
         if (selected.LinkGroup != 0)
         {
             var linkedLane = lane == 0 ? 1 : 0;
@@ -247,8 +244,6 @@ public sealed partial class PantryGameplay
                 var partner = 1 - lane;
                 return HasTwoOpenBays() && index == 0 && pending[partner].Count > 0 &&
                     pending[partner][0].Rule == BlockRule.Linked;
-            case BlockRule.Merge:
-                return index == 0 && HasMergeHeads();
             default: return true;
         }
     }
@@ -287,17 +282,14 @@ public sealed partial class PantryGameplay
         return false;
     }
 
-    private bool HasMergeHeads()
-    {
-        for (var lane = 0; lane < 3; lane++)
-            if (pending[lane].Count == 0 || pending[lane][0].Rule != BlockRule.Merge)
-                return false;
-        return true;
-    }
-
     private void DispatchBlock(int lane, int index)
     {
         var block = pending[lane][index];
+        if (block.Rule == BlockRule.Merge)
+        {
+            DispatchMergedGroup(block.MergeGroup);
+            return;
+        }
         pending[lane].RemoveAt(index);
         ClearSwapPartner(block.SwapGroup);
         if (block.LinkGroup != 0)
@@ -311,16 +303,6 @@ public sealed partial class PantryGameplay
             var partnerLane = 1 - lane;
             PlaceWorkerBlock(pending[partnerLane][0]);
             pending[partnerLane].RemoveAt(0);
-        }
-        else if (block.Rule == BlockRule.Merge)
-        {
-            for (var partnerLane = 0; partnerLane < 3; partnerLane++)
-            {
-                if (partnerLane == lane)
-                    continue;
-                block.Remaining += pending[partnerLane][0].Remaining;
-                pending[partnerLane].RemoveAt(0);
-            }
         }
         PlaceWorkerBlock(block);
     }
@@ -385,7 +367,7 @@ public sealed partial class PantryGameplay
     {
         if (rule == BlockRule.Curse)
             lessonUnlocked = true;
-        if (rule != BlockRule.Linked && rule != BlockRule.Merge)
+        if (rule != BlockRule.Linked)
             return;
         for (var lane = 0; lane < pending.Length; lane++)
             for (var index = 0; index < pending[lane].Count; index++)
@@ -532,7 +514,7 @@ public sealed partial class PantryGameplay
             case BlockRule.Switch: return lessonUnlocked ? "OPEN " + points : "SHUT";
             case BlockRule.Curse: return "CURSE " + points;
             case BlockRule.Cursed: if (!lessonUnlocked) return "CURSED"; break;
-            case BlockRule.Merge: return "3x " + points;
+            case BlockRule.Merge: return "M" + block.MergeGroup + " " + points;
             case BlockRule.Auto: return "AUTO " + points;
             case BlockRule.Archer: return "BOW " + points;
             case BlockRule.Fire: return "FIRE " + points;

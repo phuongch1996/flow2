@@ -50,6 +50,9 @@ public sealed partial class PantryGameplay
 
         referenceProfile = PantryReferenceStats.Get(level);
         referenceTags = ReferenceSchedule()[level - 1];
+        // A small introduction for this game's cave design, separate from APK layouts.
+        if (level == 211) referenceTags = new[] { "Cave" };
+        if (level == 271) referenceTags = new[] { "MatchThree" };
         // These introductions are part of this game's progression, not the APK schedule.
         var introduction = level == 91 ? "SwapBoxes" : level == 151 ? "CurseBox" : null;
         if (introduction != null && Array.IndexOf(referenceTags, introduction) < 0)
@@ -141,8 +144,7 @@ public sealed partial class PantryGameplay
             case "Spider": return HasRule("ArcherAnts") && HasRule("Spider") ? Lesson.ArcherAnts : Lesson.None;
             case "FireAnts":
             case "Ice": return HasRule("FireAnts") && HasRule("Ice") ? Lesson.FireAnts : Lesson.None;
-            case "RescueAnts":
-            case "Cave": return HasRule("RescueAnts") && HasRule("Cave") ? Lesson.RescueAnts : Lesson.None;
+            case "Cave": return Lesson.Cave;
             case "HiddenPixel": return Lesson.HiddenPixel;
             case "BigPixel": return Lesson.BigPixel;
             case "Wood":
@@ -158,6 +160,7 @@ public sealed partial class PantryGameplay
 
     private void ApplyReferenceTargets()
     {
+        if (level == 211 || level == 271) return;
         for (var color = 0; color < referenceProfile.Colors.Length; color++)
         {
             PixelRule target;
@@ -573,6 +576,7 @@ public sealed partial class PantryGameplay
     private static int BlockMechanicCount(AntBlock block)
     {
         return (block.Rule != BlockRule.Normal ? 1 : 0) + (block.LinkGroup != 0 ? 1 : 0) +
+            (block.MergeGroup != 0 && block.Rule != BlockRule.Merge ? 1 : 0) +
             (block.FrozenRemaining > 0 ? 1 : 0) +
             (block.LockCount > 0 ? 1 : 0) + (block.HasSwitch ? 1 : 0);
     }
@@ -991,7 +995,8 @@ public sealed partial class PantryGameplay
     private void DrawReferenceRules()
     {
         Fill(new Rect(29, 120, 342, 277), Paper);
-        GUI.Label(new Rect(42, 128, 315, 25), "APK 0.64  /  LEVEL " + level, leftStyle);
+        GUI.Label(new Rect(42, 128, 315, 25),
+            (level == 211 ? "PIXEL CAVE" : level == 271 ? "MERGE THREE" : "APK 0.64") + "  /  LEVEL " + level, leftStyle);
         if (GUI.Button(new Rect(266, 128, 87, 24), showNumbers ? "Mechanics" : "Numbers"))
         {
             showNumbers = !showNumbers;
@@ -1027,9 +1032,10 @@ public sealed partial class PantryGameplay
 
     private void DrawReferenceNumbers()
     {
-        if (level == 1 && IsReferenceBoard)
+        if ((level == 1 || level == 211 || level == 271) && IsReferenceBoard)
         {
-            GUI.Label(new Rect(42, 157, 310, 20), "Custom UFO artwork", leftStyle);
+            GUI.Label(new Rect(42, 157, 310, 20), level == 211 ? "Pixel cave introduction" :
+                level == 271 ? "Merge three introduction" : "Custom UFO artwork", leftStyle);
             GUI.Label(new Rect(42, 180, 310, 20), levelColorCount + " colors  /  " + total + " targets", leftStyle);
             GUI.Label(new Rect(42, 203, 310, 20), "Aircraft ammunition matches the artwork.", leftStyle);
             return;

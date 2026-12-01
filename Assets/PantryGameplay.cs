@@ -42,6 +42,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         public int Remaining;
         public BlockRule Rule;
         public int LinkGroup;
+        public int MergeGroup;
         public int SwapGroup;
         public int SwapOrder;
         public bool InPipe;
@@ -59,6 +60,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             Remaining = remaining;
             Rule = rule;
             LinkGroup = 0;
+            MergeGroup = 0;
             SwapGroup = 0;
             SwapOrder = 0;
             InPipe = false;
@@ -144,6 +146,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         Size = data.Size;
         board = data.Pixels;
         ResetWood();
+        ResetCaves();
         counts = data.Counts;
         total = 0;
         foreach (var count in counts)
@@ -189,10 +192,15 @@ public sealed partial class PantryGameplay : MonoBehaviour
                     if (bigWidths[cell] > 0) pixelRules[cell] = PixelRule.Big;
             if (level != 1)
             {
-                total = referenceProfile.Cells;
-                levelColorCount = referenceProfile.MapColors;
+                if (level != 211 && level != 271)
+                {
+                    total = referenceProfile.Cells;
+                    levelColorCount = referenceProfile.MapColors;
+                }
                 ApplyReferenceTargets();
                 ApplyReferenceWoodHammer();
+                ApplyReferenceCaves();
+                ApplyReferenceMergeGroups();
             }
             remaining = total;
         }
@@ -269,13 +277,14 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void UseOnBoard(int selected)
     {
-        if ((booster != Booster.Gun && booster != Booster.Ufo) || board[selected] == Empty || IsWoodCovered(selected))
+        if ((booster != Booster.Gun && booster != Booster.Ufo) || board[selected] == Empty ||
+            IsWoodCovered(selected) || IsCaveCovered(selected))
             return;
         CancelWaitingWorkers();
         var color = board[selected];
         for (var cell = 0; cell < board.Length; cell++)
         {
-            if (board[cell] == Empty || IsWoodCovered(cell))
+            if (board[cell] == Empty || IsWoodCovered(cell) || IsCaveCovered(cell))
                 continue;
             var matches = booster == Booster.Ufo ? board[cell] == color :
                 Mathf.Abs(cell % Size - selected % Size) <= 1 &&
@@ -290,9 +299,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
             }
         }
         ConsumeBooster(booster);
+        RefreshOutside();
         CheckLevelClear();
         TryDispatchAuto();
-        RefreshOutside();
         FindNextBites();
     }
 
@@ -328,6 +337,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 lane.RemoveAt(index);
                 ClearLinkedPartner(block.LinkGroup);
                 ClearSwapPartner(block.SwapGroup);
+                ClearMergeGroup(block.MergeGroup);
                 OnPendingBlockDepleted(block.Rule);
             }
             else
@@ -368,9 +378,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 robot.ExitEnd = now + RobotExitDuration * MovementTimeScale;
             }
         }
-        CheckLevelClear();
         if (removed)
             RefreshOutside();
+        CheckLevelClear();
         TryDispatchAuto();
         FindNextBites();
     }
@@ -393,7 +403,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             return;
 
         // Validate the live board before showing results or saving progress.
-        remaining = 0;
+        remaining = CaveStoredPixelCount;
         for (var cell = 0; cell < board.Length; cell++)
             if (board[cell] != Empty && PixelOwner(cell) == cell)
                 remaining++;
@@ -426,7 +436,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
             var nearestDistance = int.MaxValue;
             for (var cell = 0; cell < board.Length; cell++)
             {
-                if (board[cell] != block.Color || IsWoodCovered(cell) || !CanEat(PixelOwner(cell), block.Rule))
+                if (board[cell] != block.Color || IsWoodCovered(cell) || IsCaveCovered(cell) ||
+                    !CanEat(PixelOwner(cell), block.Rule))
                     continue;
                 var distance = routeDistance[routeApproach[cell]];
                 if (distance < 0 || distance >= nearestDistance)
@@ -725,7 +736,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var maxY = -1;
         for (var cell = 0; cell < board.Length; cell++)
         {
-            if (board[cell] == Empty && pixelRules[cell] != PixelRule.Lake && !IsWoodCovered(cell))
+            if (board[cell] == Empty && pixelRules[cell] != PixelRule.Lake && !IsWoodCovered(cell) && !IsCaveCovered(cell))
                 continue;
             var x = cell % Size;
             var y = cell / Size;
