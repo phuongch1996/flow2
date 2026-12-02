@@ -46,7 +46,7 @@ public sealed partial class PantryGameplay
 
     private bool IsPlainCavePixel(int cell) => board[cell] != Empty && PixelOwner(cell) == cell &&
         pixelRules[cell] == PixelRule.Normal && pixelHp[cell] > 0 && !IsWoodCovered(cell) &&
-        !IsCaveCovered(cell);
+        !IsCaveCovered(cell) && !IsIceCovered(cell);
 
     private void ApplyReferenceCaves()
     {

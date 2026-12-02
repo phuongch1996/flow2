@@ -8,7 +8,7 @@ public sealed partial class PantryGameplay
     {
         None, HiddenBox, FrozenBox, KeyLock, WrappedBox, LinkedBoxes, SwapBoxes,
         SwitchBox, CurseBox, MatchThree, AutoBox, ArcherAnts, FireAnts, Cave,
-        HiddenPixel, BigPixel, Wood, Vines, Lake, Pipe
+        HiddenPixel, BigPixel, Wood, Vines, Lake, Pipe, HiddenKey, IceCover
     }
 
     private enum BlockRule
@@ -19,15 +19,15 @@ public sealed partial class PantryGameplay
 
     private enum PixelRule
     {
-        Normal, Key, Knife, Spider, Ice, Cave, Hidden, Big, Wood, Hammer, Vine, Lake
+        Normal, Key, Knife, Spider, Ice, Cave, Hidden, Big, Wood, Hammer, Vine, Lake, HiddenKey
     }
 
     private static readonly string[] LessonTitles =
     {
-        "", "HIDDEN BOX", "FROZEN BOX", "KEY AND LOCK", "WRAPPED BOX", "LINKED BOXES",
-        "SWAP BOXES", "SWITCH BOX", "CURSED BOXES", "MERGE THREE PLANES", "AUTO BOX",
-        "ARCHER ANTS", "FIRE ANTS", "PIXEL CAVE", "HIDDEN PIXEL", "BIG PIXEL",
-        "WOOD AND HAMMER", "VINES", "LAKE", "PIPE"
+        "", "HIDDEN BOX", "FROZEN BOX", "KEY AND LOCK", "WRAPPED PLANE", "LINKED BOXES",
+        "SWAP BOXES", "SWITCH BOX", "CURSED BOXES", "MERGE THREE PLANES", "AUTO PLANE",
+        "ARCHER ANTS", "FIRE PLANE AND ICE WALL", "PIXEL CAVE", "HIDDEN PIXEL", "BIG PIXEL",
+        "WOOD AND HAMMER", "VINES", "LAKE", "PIPE", "HIDDEN KEY", "ICE COVER"
     };
 
     private static readonly string[] LessonHints =
@@ -35,22 +35,24 @@ public sealed partial class PantryGameplay
         "", "The ? box reveals its color at the front.",
         "Send two other boxes to thaw the ice.",
         "Collect the gold key to unlock its box.",
-        "Collect the knife to unwrap the box.",
+        "Shoot the colored knife pixel to remove every aircraft wrap. Keys and hammers do not cut wraps.",
         "Linked boxes need two free bays.",
         "Send another box to swap the two arrows.",
         "Send another box to toggle OPEN / SHUT.",
         "Send the skull box to lift both curses.",
         "Bring all three matching M-marked planes to column heads. Tap one to combine their ammo into one tray slot.",
-        "The AUTO box enters once it reaches the front.",
+        "An AUTO plane launches from any column head when a tray slot is free. Each launch counts as one selection.",
         "Bow boxes can defeat the spider.",
-        "Fire boxes can break the ice crystal.",
+        "Only fire planes shoot ice walls. Each shot removes one HP; break a wall segment to reach pixels behind it.",
         "Clear the white-bordered pixels to open the cave and release its pixels.",
         "Clear a path to reveal the ? pixel.",
         "The large pixel takes ten bites.",
         "Collect the hammer to break the wood.",
         "Send a box from column 3 to cut the vine.",
-        "Ants take the dry route around water.",
-        "Send the front box to release the pipe box."
+        "Water blocks access and cannot be shot. Clear neighboring pixels to open a dry route behind it.",
+        "Send the front box to release the pipe box.",
+        "Clear a path to reveal the ? key pixel. Shoot it to open the lock with the matching marker.",
+        "Clear cyan-bordered pixels beside the ice. Each cleared border removes one layer; at zero, shoot the pixels underneath."
     };
 
     private Lesson lesson;
@@ -96,8 +98,7 @@ public sealed partial class PantryGameplay
                 pixelRules[cellOne] = PixelRule.Key;
                 break;
             case Lesson.WrappedBox:
-                MarkBlock(0, 0, BlockRule.Wrapped);
-                pixelRules[cellOne] = PixelRule.Knife;
+                PlaceWrappedPlaneAndKnife();
                 break;
             case Lesson.LinkedBoxes:
                 MarkBlock(0, 0, BlockRule.Linked);
@@ -125,7 +126,7 @@ public sealed partial class PantryGameplay
                 SetAntTarget(cellZero, PixelRule.Spider, BlockRule.Archer);
                 break;
             case Lesson.FireAnts:
-                SetAntTarget(cellZero, PixelRule.Ice, BlockRule.Fire);
+                ApplyFireRules(1);
                 break;
             case Lesson.Cave:
                 AddPracticeCave();
@@ -156,17 +157,16 @@ public sealed partial class PantryGameplay
                 pixelRules[cellZero] = PixelRule.Vine;
                 break;
             case Lesson.Lake:
-                for (var offset = -4; offset <= 4; offset++)
-                {
-                    if (offset != 0)
-                        MarkWater(cellZero + offset - 4 * Size);
-                    MarkWater(cellZero + offset + 4 * Size);
-                    MarkWater(cellZero + offset * Size - 4);
-                    MarkWater(cellZero + offset * Size + 4);
-                }
+                PlaceGeneratedLake();
                 break;
             case Lesson.Pipe:
                 MarkBlock(0, 1, BlockRule.Pipe);
+                break;
+            case Lesson.HiddenKey:
+                PlaceHiddenKeyAndLock();
+                break;
+            case Lesson.IceCover:
+                PlaceGeneratedIceCover(2);
                 break;
         }
     }
@@ -185,12 +185,6 @@ public sealed partial class PantryGameplay
             MarkBlock(0, index, blockRule);
     }
 
-    private void MarkWater(int cell)
-    {
-        if (board[cell] == Empty)
-            pixelRules[cell] = PixelRule.Lake;
-    }
-
     private bool CanSendBlock(int lane, int index)
     {
         if ((lost || index > 0) && booster != Booster.CherryPick)
@@ -198,15 +192,19 @@ public sealed partial class PantryGameplay
         return CanTransferBlock(lane, index);
     }
 
-    private bool CanTransferBlock(int lane, int index)
+    private bool CanTransferBlock(int lane, int index) => CanTransferBlockCore(lane, index, false);
+
+    private bool CanTransferBlockCore(int lane, int index, bool automatic)
     {
-        if (levelCleared || index < 0 || index >= pending[lane].Count ||
+        if (levelCleared || lane < 0 || lane >= pending.Length || index < 0 || index >= pending[lane].Count ||
             index >= PantryLevelCatalog.BlockRows)
             return false;
         var selected = pending[lane][index];
         if (selected.Rule == BlockRule.Clamp || selected.Rule == BlockRule.Hammer)
             return selected.Rule == BlockRule.Hammer ? index == 0 || booster == Booster.CherryPick :
                 index == 0 && lockedClampBays > 0;
+        if (selected.Remaining <= 0)
+            return false;
         if (FindOpenBay() == Empty)
             return false;
         if (selected.HasSwitch && !selected.SwitchOpen)
@@ -234,10 +232,10 @@ public sealed partial class PantryGameplay
         switch (pending[lane][index].Rule)
         {
             case BlockRule.Pipe: return index == 0;
-            case BlockRule.Auto: return false;
+            case BlockRule.Auto: return automatic && index == 0;
+            case BlockRule.Wrapped: return false;
             case BlockRule.Frozen: return frozenPicks == 0;
             case BlockRule.Locked:
-            case BlockRule.Wrapped:
             case BlockRule.Switch:
             case BlockRule.Cursed: return lessonUnlocked;
             case BlockRule.Linked:
@@ -355,14 +353,6 @@ public sealed partial class PantryGameplay
         }
     }
 
-    private void TryDispatchAuto()
-    {
-        if (lesson != Lesson.AutoBox || pending[0].Count == 0 ||
-            pending[0][0].Rule != BlockRule.Auto || FindOpenBay() == Empty)
-            return;
-        DispatchBlock(0, 0);
-    }
-
     private void OnPendingBlockDepleted(BlockRule rule)
     {
         if (rule == BlockRule.Curse)
@@ -427,9 +417,10 @@ public sealed partial class PantryGameplay
 
     private bool CanEat(int cell, BlockRule rule)
     {
-        if (IsWoodCovered(cell)) return false;
+        if (IsWoodCovered(cell) || IsIceCovered(cell)) return false;
         switch (pixelRules[cell])
         {
+            case PixelRule.Lake: return false;
             case PixelRule.Spider: return rule == BlockRule.Archer;
             case PixelRule.Ice: return rule == BlockRule.Fire;
             case PixelRule.Cave: return rule == BlockRule.Rescue;
@@ -445,13 +436,14 @@ public sealed partial class PantryGameplay
         counts[board[cell]]--;
         if (--pixelHp[cell] > 0)
         {
-            if (pixelRules[cell] == PixelRule.Big) boardTextureDirty = true;
+            if (pixelRules[cell] == PixelRule.Big || pixelRules[cell] == PixelRule.Ice) boardTextureDirty = true;
             return false;
         }
         var rule = pixelRules[cell];
-        if (rule == PixelRule.Key && IsReferenceBoard)
+        if ((rule == PixelRule.Key && IsReferenceBoard) || rule == PixelRule.HiddenKey)
             CollectCampaignKey(cell);
-        if (rule == PixelRule.Key || rule == PixelRule.Knife || rule == PixelRule.Hammer)
+        if (rule == PixelRule.Knife) ReleaseWrappedPlanes();
+        if (rule == PixelRule.Key || rule == PixelRule.Hammer)
             lessonUnlocked = true;
         board[cell] = Empty;
         pixelRules[cell] = PixelRule.Normal;
@@ -508,7 +500,7 @@ public sealed partial class PantryGameplay
             case BlockRule.Pipe: if (row > 0) return "PIPE " + points; break;
             case BlockRule.Frozen: if (frozenPicks > 0) return "ICE " + frozenPicks; break;
             case BlockRule.Locked: if (!lessonUnlocked) return "LOCK"; break;
-            case BlockRule.Wrapped: if (!lessonUnlocked) return "WRAP"; break;
+            case BlockRule.Wrapped: return "WRAP " + points;
             case BlockRule.Linked: return "LINK " + points;
             case BlockRule.Swap: return block.SwapGroup > 0 ? "S" + block.SwapGroup + " " + points : "<> " + points;
             case BlockRule.Switch: return lessonUnlocked ? "OPEN " + points : "SHUT";
@@ -525,9 +517,11 @@ public sealed partial class PantryGameplay
 
     private Color GetPixelColor(int cell, int color)
     {
+        if (IsHiddenKeyConcealed(cell)) return Sand;
         switch (pixelRules[cell])
         {
             case PixelRule.Lake: return new Color32(68, 133, 185, 255);
+            case PixelRule.Ice: return new Color32(145, 217, 237, 255);
             case PixelRule.Hidden: return IsExposed(cell) ? BlockColor(color) : Sand;
         }
         return BlockColor(color);

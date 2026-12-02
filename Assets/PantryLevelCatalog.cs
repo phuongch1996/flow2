@@ -5,7 +5,7 @@ internal static class PantryLevelCatalog
 {
     // The densest board from the previous catalog remains the basic-rules level.
     private const int BaseLevelSeed = 1524;
-    public const int PracticeCount = 20;
+    public const int PracticeCount = 22;
     public const int CampaignCount = 2000;
     internal const int CandidateCount = 2050;
     public const int ColorCount = 10;

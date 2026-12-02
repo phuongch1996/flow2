@@ -52,7 +52,13 @@ public sealed partial class PantryGameplay
         referenceTags = ReferenceSchedule()[level - 1];
         // A small introduction for this game's cave design, separate from APK layouts.
         if (level == 211) referenceTags = new[] { "Cave" };
+        if (level == 241) referenceTags = new[] { "IceCover" };
         if (level == 271) referenceTags = new[] { "MatchThree" };
+        if (level == 341) referenceTags = new[] { "AutoBox" };
+        if (level == 381) referenceTags = new[] { "Lake" };
+        if (level == 421) referenceTags = new[] { "FireAnts", "Ice" };
+        if (level == 461) referenceTags = new[] { "WrappedBox" };
+        if (level == 501) referenceTags = new[] { "HiddenKey" };
         // These introductions are part of this game's progression, not the APK schedule.
         var introduction = level == 91 ? "SwapBoxes" : level == 151 ? "CurseBox" : null;
         if (introduction != null && Array.IndexOf(referenceTags, introduction) < 0)
@@ -131,8 +137,8 @@ public sealed partial class PantryGameplay
             case "FrozenBox": return Lesson.FrozenBox;
             case "KeyBox":
             case "KeyPixel":
-            case "HiddenKey":
             case "QueueLock": return HasRule("QueueLock") ? Lesson.KeyLock : Lesson.None;
+            case "HiddenKey": return Lesson.HiddenKey;
             case "WrappedBox": return Lesson.WrappedBox;
             case "LinkedBoxes": return Lesson.LinkedBoxes;
             case "SwapBoxes": return Lesson.SwapBoxes;
@@ -142,8 +148,9 @@ public sealed partial class PantryGameplay
             case "AutoBox": return Lesson.AutoBox;
             case "ArcherAnts":
             case "Spider": return HasRule("ArcherAnts") && HasRule("Spider") ? Lesson.ArcherAnts : Lesson.None;
-            case "FireAnts":
-            case "Ice": return HasRule("FireAnts") && HasRule("Ice") ? Lesson.FireAnts : Lesson.None;
+            case "FireAnts": return HasRule("Ice") ? Lesson.FireAnts : Lesson.None;
+            case "Ice": return HasRule("FireAnts") ? Lesson.FireAnts : Lesson.IceCover;
+            case "IceCover": return Lesson.IceCover;
             case "Cave": return Lesson.Cave;
             case "HiddenPixel": return Lesson.HiddenPixel;
             case "BigPixel": return Lesson.BigPixel;
@@ -160,7 +167,8 @@ public sealed partial class PantryGameplay
 
     private void ApplyReferenceTargets()
     {
-        if (level == 211 || level == 271) return;
+        if (level == 421) { ApplyFireRules(1); return; }
+        if (level == 211 || level == 241 || level == 271 || level == 341 || level == 381 || level == 461 || level == 501) return;
         for (var color = 0; color < referenceProfile.Colors.Length; color++)
         {
             PixelRule target;
@@ -716,6 +724,7 @@ public sealed partial class PantryGameplay
 
     private void CollectCampaignKey(int cell)
     {
+        if (campaignKeyColors == null || cell < 0 || cell >= campaignKeyColors.Length) return;
         var color = campaignKeyColors[cell];
         if (color < 0)
             return;
@@ -1032,10 +1041,16 @@ public sealed partial class PantryGameplay
 
     private void DrawReferenceNumbers()
     {
-        if ((level == 1 || level == 211 || level == 271) && IsReferenceBoard)
+        if ((level == 1 || level == 211 || level == 241 || level == 271 || level == 341 || level == 381 || level == 421 || level == 461 || level == 501) && IsReferenceBoard)
         {
             GUI.Label(new Rect(42, 157, 310, 20), level == 211 ? "Pixel cave introduction" :
-                level == 271 ? "Merge three introduction" : "Custom UFO artwork", leftStyle);
+                level == 241 ? "Ice cover introduction" :
+                level == 271 ? "Merge three introduction" :
+                level == 341 ? "AUTO plane introduction" :
+                level == 381 ? "Lake introduction" :
+                level == 421 ? "Fire plane / ice wall introduction" :
+                level == 461 ? "Wrapped plane introduction" :
+                level == 501 ? "Hidden key introduction" : "Custom UFO artwork", leftStyle);
             GUI.Label(new Rect(42, 180, 310, 20), levelColorCount + " colors  /  " + total + " targets", leftStyle);
             GUI.Label(new Rect(42, 203, 310, 20), "Aircraft ammunition matches the artwork.", leftStyle);
             return;

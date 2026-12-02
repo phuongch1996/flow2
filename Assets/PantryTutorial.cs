@@ -7,7 +7,7 @@ public sealed partial class PantryGameplay
     private string tutorialTitle;
     private string tutorialMessage;
     private Lesson tutorialPreview;
-    private string TutorialKey => "Pantry.Tutorial." + level;
+    private string TutorialKey => "Pantry.Tutorial." + level + (level == 241 ? ".IceCover" : "");
 
     private void PrepareTutorial()
     {
@@ -81,8 +81,13 @@ public sealed partial class PantryGameplay
                 tutorialMessage = "Clear the white-bordered pixels beside the cave. Its counter shows border targets left / pixels stored. At zero, the cave opens; matching planes keep firing at the released pixels.";
                 tutorialPreview = Lesson.Cave;
                 break;
-            case 151:
+            case 44:
             case 241:
+                tutorialTitle = "Ice cover";
+                tutorialMessage = "The ice number shows layers left. Fully clear cyan-bordered pixels to remove layers. At zero, shoot the pixels underneath. Fire planes and boosters cannot hit covered pixels. No extra ammo is needed.";
+                tutorialPreview = Lesson.IceCover;
+                break;
+            case 151:
                 tutorialTitle = "Curse";
                 tutorialMessage = "A curse plane blocks neighboring planes in the same row. Select it to release them.";
                 tutorialPreview = Lesson.CurseBox;
@@ -93,19 +98,29 @@ public sealed partial class PantryGameplay
                 tutorialMessage = "Bring three same-color planes with the same M number to column heads. Tap any one to merge their ammo into one plane. Only one free tray slot is needed; Cherry Pick cannot skip this requirement.";
                 tutorialPreview = Lesson.MatchThree;
                 break;
+            case 341:
             case 451:
-                tutorialTitle = "Auto block";
-                tutorialMessage = "An auto block enters the tray as soon as it reaches the front and a slot is free.";
+                tutorialTitle = "AUTO plane";
+                tutorialMessage = "An AUTO plane launches from any column head when a tray slot is free. It waits if the tray is full. Each launch counts as one selection for ice, switches and swap pairs.";
                 tutorialPreview = Lesson.AutoBox;
                 break;
+            case 381:
             case 551:
-                tutorialTitle = "Water";
-                tutorialMessage = "Water changes which parts of the picture can be reached. Open another path to continue.";
+                tutorialTitle = "Lake";
+                tutorialMessage = "Water blocks access but takes no shots. Clear a neighboring pixel on dry land to reach the pixel behind the lake. Gun and UFO can clear pixels, but water stays.";
                 tutorialPreview = Lesson.Lake;
                 break;
+            case 501:
+                tutorialTitle = "Hidden key";
+                tutorialMessage = "The ? hides a key and its color. Clear a path to reveal it, then shoot the key pixel to reduce the lock with the matching marker. Revealing it alone does not unlock the plane. Gun and UFO can collect it too.";
+                tutorialPreview = Lesson.HiddenKey;
+                break;
+            case 461:
             case 751:
-                tutorialTitle = "Wrapped block";
-                tutorialMessage = "Collect the knife to remove the wrap and free the block.";
+                tutorialTitle = "Wrapped plane";
+                tutorialMessage = "Wrapped planes cannot launch, even with Cherry Pick. Shoot the colored knife pixel to cut every wrap. The planes then follow normal column and tray rules. Keys and hammers do not cut wraps.";
+                if (level == 751)
+                    tutorialMessage = "Shoot the knife to cut wraps. A ? may hide a key: clear its path, then shoot it to open the matching lock. Keys do not cut wraps, and Cherry Pick cannot bypass either block.";
                 tutorialPreview = Lesson.WrappedBox;
                 break;
             case 902:
@@ -124,9 +139,11 @@ public sealed partial class PantryGameplay
                 tutorialTitle = "Spider";
                 tutorialMessage = "Use the bow plane to target the spider. Its number shows how much damage it needs.";
                 break;
+            case 421:
             case 651:
-                tutorialTitle = "Ice";
-                tutorialMessage = "Use the fire plane to clear ice. Keep a tray slot open for the plane you need.";
+                tutorialTitle = "Fire plane and ice wall";
+                tutorialMessage = "Only fire planes shoot the blue ice walls. Each shot removes one HP. Break a wall segment to open a route to the colored pixels behind it. Gun and UFO can also clear ice using fire ammo.";
+                tutorialPreview = Lesson.FireAnts;
                 break;
             default:
                 return;

@@ -77,6 +77,7 @@ public sealed partial class PantryGameplay
 
     private void RefreshOutside()
     {
+        OpenReadyIceCovers();
         OpenReadyCaves();
         boardTextureDirty = true;
         Array.Clear(noReachableTarget, 0, noReachableTarget.Length);
@@ -114,6 +115,7 @@ public sealed partial class PantryGameplay
             approach = BestApproach(approach, node + 1);
             routeApproach[cell] = BestApproach(approach, node - width);
         }
+        RevealHiddenKeys();
     }
 
     private int BestApproach(int current, int candidate)

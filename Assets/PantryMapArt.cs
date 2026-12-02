@@ -136,7 +136,8 @@ public sealed partial class PantryGameplay
             var height = pixelRules[cell] == PixelRule.Big ? (bigHeights != null ? bigHeights[cell] : 2) : 1;
             var bounds = new Rect(position.x, position.y, width * CellPitch * BoardDepthScale((position.y - area.y) / area.height), height * CellPitch);
             DrawMapArt(cell, bounds);
-            if (IsReferenceBoard && pixelRules[cell] != PixelRule.Big && pixelHp[cell] > 1)
+            if (!IsHiddenKeyConcealed(cell) && (pixelRules[cell] == PixelRule.Ice ||
+                (IsReferenceBoard && pixelRules[cell] != PixelRule.Big && pixelHp[cell] > 1)))
                 GUI.Label(bounds, pixelHp[cell].ToString(), centerStyle);
         }
         foreach (var wood in woodBarriers)
@@ -156,6 +157,7 @@ public sealed partial class PantryGameplay
             GUI.Label(bounds, wood.Hp.ToString(), centerStyle);
         }
         DrawPixelCaves(area);
+        DrawIceCovers(area);
     }
 
     private void StampBeveledTile(int cell, Color32 face, int resolution)
@@ -193,7 +195,7 @@ public sealed partial class PantryGameplay
     {
         if (Event.current.type != EventType.Repaint || !MapArtVisible(cell))
             return;
-        var rule = pixelRules[cell];
+        var rule = DisplayPixelRule(cell);
 
         if (rule == PixelRule.Big)
         {
@@ -227,7 +229,7 @@ public sealed partial class PantryGameplay
         var inset = rule == PixelRule.Big || rule == PixelRule.Lake ? 0f : bounds.width * 0.1f;
         var art = new Rect(bounds.x + inset, bounds.y + inset, bounds.width - 2 * inset, bounds.height - 2 * inset);
         GUI.DrawTexture(art, texture);
-        if (rule == PixelRule.Key && IsReferenceBoard && campaignKeyColors != null &&
+        if (rule == PixelRule.Key && campaignKeyColors != null &&
             cell < campaignKeyColors.Length && campaignKeyColors[cell] >= 0)
         {
             var mark = Mathf.Max(2f, bounds.width * 0.35f);

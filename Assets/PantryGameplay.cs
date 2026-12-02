@@ -142,11 +142,14 @@ public sealed partial class PantryGameplay : MonoBehaviour
     {
         lesson = parts[part];
         var data = IsReferenceBoard ? PantryCampaignBoard.Create(level, referenceProfile) :
+            IsFireIntroduction ? PantryCampaignBoard.CreateFireIntroduction() :
             practice ? PantryLevelCatalog.Create(level) : PantryLevelCatalog.CreateCampaign(level, part);
         Size = data.Size;
         board = data.Pixels;
         ResetWood();
         ResetCaves();
+        ResetIceCovers();
+        ResetHiddenKeys();
         counts = data.Counts;
         total = 0;
         foreach (var count in counts)
@@ -192,7 +195,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
                     if (bigWidths[cell] > 0) pixelRules[cell] = PixelRule.Big;
             if (level != 1)
             {
-                if (level != 211 && level != 271)
+                if (level != 211 && level != 241 && level != 271 && level != 341 && level != 381 && level != 421 && level != 461 && level != 501)
                 {
                     total = referenceProfile.Cells;
                     levelColorCount = referenceProfile.MapColors;
@@ -200,9 +203,22 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 ApplyReferenceTargets();
                 ApplyReferenceWoodHammer();
                 ApplyReferenceCaves();
+                ApplyReferenceIceCovers();
+                ApplyReferenceLakes();
                 ApplyReferenceMergeGroups();
+                ApplyReferenceAutoPlanes();
+                ApplyReferenceWrappedPlanes();
+                ApplyReferenceHiddenKeys();
             }
             remaining = total;
+        }
+        if (IsFireIntroduction)
+        {
+            pixelHp = data.PixelPoints;
+            total = 0;
+            foreach (var color in board) if (color != Empty) total++;
+            remaining = total;
+            levelColorCount = 1;
         }
         UpdateBoardView();
         RefreshOutside();
@@ -219,6 +235,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             if (booster == Booster.CherryPick) ConsumeBooster(Booster.CherryPick);
             HitWood();
             RefreshOutside();
+            TryDispatchAuto();
             FindNextBites();
             return;
         }
@@ -227,6 +244,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             pending[lane].RemoveAt(index);
             lockedClampBays--;
             lost = false;
+            TryDispatchAuto();
             FindNextBites();
             return;
         }
@@ -278,13 +296,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private void UseOnBoard(int selected)
     {
         if ((booster != Booster.Gun && booster != Booster.Ufo) || board[selected] == Empty ||
-            IsWoodCovered(selected) || IsCaveCovered(selected))
+            IsWoodCovered(selected) || IsCaveCovered(selected) || IsIceCovered(selected))
             return;
         CancelWaitingWorkers();
         var color = board[selected];
         for (var cell = 0; cell < board.Length; cell++)
         {
-            if (board[cell] == Empty || IsWoodCovered(cell) || IsCaveCovered(cell))
+            if (board[cell] == Empty || IsWoodCovered(cell) || IsCaveCovered(cell) || IsIceCovered(cell))
                 continue;
             var matches = booster == Booster.Ufo ? board[cell] == color :
                 Mathf.Abs(cell % Size - selected % Size) <= 1 &&
@@ -352,6 +370,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             return;
         aircraftAnimationTime += Time.unscaledDeltaTime;
         var now = Time.unscaledTime;
+        TryDispatchAuto();
         if (!hasTargets)
             return;
 
@@ -707,6 +726,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
             var bounds = new Rect(point.x - 14 * scale, point.y - 17 * scale, 28 * scale, 32 * scale);
             DrawAircraftThrusters(bounds, aircraftAnimationTime, robot.Bay);
             DrawAircraft(bounds, BlockColor(robot.Color));
+            if (robot.Rule == BlockRule.Fire)
+                DrawFireMark(new Rect(bounds.xMax - 12, bounds.y + 3, 10, 10));
             if (robot.Target != Empty)
             {
                 var shot = Mathf.InverseLerp(robot.Hit - ProjectileDuration * MovementTimeScale, robot.Hit, now);
@@ -766,6 +787,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private Color BlockColor(int color)
     {
+        if (IsFireChannel(color)) return new Color32(247, 114, 49, 255);
         if (IsReferenceBoard && level <= 10 && color >= 0)
             return PantryCampaignBoard.SkyColor(level, color);
         return color < Palette.Length ? Palette[color] :
@@ -857,6 +879,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
                     Fill(new Rect(bounds.x + 7, bounds.y + 5, bounds.width - 14, bounds.height - 10), Sand);
                 }
                 DrawAircraft(new Rect(bounds.center.x - 24, bounds.y, 48, bounds.height), color);
+                if (!hidden && block.Rule == BlockRule.Wrapped) DrawAircraftWrap(bounds);
+                if (!hidden && block.Rule == BlockRule.Fire)
+                    DrawFireMark(new Rect(bounds.x + 3, bounds.y + 2, 10, 10));
                 if (block.Rule == BlockRule.Curse)
                 {
                     var symbol = new Rect(bounds.x + 3, bounds.y + 2, 12, 12);
