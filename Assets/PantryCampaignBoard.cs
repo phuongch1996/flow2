@@ -12,6 +12,9 @@ internal static class PantryCampaignBoard
     private static Color[][] skyColors;
     private static string[] bigPixels;
 
+    internal static int SupplementalAmmo(int number, PantryReferenceStats.ColorStats stats) =>
+        number == 1248 ? Math.Max(0, stats.Points - stats.Supply) : 0;
+
     private static int ColumnCount(int level)
     {
         if (columnCounts == null)
@@ -43,17 +46,22 @@ internal static class PantryCampaignBoard
         if (number == 421) return CreateFireIntroduction();
         if (number == 461) return CreateWrappedIntroduction();
         if (number == 501) return CreateCaveIntroduction();
+        if (number == 741) return CreateArmorIntroduction();
+        if (number == 781) return CreateConveyorIntroduction();
+        if (number == 821) return CreateColorGateIntroduction();
+        if (number == 861) return CreatePixelBombIntroduction();
         if (number <= 10)
             return CreateSkyLevel(number, profile);
         var size = (int)Math.Ceiling(Math.Sqrt(profile.Cells / 0.64)) + 2;
         var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true, ColumnCount(number));
         var random = new Random(number * 3571 + 9173);
         var shape = CreateShape(size, profile.Cells, random);
-        var order = PantryLevelCatalog.GetPeelOrder(shape, size);
+        var order = PantryLevelCatalog.GetPeelOrder(shape, size, out var outerLayerSize);
         var colors = new int[profile.Colors.Length];
         for (var index = 0; index < colors.Length; index++)
             colors[index] = index;
         Shuffle(colors, random);
+        var outlineColor = ChooseArtworkOutline(number, profile, colors, outerLayerSize);
 
         for (var cell = 0; cell < level.Pixels.Length; cell++)
             level.Pixels[cell] = -1;
@@ -83,11 +91,285 @@ internal static class PantryCampaignBoard
             var columns = opening ? level.Lanes.Length - 1 : level.Lanes.Length;
             for (var index = 0; index < blocks.Length; index++)
                 level.Lanes[(firstLane + index % columns) % level.Lanes.Length].Add((color, blocks[index]));
+            // Keep the extracted capacities intact for LINK matching. Queue the
+            // missing shot with its color so it is available before later colors.
+            var extraAmmo = SupplementalAmmo(number, stats);
+            if (extraAmmo > 0)
+                level.Lanes[(firstLane + blocks.Length % columns) % level.Lanes.Length].Add((color, extraAmmo));
             if (blocks.Length > 0)
                 opening = false;
             firstLane = (firstLane + 1) % level.Lanes.Length;
         }
-        return AddBigPixels(number, profile, level);
+        var campaign = AddBigPixels(number, profile, level);
+        PantrySuperCaveLayout.Apply(number, profile, campaign, colors);
+        PantryPixelCrateLayout.Apply(number, profile, campaign, colors);
+        PantryBoxCollectorLayout.Apply(number, profile, campaign, colors);
+        campaign.ArtworkOutlineColor = outlineColor;
+        return campaign;
+    }
+
+    private static int ChooseArtworkOutline(int number, PantryReferenceStats.Profile profile, int[] colors, int outerLayerSize)
+    {
+        // These setups rely on the original peel order for their aircraft groups or guards.
+        if (number is 83 or 88 or 151 or 242 or 650 or 788 or 818 or 901 or 1248)
+        {
+            var dominantColor = -1;
+            var dominantCoverage = 0;
+            var remaining = outerLayerSize;
+            foreach (var color in colors)
+            {
+                var stats = profile.Colors[color];
+                var coverage = Math.Min(remaining, stats.Cells);
+                if (stats.SourceColor < PantryReferenceStats.Archer && coverage > dominantCoverage)
+                {
+                    dominantColor = color;
+                    dominantCoverage = coverage;
+                }
+                remaining -= coverage;
+                if (remaining == 0) break;
+            }
+            return dominantColor;
+        }
+
+        var selected = -1;
+        var bestCoverage = 0;
+        var fewestInterior = int.MaxValue;
+        for (var index = 0; index < colors.Length; index++)
+        {
+            var stats = profile.Colors[colors[index]];
+            if (stats.SourceColor >= PantryReferenceStats.Archer || stats.Blocks.Length == 0 || stats.Cells == 0)
+                continue;
+            var coverage = Math.Min(outerLayerSize, stats.Cells);
+            var interior = stats.Cells - coverage;
+            if (coverage < bestCoverage || (coverage == bestCoverage && interior >= fewestInterior))
+                continue;
+            selected = index;
+            bestCoverage = coverage;
+            fewestInterior = interior;
+        }
+
+        if (selected < 0) return -1;
+        // Place the whole color group first in both the board peel and its launch queue.
+        // This keeps per-color target and ammunition budgets intact.
+        var outlineColor = colors[selected];
+        Array.Copy(colors, 0, colors, 1, selected);
+        colors[0] = outlineColor;
+        return outlineColor;
+    }
+
+    internal static PantryLevelCatalog.Level CreateFortressPractice()
+    {
+        const int size = 9;
+        var guards = new[] { 29, 32, 48 };
+        var level = new PantryLevelCatalog.Level(size, 3, true, 3) { Fortress = (30, guards) };
+        Array.Fill(level.Pixels, -1);
+        var groups = new[] { new[] { 30, 31, 39, 40 }, guards, new[] { 61, 62 } };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.Counts[color] = groups[color].Length;
+            level.Lanes[color].Add((color, level.Counts[color]));
+        }
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreatePiercingPractice()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 2, false, 2);
+        Array.Fill(level.Pixels, -1);
+        level.Pixels[40] = 0;
+        foreach (var cell in new[] { 31, 39, 41, 49 }) level.Pixels[cell] = 1;
+        level.Counts[0] = 1;
+        level.Counts[1] = 4;
+        level.Lanes[0].Add((0, 1));
+        level.Lanes[1].Add((1, 4));
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreateSymmetricPixelIntroduction()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 3, true, 3)
+        {
+            SymmetricPairs = new[] { (31, 49), (39, 41) }
+        };
+        Array.Fill(level.Pixels, -1);
+        var groups = new[] { new[] { 20, 21, 31, 56 }, new[] { 39, 49, 59, 68 }, new[] { 24, 25, 41, 51 } };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.Counts[color] = groups[color].Length;
+            level.Lanes[color].Add((color, level.Counts[color]));
+        }
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreatePixelBombIntroduction()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 3, true, 3)
+        {
+            BombPixels = new[] { 40, 41 }
+        };
+        Array.Fill(level.Pixels, -1);
+        var groups = new[] { new[] { 40, 55, 64 }, new[] { 41, 32, 51 }, new[] { 30, 31, 48, 49, 57 } };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.Counts[color] = groups[color].Length;
+            level.Lanes[color].Add((color, level.Counts[color]));
+        }
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreateColorGateIntroduction()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 4, true, 4)
+        {
+            ColorGates = new[]
+            {
+                (0, new[] { 47, 48 }, new[] { 29, 30, 38, 39 }),
+                (1, new[] { 50, 51 }, new[] { 32, 33, 41, 42 })
+            }
+        };
+        Array.Fill(level.Pixels, -1);
+        var groups = new[]
+        {
+            level.ColorGates[0].Switches,
+            level.ColorGates[1].Switches,
+            level.ColorGates[0].Covered,
+            level.ColorGates[1].Covered
+        };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.Counts[color] = groups[color].Length;
+            level.Lanes[color].Add((color, level.Counts[color]));
+        }
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreateConveyorIntroduction()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 4, true, 4)
+        {
+            ConveyorLanes = new[] { 0, 1, 2 }
+        };
+        Array.Fill(level.Pixels, -1);
+        var groups = new[]
+        {
+            new[] { 29, 30, 38, 39, 47, 48 },
+            new[] { 33, 34, 42, 43 },
+            new[] { 57, 58, 59 },
+            new[] { 21, 22 }
+        };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.Counts[color] = groups[color].Length;
+        }
+        level.Lanes[0].Add((0, 3));
+        level.Lanes[0].Add((0, 3));
+        level.Lanes[1].Add((1, 4));
+        level.Lanes[3].Add((2, 3));
+        level.Lanes[3].Add((3, 2));
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreateArmorIntroduction()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 2, true, 2)
+        {
+            ArmoredPixels = new[] { 48, 50 }
+        };
+        Array.Fill(level.Pixels, -1);
+        var groups = new[] { new[] { 30, 39, 40, 48 }, new[] { 32, 41, 42, 50 } };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.PixelPoints[level.ArmoredPixels[color]]++;
+            level.Counts[color] = groups[color].Length + 1;
+            level.Lanes[color].Add((color, level.Counts[color]));
+        }
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreateSuperCavePractice()
+    {
+        const int size = 9;
+        var level = new PantryLevelCatalog.Level(size, 3, true, 3);
+        Array.Fill(level.Pixels, -1);
+        var groups = new[]
+        {
+            new[] { 48, 49, 50, 58 },
+            new[] { 39, 40, 41, 31 },
+            new[] { 29, 30, 32 }
+        };
+        for (var color = 0; color < groups.Length; color++)
+        {
+            foreach (var cell in groups[color])
+            {
+                level.Pixels[cell] = color;
+                level.PixelPoints[cell] = 1;
+            }
+            level.Counts[color] = groups[color].Length;
+            level.Lanes[color].Add((color, groups[color].Length));
+        }
+        level.SuperCaves = new[] { new PantrySuperCaveLayout.Cave
+        {
+            Lock = 3, Batches = new[] { groups[1], groups[2] }
+        }};
+        return level;
+    }
+
+    internal static PantryLevelCatalog.Level CreateWormPractice()
+    {
+        const int size = 9;
+        const int head = 4 * size + 4;
+        var level = new PantryLevelCatalog.Level(size, 2, true, 2);
+        Array.Fill(level.Pixels, -1);
+        level.Pixels[head] = 0;
+        level.PixelPoints[head] = 6;
+        for (var y = 5; y <= 6; y++)
+            for (var x = 4; x <= 5; x++)
+            {
+                var cell = y * size + x;
+                level.Pixels[cell] = 1;
+                level.PixelPoints[cell] = 1;
+            }
+        level.Counts[0] = 6;
+        level.Counts[1] = 4;
+        level.Lanes[0].Add((0, 6));
+        level.Lanes[1].Add((1, 4));
+        return level;
     }
 
     private static PantryLevelCatalog.Level CreateWrappedIntroduction()
@@ -399,6 +681,16 @@ internal static class PantryCampaignBoard
         }
         var totals = new int[palette.Length];
         var entries = queue[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        var colorCount = 0;
+        var cellCount = 0;
+        foreach (var count in result.Counts)
+        {
+            if (count > 0)
+                colorCount++;
+            cellCount += count;
+        }
+        if (colorCount != profile.MapColors || cellCount != profile.Cells || entries.Length != profile.BlockCount)
+            throw new InvalidDataException("Sky level size and queue budget mismatch in level " + number);
         for (var i = 0; i < entries.Length; i++)
         {
             var values = entries[i].Split(':');

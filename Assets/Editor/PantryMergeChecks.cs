@@ -24,7 +24,9 @@ public static class PantryMergeChecks
         try
         {
             CampaignGroups(game);
+            ThirdLaneDispatch(game);
             GroupEligibility(game);
+            FrozenCampaignOpening(game);
             DispatchAtomically(game);
             OneSelection(game);
             FrozenSwitchOpening(game);
@@ -87,6 +89,23 @@ public static class PantryMergeChecks
         Debug.Log("MERGE_CHECK campaign: all205 tagged levels + intro271 have valid groups and unchanged color/ammo budgets.");
     }
 
+    private static void ThirdLaneDispatch(PantryGameplay game)
+    {
+        Set(game, "practice", false);
+        Call(game, "OpenLevel", 295);
+        var members = Groups(game).Values.Single();
+        Require(members.Count == 3 && members.Any(member => member.Lane == 2), "Level 295 did not add its third merge lane");
+        var second = (Vector2)Call(game, "PendingAircraftPosition", 1, 0);
+        var third = (Vector2)Call(game, "PendingAircraftPosition", 2, 0);
+        Require(third.x > second.x, "Level 295 third merge lane has no position");
+        Require((bool)Call(game, "CanSendBlock", 2, 0), "Level 295 third merge lane cannot launch");
+        var before = Supply(game);
+        Call(game, "SendBlock", 2, 0);
+        Require(Groups(game).Count == 0 && ((IList)Get(game, "workerTrips")).Count == 1,
+            "Level 295 did not launch a single merged aircraft from the added lane");
+        Require(Supply(game, true).SequenceEqual(before), "Level 295 third-lane dispatch changed ammunition");
+    }
+
     private static void Fixture(PantryGameplay game)
     {
         Set(game, "practice", false); Call(game, "OpenLevel", 271);
@@ -143,7 +162,10 @@ public static class PantryMergeChecks
         Fixture(game); var piped = Lane(game, 1)[0]; Set(piped, "InPipe", true); Lane(game, 1)[0] = piped;
         Require(!(bool)Call(game, "CanTransferBlock", 0, 0), "Merge ignores a partner in a pipe");
         Fixture(game); Lane(game, 3).Add(Block(1, 3, 0, "Curse"));
-        Require(!(bool)Call(game, "CanTransferBlock", 0, 0), "Merge ignores a cursed partner");
+        Require((bool)Call(game, "CanTransferBlock", 0, 0), "Adjacent curse stacks on a merge partner");
+        Lane(game, 4).Add(Block(1, 3));
+        Require((bool)Call(game, "IsCursedByAdjacentSource", 4, 0) &&
+            !(bool)Call(game, "CanTransferBlock", 4, 0), "Adjacent curse no longer locks a plain plane");
         Fixture(game); Lane(game, 2)[0] = Block(1, 5, 11);
         Require(!(bool)Call(game, "CanTransferBlock", 0, 0), "Merge accepts mixed colors");
         Fixture(game); Lane(game, 2)[0] = Block(0, 5, 22);
@@ -153,6 +175,25 @@ public static class PantryMergeChecks
         Fixture(game); var sameLane = Lane(game, 2)[0]; Lane(game, 2).RemoveAt(0); Lane(game, 1).Add(sameLane);
         Require(!(bool)Call(game, "CanTransferBlock", 0, 0), "Merge accepts two partners in the same lane");
         Debug.Log("MERGE_CHECK eligibility: exact group/color/head/lane requirements, partner blockers, CherryPick and one-free-slot checked.");
+    }
+
+    private static void FrozenCampaignOpening(PantryGameplay game)
+    {
+        Set(game, "practice", false);
+        Call(game, "OpenLevel", 242);
+        var lanes = (Array)Get(game, "pending");
+        var aircraft = lanes.Cast<IEnumerable>().SelectMany(lane => lane.Cast<object>()).ToArray();
+        Require(aircraft.Count(block => (int)Get(block, "FrozenRemaining") > 0) == 10 &&
+            aircraft.Count(block => Get(block, "Rule").ToString() == "Curse") == 10 &&
+            TargetBudget(game).SequenceEqual(Supply(game)), "Campaign 242 changed its aircraft mechanics or ammo budget");
+        var openingLane = Enumerable.Range(0, lanes.Length).Single(lane => (bool)Call(game, "CanSendBlock", lane, 0));
+        var color = (int)Get(Lane(game, openingLane)[0], "Color");
+        Require(Enumerable.Range(0, Board(game).Length).Any(cell =>
+            Board(game)[cell] == color && (bool)Call(game, "IsExposed", cell)), "Opening plane cannot fire");
+        Call(game, "SendBlock", openingLane, 0);
+        Require(Enumerable.Range(0, lanes.Length).All(lane =>
+            (int)Get(Lane(game, lane)[0], "FrozenRemaining") == 0) &&
+            (bool)Call(game, "HasPlayableBlock", false), "First launch did not unlock the four waiting heads");
     }
 
     private static void DispatchAtomically(PantryGameplay game)
@@ -309,6 +350,12 @@ public static class PantryMergeChecks
             foreach (var members in Groups(game).Values)
                 Require(members.Count == 3 && members.Select(member => member.Lane).Distinct().Count() == 3,
                     "Campaign has incomplete merge group at " + level);
+            var lanes = (Array)Get(game, "pending");
+            for (var lane = 0; lane < lanes.Length; lane++)
+                for (var row = 0; row < Lane(game, lane).Count; row++)
+                    if ((int)Call(game, "BlockMechanicCount", Lane(game, lane)[row]) != 0)
+                        Require(!(bool)Call(game, "IsCursedByAdjacentSource", lane, row),
+                            "Adjacent curse stacks on another mechanic in level " + level);
             if (level % 500 == 0) Debug.Log("MERGE_CHECK configurations: " + level + "/2000");
         }
     }

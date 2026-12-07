@@ -5,11 +5,11 @@ internal static class PantryLevelCatalog
 {
     // The densest board from the previous catalog remains the basic-rules level.
     private const int BaseLevelSeed = 1524;
-    public const int PracticeCount = 22;
+    public const int PracticeCount = 33;
     public const int CampaignCount = 2000;
     internal const int CandidateCount = 2050;
     public const int ColorCount = 10;
-    public const int BlockRows = 4;
+    public const int BlockRows = 3;
     public const int BlockColumns = 4;
     public const int MaxBlockCapacity = 40;
 
@@ -19,9 +19,19 @@ internal static class PantryLevelCatalog
         public readonly int[] Pixels;
         public readonly int[] Counts;
         public readonly int[] PixelPoints;
+        public int ArtworkOutlineColor = -1;
         public int[] PixelOwners;
         public int[] BigWidths;
         public int[] BigHeights;
+        public PantrySuperCaveLayout.Cave[] SuperCaves;
+        public PantryPixelCrateLayout.Crate[] PixelCrates;
+        public PantryBoxCollectorLayout.Collector[] BoxCollectors;
+        public int[] ArmoredPixels;
+        public int[] ConveyorLanes;
+        public (int Code, int[] Switches, int[] Covered)[] ColorGates;
+        public int[] BombPixels;
+        public (int First, int Second)[] SymmetricPairs;
+        public (int Anchor, int[] Guards)? Fortress;
         public readonly List<(int Color, int Capacity)>[] Lanes;
 
         public Level(int size, int colors = ColorCount, bool weightedPixels = false, int columns = BlockColumns)
@@ -182,7 +192,9 @@ internal static class PantryLevelCatalog
         }
     }
 
-    internal static List<int> GetPeelOrder(bool[] shape, int size)
+    internal static List<int> GetPeelOrder(bool[] shape, int size) => GetPeelOrder(shape, size, out _);
+
+    internal static List<int> GetPeelOrder(bool[] shape, int size, out int outerLayerSize)
     {
         var seen = new bool[shape.Length];
         var outside = new Queue<int>();
@@ -215,10 +227,13 @@ internal static class PantryLevelCatalog
             Visit(index * size + size - 1);
         }
 
+        outerLayerSize = 0;
         while (outside.Count > 0 || frontier.Count > 0)
         {
             while (outside.Count > 0)
                 Neighbors(outside.Dequeue());
+            if (order.Count == 0)
+                outerLayerSize = frontier.Count;
             if (frontier.Count == 0)
                 continue;
             var pixel = frontier.Dequeue();

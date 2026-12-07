@@ -8,18 +8,20 @@ public sealed partial class PantryGameplay
     {
         None, HiddenBox, FrozenBox, KeyLock, WrappedBox, LinkedBoxes, SwapBoxes,
         SwitchBox, CurseBox, MatchThree, AutoBox, ArcherAnts, FireAnts, Cave,
-        HiddenPixel, BigPixel, Wood, Vines, Lake, Pipe, HiddenKey, IceCover
+        HiddenPixel, BigPixel, Wood, Vines, Lake, Pipe, HiddenKey, IceCover, Worm, SuperCave, PixelCrate, BoxCollector,
+        PixelArmor, Conveyor, ColorGate, PixelBomb, SymmetricPixel, Piercing, FortressCore, Clamp
     }
 
     private enum BlockRule
     {
         Normal, Hidden, Frozen, Locked, Wrapped, Linked, Swap, Switch, Curse,
-        Cursed, Merge, Auto, Archer, Fire, Rescue, Pipe, Clamp, Hammer
+        Cursed, Merge, Auto, Archer, Fire, Rescue, Pipe, Clamp, Hammer, Piercing
     }
 
     private enum PixelRule
     {
-        Normal, Key, Knife, Spider, Ice, Cave, Hidden, Big, Wood, Hammer, Vine, Lake, HiddenKey
+        Normal, Key, Knife, Spider, Ice, Cave, Hidden, Big, Wood, Hammer, Lake, HiddenKey, Worm, Crate, Armor, Bomb,
+        Symmetric, FortressCore
     }
 
     private static readonly string[] LessonTitles =
@@ -27,7 +29,9 @@ public sealed partial class PantryGameplay
         "", "HIDDEN BOX", "FROZEN BOX", "KEY AND LOCK", "WRAPPED PLANE", "LINKED BOXES",
         "SWAP BOXES", "SWITCH BOX", "CURSED BOXES", "MERGE THREE PLANES", "AUTO PLANE",
         "ARCHER ANTS", "FIRE PLANE AND ICE WALL", "PIXEL CAVE", "HIDDEN PIXEL", "BIG PIXEL",
-        "WOOD AND HAMMER", "VINES", "LAKE", "PIPE", "HIDDEN KEY", "ICE COVER"
+        "WOOD AND HAMMER", "VINES", "LAKE", "PIPE", "HIDDEN KEY", "ICE COVER", "PIXEL WORM", "SUPER CAVE", "PIXEL CRATE",
+        "AIRCRAFT COLLECTOR", "PIXEL ARMOR", "COLUMN CONVEYOR", "COLOR GATE", "PIXEL BOMB", "PAIRED PIXELS", "PIERCING PLANE",
+        "FORTRESS CORE", "TRAY CLAMP"
     };
 
     private static readonly string[] LessonHints =
@@ -48,11 +52,23 @@ public sealed partial class PantryGameplay
         "Clear a path to reveal the ? pixel.",
         "The large pixel takes ten bites.",
         "Collect the hammer to break the wood.",
-        "Send a box from column 3 to cut the vine.",
+        "Shoot the vine root, then clear each section to expose the covered pixels.",
         "Water blocks access and cannot be shot. Clear neighboring pixels to open a dry route behind it.",
         "Send the front box to release the pipe box.",
         "Clear a path to reveal the ? key pixel. Shoot it to open the lock with the matching marker.",
-        "Clear cyan-bordered pixels beside the ice. Each cleared border removes one layer; at zero, shoot the pixels underneath."
+        "Clear cyan-bordered pixels beside the ice. Each cleared border removes one layer; at zero, shoot the pixels underneath.",
+        "Use a matching plane to shoot any exposed segment. The worm shares one HP counter and disappears when it reaches zero.",
+        "Clear pixels to lower the lock. Once it reaches zero, the Super Cave releases its color groups one at a time.",
+        "Shoot the crate with a plane of its color. Break it to reveal the pixels underneath.",
+        "Launch one plane for each color slot. Fill every slot to uncover the pixels beneath the collector.",
+        "Each color has one shot for either steel shield. Once the shield breaks, shoot the exposed pixel with its own color.",
+        "Launch a plane to move the belt. Planes on the belt advance one slot in the arrow direction if that slot is clear.",
+        "Shoot the numbered switches to open their matching gate. Then clear the pixels behind it.",
+        "Shoot a matching bomb to clear nearby pixels. The blast uses the same ammo as shooting those pixels.",
+        "Break either numbered pixel to clear both with the same number. Each pixel uses ammo of its own color.",
+        "Launch the piercing plane to hit a matching pixel behind one ordinary pixel. The front pixel stays in place.",
+        "Destroy the gold-bordered guards to expose the core. Then use its matching color and clear the rest of the board.",
+        "Tap the clamp at the front of its column to open one tray slot."
     };
 
     private Lesson lesson;
@@ -105,8 +121,14 @@ public sealed partial class PantryGameplay
                 MarkBlock(1, 0, BlockRule.Linked);
                 break;
             case Lesson.SwapBoxes:
-                MarkBlock(0, 0, BlockRule.Swap);
-                MarkBlock(1, 0, BlockRule.Swap);
+                for (var lane = 0; lane < 2; lane++)
+                {
+                    var plane = pending[lane][0];
+                    plane.Rule = BlockRule.Swap;
+                    plane.SwapGroup = 1;
+                    plane.SwapOrder = lane;
+                    pending[lane][0] = plane;
+                }
                 break;
             case Lesson.SwitchBox:
                 MarkBlock(0, 0, BlockRule.Switch);
@@ -154,7 +176,7 @@ public sealed partial class PantryGameplay
                 AddPracticeWood();
                 break;
             case Lesson.Vines:
-                pixelRules[cellZero] = PixelRule.Vine;
+                PlaceVines("1:1:1/2/1,2/2/2");
                 break;
             case Lesson.Lake:
                 PlaceGeneratedLake();
@@ -167,6 +189,9 @@ public sealed partial class PantryGameplay
                 break;
             case Lesson.IceCover:
                 PlaceGeneratedIceCover(2);
+                break;
+            case Lesson.Clamp:
+                AddClamp(0, 0);
                 break;
         }
     }
@@ -248,9 +273,17 @@ public sealed partial class PantryGameplay
 
     private bool IsCursedByAdjacentSource(int lane, int row)
     {
-        if (!IsReferenceBoard || lane < 0 || lane >= pending.Length || row < 0 || row >= pending[lane].Count ||
-            pending[lane][row].Rule == BlockRule.Curse || pending[lane][row].Rule == BlockRule.Clamp)
+        if (!IsReferenceBoard || lane < 0 || lane >= pending.Length || row < 0 || row >= pending[lane].Count)
             return false;
+        return CanReceiveAdjacentCurse(pending[lane][row]) && HasAdjacentCurseSource(lane, row);
+    }
+
+    private static bool CanReceiveAdjacentCurse(AntBlock block) =>
+        block.Remaining > 0 && BlockMechanicCount(block) == 0;
+
+    private bool HasAdjacentCurseSource(int lane, int row)
+    {
+        if (!IsReferenceBoard) return false;
         for (var offset = -1; offset <= 1; offset += 2)
         {
             var neighbor = lane + offset;
@@ -288,21 +321,26 @@ public sealed partial class PantryGameplay
             DispatchMergedGroup(block.MergeGroup);
             return;
         }
-        pending[lane].RemoveAt(index);
+        var queueOrigin = PendingAircraftPosition(lane, index);
+        RemovePendingAircraft(lane, index);
         ClearSwapPartner(block.SwapGroup);
+        var collectorOpened = false;
         if (block.LinkGroup != 0)
         {
             var partnerLane = lane == 0 ? 1 : 0;
-            PlaceWorkerBlock(pending[partnerLane][0]);
-            pending[partnerLane].RemoveAt(0);
+            LaunchPendingAircraft(pending[partnerLane][0], PendingAircraftPosition(partnerLane, 0));
+            collectorOpened = RecordCollectorPlane(pending[partnerLane][0]);
+            RemovePendingAircraft(partnerLane, 0);
         }
         else if (block.Rule == BlockRule.Linked)
         {
             var partnerLane = 1 - lane;
-            PlaceWorkerBlock(pending[partnerLane][0]);
-            pending[partnerLane].RemoveAt(0);
+            LaunchPendingAircraft(pending[partnerLane][0], PendingAircraftPosition(partnerLane, 0));
+            collectorOpened = RecordCollectorPlane(pending[partnerLane][0]);
+            RemovePendingAircraft(partnerLane, 0);
         }
-        PlaceWorkerBlock(block);
+        LaunchPendingAircraft(block, queueOrigin);
+        if (RecordCollectorPlane(block) || collectorOpened) RefreshOutside();
     }
 
     private void OnBlockDispatched(int lane, BlockRule rule)
@@ -319,21 +357,14 @@ public sealed partial class PantryGameplay
                         block.SwitchOpen = !block.SwitchOpen;
                     column[index] = block;
                 }
-            SwapCampaignPairs();
         }
+        if (IsReferenceBoard || lesson == Lesson.SwapBoxes)
+            SwapPendingPairs();
         switch (lesson)
         {
             case Lesson.FrozenBox:
                 if (frozenPicks > 0)
                     frozenPicks--;
-                break;
-            case Lesson.SwapBoxes:
-                if (rule == BlockRule.Swap || pending[0].Count == 0 || pending[1].Count == 0 ||
-                    pending[0][0].Rule != BlockRule.Swap || pending[1][0].Rule != BlockRule.Swap)
-                    break;
-                var first = pending[0][0];
-                pending[0][0] = pending[1][0];
-                pending[1][0] = first;
                 break;
             case Lesson.SwitchBox:
                 if (rule != BlockRule.Switch)
@@ -343,14 +374,8 @@ public sealed partial class PantryGameplay
                 if (rule == BlockRule.Curse)
                     lessonUnlocked = true;
                 break;
-            case Lesson.Vines:
-                if (lane == 2)
-                {
-                    lessonUnlocked = true;
-                    boardTextureDirty = true;
-                }
-                break;
         }
+        AdvanceConveyor();
     }
 
     private void OnPendingBlockDepleted(BlockRule rule)
@@ -395,7 +420,7 @@ public sealed partial class PantryGameplay
             }
     }
 
-    private void SwapCampaignPairs()
+    private void SwapPendingPairs()
     {
         var first = new Dictionary<int, (int Lane, int Index)>();
         for (var lane = 0; lane < pending.Length; lane++)
@@ -417,7 +442,7 @@ public sealed partial class PantryGameplay
 
     private bool CanEat(int cell, BlockRule rule)
     {
-        if (IsWoodCovered(cell) || IsIceCovered(cell)) return false;
+        if (IsWoodCovered(cell) || IsIceCovered(cell) || IsVineCovered(cell) || IsFortressLocked(cell)) return false;
         switch (pixelRules[cell])
         {
             case PixelRule.Lake: return false;
@@ -425,7 +450,6 @@ public sealed partial class PantryGameplay
             case PixelRule.Ice: return rule == BlockRule.Fire;
             case PixelRule.Cave: return rule == BlockRule.Rescue;
             case PixelRule.Wood:
-            case PixelRule.Vine: return lessonUnlocked;
             default: return true;
         }
     }
@@ -433,6 +457,7 @@ public sealed partial class PantryGameplay
     private bool DamagePixel(int cell)
     {
         cell = PixelOwner(cell);
+        RegisterVineHit(cell);
         counts[board[cell]]--;
         if (--pixelHp[cell] > 0)
         {
@@ -440,6 +465,9 @@ public sealed partial class PantryGameplay
             return false;
         }
         var rule = pixelRules[cell];
+        if (rule == PixelRule.Bomb) pendingBombBlasts.Add(cell);
+        if (rule == PixelRule.Worm) RemoveWorm(cell);
+        if (rule == PixelRule.Crate) BreakPixelCrate(cell);
         if ((rule == PixelRule.Key && IsReferenceBoard) || rule == PixelRule.HiddenKey)
             CollectCampaignKey(cell);
         if (rule == PixelRule.Knife) ReleaseWrappedPlanes();
@@ -467,7 +495,28 @@ public sealed partial class PantryGameplay
             bigPixel = Empty;
         }
         remaining--;
+        if (rule == PixelRule.Symmetric) BreakSymmetricPartner(cell);
         return true;
+    }
+
+    private void DestroyPixelWithAmmo(int cell)
+    {
+        var color = board[cell];
+        AddPixelImpact(WorkerDestination(cell), GetPixelColor(cell, color), true);
+        // Reuse ammo already spent by projectiles aimed at this pixel.
+        var prepaid = reservedHits[cell];
+        if (prepaid > 0)
+        {
+            foreach (var trip in workerTrips)
+                if (trip.Target == cell) trip.Target = Empty;
+            reservedHits[cell] = 0;
+        }
+        while (pixelHp[cell] > 0)
+        {
+            if (prepaid > 0) prepaid--;
+            else SpendMatchingCapacity(color);
+            DamagePixel(cell);
+        }
     }
 
     private int PixelOwner(int cell)
@@ -502,7 +551,8 @@ public sealed partial class PantryGameplay
             case BlockRule.Locked: if (!lessonUnlocked) return "LOCK"; break;
             case BlockRule.Wrapped: return "WRAP " + points;
             case BlockRule.Linked: return "LINK " + points;
-            case BlockRule.Swap: return block.SwapGroup > 0 ? "S" + block.SwapGroup + " " + points : "<> " + points;
+            case BlockRule.Swap:
+                return IsReferenceBoard && block.SwapGroup > 0 ? "S" + block.SwapGroup + " " + points : "<> " + points;
             case BlockRule.Switch: return lessonUnlocked ? "OPEN " + points : "SHUT";
             case BlockRule.Curse: return "CURSE " + points;
             case BlockRule.Cursed: if (!lessonUnlocked) return "CURSED"; break;
@@ -510,6 +560,7 @@ public sealed partial class PantryGameplay
             case BlockRule.Auto: return "AUTO " + points;
             case BlockRule.Archer: return "BOW " + points;
             case BlockRule.Fire: return "FIRE " + points;
+            case BlockRule.Piercing: return "PIERCE " + points;
             case BlockRule.Rescue: return "SAVE " + points;
         }
         return points;

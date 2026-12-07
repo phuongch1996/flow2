@@ -7,9 +7,13 @@ public sealed partial class PantryGameplay
     private readonly int[] boosterInventory = new int[5];
     private static readonly int[] BoosterPrices = { 0, 1500, 1500, 1700, 1900 };
     private Booster purchaseBooster;
+    private float boosterPurchaseOpenedAt;
+    private int boosterPurchaseVersion;
+    private bool boosterAdUnavailable;
     private bool insufficientGold;
     private bool winRewardGranted;
     private const int WinGold = 40;
+    private const int WinAdMultiplier = 3;
 
     private int Gold => PlayerPrefs.GetInt(GoldKey, 0);
 
@@ -46,39 +50,125 @@ public sealed partial class PantryGameplay
         SaveEconomy();
     }
 
-    private void BuyBooster()
+    private void AwardWinAdBonus(int version)
     {
-        var index = (int)purchaseBooster;
-        if (index == 0 || !SpendGold(BoosterPrices[index]))
+        if (version != resultVersion || !winRewardGranted || boostedWin)
             return;
-        boosterInventory[index] += 3;
+        boostedWin = true;
+        PlayerPrefs.SetInt(GoldKey, Gold + (WinAdMultiplier - 1) * WinGold);
+        SaveEconomy();
+    }
+
+    private void OpenBoosterPurchase(Booster option)
+    {
+        purchaseBooster = option;
+        boosterPurchaseOpenedAt = Time.unscaledTime;
+        boosterPurchaseVersion++;
+        insufficientGold = false;
+        boosterAdUnavailable = false;
+    }
+
+    private void CloseBoosterPurchase()
+    {
+        if (purchaseBooster == Booster.None)
+            return;
+        purchaseBooster = Booster.None;
+        insufficientGold = false;
+        boosterAdUnavailable = false;
+        ShiftWorkerTimers(boosterPurchaseOpenedAt, 1f, Time.unscaledTime - boosterPurchaseOpenedAt);
+    }
+
+    private void GrantBooster(Booster option, int count)
+    {
+        var index = (int)option;
+        boosterInventory[index] += count;
         PlayerPrefs.SetInt(BoosterKey + index, boosterInventory[index]);
         SaveEconomy();
-        purchaseBooster = Booster.None;
     }
 
-    private void DrawGold(Rect bounds)
+    private void BuyBooster()
     {
-        Fill(bounds, Ink);
-        Fill(new Rect(bounds.x + 5, bounds.y + 5, 16, 16), Palette[1]);
-        GUI.Label(new Rect(bounds.x + 22, bounds.y, bounds.width - 24, bounds.height), Gold.ToString(), buttonStyle);
-    }
-
-    private void DrawBoosterPurchase()
-    {
-        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.65f));
-        Fill(new Rect(40, 260, 320, 200), Paper);
-        GUI.Label(new Rect(58, 274, 280, 38), "Booster", titleStyle);
-        GUI.Label(new Rect(58, 321, 280, 26),
-            "3 uses for " + BoosterPrices[(int)purchaseBooster] + " gold", leftStyle);
-        if (insufficientGold)
-            GUI.Label(new Rect(58, 348, 280, 23), "Not enough gold", leftStyle);
-        if (ResultButton(new Rect(58, 385, 135, 37), "Buy"))
-            BuyBooster();
-        if (ResultButton(new Rect(207, 385, 135, 37), "Cancel"))
+        var option = purchaseBooster;
+        if (option == Booster.None)
+            return;
+        var price = BoosterPrices[(int)option];
+        if (Gold < price)
         {
-            purchaseBooster = Booster.None;
-            insufficientGold = false;
+            insufficientGold = true;
+            return;
         }
+        PlayerPrefs.SetInt(GoldKey, Gold - price);
+        GrantBooster(option, 3);
+        CloseBoosterPurchase();
+    }
+
+    private void WatchBoosterAd(Booster option)
+    {
+        var version = boosterPurchaseVersion;
+        insufficientGold = false;
+        boosterAdUnavailable = ads == null || !ads.TryShowReward(() =>
+        {
+            GrantBooster(option, 1);
+            if (version == boosterPurchaseVersion && purchaseBooster == option)
+                CloseBoosterPurchase();
+        });
+    }
+
+    private void DrawGold(Rect bounds, int? displayedGold = null)
+    {
+        var coinSize = bounds.height;
+        PaintArt(new Rect(bounds.x + coinSize * .35f, bounds.y + coinSize * .14f,
+            bounds.width - coinSize * .35f, bounds.height * .74f), "goldPill", shadow: true);
+        PaintCoin(new Rect(bounds.x, bounds.y, coinSize, coinSize));
+        ArtText(new Rect(bounds.x + coinSize, bounds.y, bounds.width - coinSize, bounds.height),
+            (displayedGold ?? Gold).ToString(), 20, Cocoa);
+    }
+
+    private void DrawBoosterPurchase(float headerTop)
+    {
+        var option = purchaseBooster;
+        var index = (int)option;
+        var name = option switch
+        {
+            Booster.AddSlot => "Add Slot",
+            Booster.CherryPick => "Cherry Pick",
+            Booster.Gun => "Gun",
+            _ => "UFO"
+        };
+        var description = option switch
+        {
+            Booster.AddSlot => "Add one slot to the waiting tray",
+            Booster.CherryPick => "Pick any available plane in the queue",
+            Booster.Gun => "Shoot a group of pixels on the board",
+            _ => "Remove pixels of a chosen color"
+        };
+        DimScreen();
+        DrawHeartCounter(new Rect(163, headerTop + 2, 105, 40), false);
+        DrawGold(new Rect(275, headerTop + 2, 110, 40));
+        var panel = new Rect(39, 175, 322, 428);
+        DrawPopupSurface(panel);
+        DrawPopupTitle(panel, "Booster", 28);
+        if (PopupCloseButton(panel, "Close booster shop"))
+            CloseBoosterPurchase();
+
+        ArtText(new Rect(62, 249, 276, 36), name, 23, CoolInk);
+        PaintArt(new Rect(149, 319, 102, 106), "booster" + (index - 1), shadow: true);
+        ArtText(new Rect(57, 439, 286, 34), description, 15, CoolInk);
+
+        if (ArtButton(new Rect(62, 499, 132, 59), "orange", "Watch an ad for one booster", "Watch Ad  +1", 16))
+            WatchBoosterAd(option);
+        var buyBounds = new Rect(205, 499, 132, 59);
+        var buyLabel = "Buy three for " + BoosterPrices[index] + " gold";
+        if (ArtButton(buyBounds, "green", buyLabel))
+            BuyBooster();
+        ArtText(PressedButtonArt(buyBounds, buyLabel, new Rect(205, 500, 132, 30)),
+            "Get x3", 21, Color.white, new Color32(37, 80, 13, 255));
+        PaintCoin(PressedButtonArt(buyBounds, buyLabel, new Rect(233, 531, 18, 18)));
+        ArtText(PressedButtonArt(buyBounds, buyLabel, new Rect(253, 528, 55, 23)),
+            BoosterPrices[index].ToString(), 15, Color.white, Cocoa);
+
+        if (insufficientGold || boosterAdUnavailable)
+            ArtText(new Rect(61, 558, 278, 22),
+                insufficientGold ? "Not enough gold" : "Reward ad unavailable", 14, CoolInk);
     }
 }

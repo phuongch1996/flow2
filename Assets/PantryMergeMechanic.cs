@@ -43,6 +43,7 @@ public sealed partial class PantryGameplay
         {
             Array.Resize(ref pending, 3);
             pending[2] = new List<AntBlock>();
+            laneSlides = new UnityEngine.Vector2[pending.Length, MaxVisibleLaneRows];
         }
         RefreshOutside();
         var reachable = new bool[counts.Length];
@@ -137,14 +138,19 @@ public sealed partial class PantryGameplay
         if (lane == -1 || !CanMergeGroup(lane, 0) || FindOpenBay() == Empty)
             throw new InvalidOperationException("Merge group is not ready.");
         var color = pending[lane][0].Color;
+        var queueOrigin = PendingAircraftPosition(lane, 0);
         var ammo = 0;
-        foreach (var column in pending)
+        var collectorOpened = false;
+        for (var columnIndex = 0; columnIndex < pending.Length; columnIndex++)
         {
+            var column = pending[columnIndex];
             if (column.Count == 0 || column[0].MergeGroup != group) continue;
             ammo += column[0].Remaining;
-            column.RemoveAt(0);
+            collectorOpened |= RecordCollectorPlane(column[0]);
+            RemovePendingAircraft(columnIndex, 0);
         }
-        PlaceWorkerBlock(new AntBlock(color, ammo));
+        LaunchPendingAircraft(new AntBlock(color, ammo), queueOrigin);
+        if (collectorOpened) RefreshOutside();
     }
 
     private void ClearMergeGroup(int group)

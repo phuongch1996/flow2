@@ -205,7 +205,7 @@ public sealed class PantryAds : MonoBehaviour
         }
         ad.OnAdFullScreenContentClosed += () => OnMain(Finish);
         ad.OnAdFullScreenContentFailed += _ => OnMain(Finish);
-        ad.Show(_ => OnMain(() => { if (this != null) earned(); }));
+        ad.Show(_ => OnMain(() => { if (this != null && isActiveAndEnabled) earned(); }));
         return true;
     }
 

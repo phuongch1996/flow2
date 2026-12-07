@@ -2,12 +2,14 @@ using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
+    private GUIStyle tutorialBodyStyle;
     private bool tutorialOpen;
     private float tutorialOpenedAt;
     private string tutorialTitle;
     private string tutorialMessage;
     private Lesson tutorialPreview;
-    private string TutorialKey => "Pantry.Tutorial." + level + (level == 241 ? ".IceCover" : "");
+    private string TutorialKey => "Pantry.Tutorial." + level +
+        (level == 241 ? ".IceCover" : level == 902 ? ".Vines" : "");
 
     private void PrepareTutorial()
     {
@@ -74,6 +76,7 @@ public sealed partial class PantryGameplay
             case 205:
                 tutorialTitle = "Clamp";
                 tutorialMessage = "When the clamp reaches the front, tap it to open the locked tray slot.";
+                tutorialPreview = Lesson.Clamp;
                 break;
             case 103:
             case 211:
@@ -125,8 +128,63 @@ public sealed partial class PantryGameplay
                 break;
             case 902:
                 tutorialTitle = "Vines";
-                tutorialMessage = "Free the vine to expose the covered pixel.";
+                tutorialMessage = "Shoot the pixels at the vine root first. Then hit each exposed section until its counter reaches zero to uncover the next section.";
                 tutorialPreview = Lesson.Vines;
+                break;
+            case 1051:
+                tutorialTitle = "Pixel worm";
+                tutorialMessage = "Use a matching plane to hit any exposed part of the worm. All segments share the number shown at its head. Clear that HP to remove the entire worm.";
+                tutorialPreview = Lesson.Worm;
+                break;
+            case 1202:
+                tutorialTitle = "Super Cave";
+                tutorialMessage = "Clear pixels to lower the lock. When it reaches zero, the cave releases the colors shown below the lock in order.";
+                tutorialPreview = Lesson.SuperCave;
+                break;
+            case 1402:
+                tutorialTitle = "Pixel crate";
+                tutorialMessage = "Use planes that match the crate color. When its counter reaches zero, the crate breaks and reveals the pixels underneath.";
+                tutorialPreview = Lesson.PixelCrate;
+                break;
+            case 1702:
+                tutorialTitle = "Aircraft collector";
+                tutorialMessage = "Launch one plane for each color shown on the collector. The planes keep their ammo. When all slots are filled, the covered pixels appear.";
+                tutorialPreview = Lesson.BoxCollector;
+                break;
+            case 741:
+                tutorialTitle = "Pixel armor";
+                tutorialMessage = "Each color has one extra shot that can break either steel shield. Once a shield breaks, only a matching plane can clear the pixel underneath.";
+                tutorialPreview = Lesson.PixelArmor;
+                break;
+            case 781:
+                tutorialTitle = "Column conveyor";
+                tutorialMessage = "Launch a plane to move the belt. A plane on the belt slides one slot in the arrow direction when the next slot is clear.";
+                tutorialPreview = Lesson.Conveyor;
+                break;
+            case 821:
+                tutorialTitle = "Color gate";
+                tutorialMessage = "Shoot every switch with the gate's number. When its counter reaches zero, the gate opens and the pixels behind it can be shot.";
+                tutorialPreview = Lesson.ColorGate;
+                break;
+            case 861:
+                tutorialTitle = "Pixel bomb";
+                tutorialMessage = "Shoot a bomb with a matching plane. It clears nearby pixels and sets off any neighboring bombs. Each cleared pixel uses ammo of its own color.";
+                tutorialPreview = Lesson.PixelBomb;
+                break;
+            case 901:
+                tutorialTitle = "Paired pixels";
+                tutorialMessage = "Shoot either pixel in a numbered pair. Both break at once, using one shot of each pixel's color.";
+                tutorialPreview = Lesson.SymmetricPixel;
+                break;
+            case 941:
+                tutorialTitle = "Piercing plane";
+                tutorialMessage = "The marked plane can shoot a matching pixel through one ordinary pixel in a straight line. The front pixel stays intact.";
+                tutorialPreview = Lesson.Piercing;
+                break;
+            case 981:
+                tutorialTitle = "Fortress core";
+                tutorialMessage = "Destroy all gold-bordered guards to unlock the fortress. Then hit its exposed core with planes of the matching color and clear the remaining pixels.";
+                tutorialPreview = Lesson.FortressCore;
                 break;
             case 22:
             case 25:
@@ -155,19 +213,30 @@ public sealed partial class PantryGameplay
 
     private void DrawTutorial()
     {
-        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.72f));
-        Fill(new Rect(38, 250, 324, 226), Paper);
-        GUI.Label(new Rect(56, 264, 288, 44), tutorialTitle, titleStyle);
-        GUI.Label(new Rect(58, 320, 280, 87), tutorialMessage, statusStyle);
+        DimScreen();
+        var panel = new Rect(38, 244, 324, 238);
+        DrawPopupSurface(panel);
+        DrawPopupTitle(panel, tutorialTitle, 23);
+        if (PopupCloseButton(panel, "Close tutorial"))
+        {
+            CloseTutorial();
+            return;
+        }
+        if (tutorialBodyStyle == null)
+        {
+            tutorialBodyStyle = MakeStyle(16, Cocoa, TextAnchor.MiddleLeft);
+            tutorialBodyStyle.wordWrap = true;
+        }
+        GUI.Label(new Rect(58, 308, 284, 98), tutorialMessage, tutorialBodyStyle);
         var hasPreview = tutorialPreview != Lesson.None && System.Array.IndexOf(parts, tutorialPreview) > 0;
-        if (hasPreview && ResultButton(new Rect(58, 416, 135, 40), "Try mechanic"))
+        if (hasPreview && ArtButton(new Rect(58, 416, 135, 44), "orange", "Try mechanic", "Try mechanic"))
         {
             CloseTutorial();
             part = System.Array.IndexOf(parts, tutorialPreview);
             Restart();
             return;
         }
-        if (!ResultButton(new Rect(hasPreview ? 207 : 58, 416, hasPreview ? 135 : 280, 40), "Continue"))
+        if (!ArtButton(new Rect(hasPreview ? 207 : 58, 416, hasPreview ? 135 : 280, 44), "green", "Continue", "Continue"))
             return;
         CloseTutorial();
     }

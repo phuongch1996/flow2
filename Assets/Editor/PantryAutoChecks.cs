@@ -169,9 +169,12 @@ public static class PantryAutoChecks
         Lane(game, 2).Add(switched); Call(game, "TryDispatchAuto");
         Require(Trips(game).Count == 0, "AUTO bypasses closed switch");
         Fixture(game); Lane(game, 2).Add(Block(0, 9, "Auto")); Lane(game, 1).Add(Block(1, 4, "Curse"));
-        Call(game, "TryDispatchAuto"); Require(Trips(game).Count == 0, "AUTO bypasses adjacent curse");
+        Lane(game, 0).Add(Block(0, 4));
+        Call(game, "TryDispatchAuto");
+        Require(Lane(game, 2).Count == 0 && Trips(game).Count == 1, "Adjacent curse stacks on an AUTO plane");
+        Require(!(bool)Call(game, "CanTransferBlock", 0, 0), "Adjacent curse no longer locks a plain plane");
         Call(game, "SendBlock", 1, 0);
-        Require(Lane(game, 2).Count == 0 && Trips(game).Count == 2, "Removing curse did not release AUTO");
+        Require((bool)Call(game, "CanTransferBlock", 0, 0), "Removing curse did not release the plain plane");
     }
 
     private static void SelectionEffects(PantryGameplay game)

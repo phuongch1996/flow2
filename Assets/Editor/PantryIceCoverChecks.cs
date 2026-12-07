@@ -81,7 +81,8 @@ public static class PantryIceCoverChecks
                     !(bool)Call(game, "IsCaveBorderPixel", cell), "Cover overlaps protected pixels at " + level);
             foreach (var border in borders)
                 Require(board[border] == colors[0] && hp[border] > 0 && (bool)Call(game, "IsExposed", border) &&
-                    !(bool)Call(game, "IsIceCovered", border), "Layer requires an inaccessible/later-color border at " + level);
+                    !(bool)Call(game, "IsIceCovered", border) && !(bool)Call(game, "IsCaveBorderPixel", border),
+                    "Layer requires an inaccessible, later-color or shared cave border at " + level);
             var baseline = boardType.GetMethod("Create", All).Invoke(null, new[] { (object)level, Get(game, "referenceProfile") });
             var expected = new int[((int[])Get(baseline, "Counts")).Length];
             foreach (IEnumerable lane in (IEnumerable)Get(baseline, "Lanes"))
@@ -201,19 +202,24 @@ public static class PantryIceCoverChecks
         Require((bool)Get(Covers(game)[1], "Open") && !(bool)Call(game, "IsIceCovered", 40), "Second cover does not open independently");
 
         Fixture(game); board = (int[])Get(game, "board"); hp = (int[])Get(game, "pixelHp");
-        board[8] = 0; hp[8] = 1; ((int[])Get(game, "counts"))[0]++;
-        Lane(game, 0)[0] = Block(0, 8); Set(game, "remaining", 8); Set(game, "total", 8);
-        Call(game, "AddPixelCave", 8, 1, 1, new[] { 9 });
-        for (var hit = 0; hit < 2; hit++) { Call(game, "SpendMatchingCapacity", 0); Call(game, "DamagePixel", 9); }
+        board[7] = board[8] = 0; hp[7] = hp[8] = 1; ((int[])Get(game, "counts"))[0] += 2;
+        Lane(game, 0)[0] = Block(0, 9); Set(game, "remaining", 9); Set(game, "total", 9);
+        var rejectedCave = false;
+        try { Call(game, "AddPixelCave", 8, 1, 1, new[] { 9 }); } catch (Exception) { rejectedCave = true; }
+        Require(rejectedCave && board[8] == 0 && hp[8] == 1 && !(bool)Call(game, "IsCaveCovered", 8),
+            "Cave accepted an ice border as its opening guard");
+        Call(game, "AddPixelCave", 8, 1, 1, new[] { 7 });
+        Call(game, "SpendMatchingCapacity", 0); Call(game, "DamagePixel", 7);
         Call(game, "RefreshOutside");
         Require(!(bool)Call(game, "IsCaveCovered", 8) && board[8] == 0 && hp[8] == 1 &&
-            (bool)Call(game, "IsIceCovered", 16) && (int)Call(game, "IceLayersRemaining", Covers(game)[0]) == 1,
-            "A shared cave guard / ice border opens the wrong structure or loses stored HP");
+            (bool)Call(game, "IsIceCovered", 16) && (int)Call(game, "IceLayersRemaining", Covers(game)[0]) == 2,
+            "Clearing a cave guard removes an ice layer or loses stored HP");
         Call(game, "SpendMatchingCapacity", 0); Call(game, "DamagePixel", 8);
+        for (var hit = 0; hit < 2; hit++) { Call(game, "SpendMatchingCapacity", 0); Call(game, "DamagePixel", 9); }
         Call(game, "SpendMatchingCapacity", 0); Call(game, "DamagePixel", 10); Call(game, "RefreshOutside");
         Require((bool)Get(Covers(game)[0], "Open") && board[8] == -1 && hp[8] == 0 &&
             TargetBudget(game).SequenceEqual(new[] { 4, 1 }) && Supply(game).SequenceEqual(new[] { 4, 1 }),
-            "Later ice opening restores a cleared cave pixel or changes shared-border ammo accounting");
+            "Later ice opening restores a cleared cave pixel or changes ammo accounting");
 
         foreach (var spec in new[] {
             new object[] { -1, 2, 2, new[] { 9 } }, new object[] { 48, 2, 2, new[] { 9 } },
@@ -232,6 +238,10 @@ public static class PantryIceCoverChecks
         RejectCover(game, 16, 2, 2, new[] { 9 }, "Cover overlaps wood");
         Fixture(game); Call(game, "ResetIceCovers"); Call(game, "AddPixelCave", 16, 1, 1, new[] { 17 });
         RejectCover(game, 17, 1, 1, new[] { 10 }, "Cover hides a cave opening guard");
+        Fixture(game); Call(game, "ResetIceCovers");
+        ((int[])Get(game, "board"))[8] = 0; ((int[])Get(game, "pixelHp"))[8] = 1;
+        Call(game, "AddPixelCave", 8, 1, 1, new[] { 9 });
+        RejectCover(game, 16, 2, 2, new[] { 9 }, "Ice accepted a cave guard as its opening border");
     }
 
     private static void RejectCover(PantryGameplay game, int anchor, int width, int height, int[] borders, string reason)

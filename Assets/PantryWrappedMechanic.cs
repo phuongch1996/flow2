@@ -79,14 +79,4 @@ public sealed partial class PantryGameplay
             }
         boardTextureDirty = true;
     }
-
-    private void DrawAircraftWrap(Rect bounds)
-    {
-        Fill(new Rect(bounds.center.x - 20, bounds.y + 9, 40, 6), Paper);
-        Fill(new Rect(bounds.center.x - 4, bounds.y + 3, 8, 23), Paper);
-        Fill(new Rect(bounds.center.x - 2, bounds.y + 3, 2, 23), Sand);
-        Fill(new Rect(bounds.center.x - 20, bounds.y + 11, 40, 2), Sand);
-        Fill(new Rect(bounds.center.x - 6, bounds.y + 7, 12, 9), Soil);
-        Fill(new Rect(bounds.center.x - 4, bounds.y + 9, 8, 5), Paper);
-    }
 }

@@ -20,6 +20,19 @@ public sealed partial class PantryGameplay
         public StoredCavePixel[] Pixels;
         public int[] Blockers;
         public bool Open;
+        public int[] BatchSizes;
+        public int ProgressLock;
+        public int NextBatch;
+        public float NextReleaseAt;
+        public bool IsSuper => BatchSizes != null;
+        public bool IsCrate;
+        public int[] CollectorColors;
+        public bool[] CollectedSlots;
+        public int CollectorRemaining;
+        public int? GateCode;
+        public bool IsCollector => CollectorColors != null;
+        public bool IsGate => GateCode.HasValue;
+        public bool IsRegular => !IsSuper && !IsCrate && !IsCollector && !IsGate;
     }
 
     private readonly List<PixelCave> pixelCaves = new List<PixelCave>();
@@ -46,7 +59,7 @@ public sealed partial class PantryGameplay
 
     private bool IsPlainCavePixel(int cell) => board[cell] != Empty && PixelOwner(cell) == cell &&
         pixelRules[cell] == PixelRule.Normal && pixelHp[cell] > 0 && !IsWoodCovered(cell) &&
-        !IsCaveCovered(cell) && !IsIceCovered(cell);
+        !IsCaveCovered(cell) && !IsIceCovered(cell) && !IsIceBorderPixel(cell);
 
     private void ApplyReferenceCaves()
     {
@@ -156,14 +169,11 @@ public sealed partial class PantryGameplay
         var opened = false;
         foreach (var cave in pixelCaves)
         {
-            if (cave.Open || CaveBlockersRemaining(cave) != 0) continue;
-            foreach (var pixel in cave.Pixels)
-            {
-                board[pixel.Cell] = pixel.Color;
-                pixelHp[pixel.Cell] = pixel.Hp;
-                pixelRules[pixel.Cell] = pixel.Rule;
-                caveCoveredCells[pixel.Cell] = false;
-            }
+            if (cave.IsSuper || cave.Open) continue;
+            if (cave.IsCrate && board[cave.Anchor] != Empty) continue;
+            if (cave.IsCollector && cave.CollectorRemaining != 0) continue;
+            if ((cave.IsRegular || cave.IsGate) && CaveBlockersRemaining(cave) != 0) continue;
+            foreach (var pixel in cave.Pixels) RestoreCavePixel(pixel);
             cave.Open = true;
             opened = true;
         }
@@ -175,23 +185,57 @@ public sealed partial class PantryGameplay
         return opened;
     }
 
+    private void RestoreCavePixel(StoredCavePixel pixel)
+    {
+        board[pixel.Cell] = pixel.Color;
+        pixelHp[pixel.Cell] = pixel.Hp;
+        pixelRules[pixel.Cell] = pixel.Rule;
+        caveCoveredCells[pixel.Cell] = false;
+    }
+
     private void DrawPixelCaves(Rect area)
     {
         foreach (var cave in pixelCaves)
         {
-            if (cave.Open) continue;
+            if (cave.Open)
+            {
+                if (cave.IsGate && System.Array.Exists(cave.Pixels, pixel => board[pixel.Cell] != Empty))
+                {
+                    var point = CellPosition(cave.Anchor);
+                    PaintMechanic(new Rect(point.x, point.y, CellPitch, CellPitch), "29.1", BlockColor(cave.GateCode.Value));
+                }
+                continue;
+            }
+            if (cave.IsGate)
+            {
+                DrawColorGate(cave, area);
+                continue;
+            }
+            if (cave.IsCollector)
+            {
+                DrawBoxCollector(cave, area);
+                continue;
+            }
+            if (cave.IsCrate)
+            {
+                DrawPixelCrate(cave, area);
+                continue;
+            }
+            if (cave.IsSuper)
+            {
+                DrawSuperCave(cave, area);
+                continue;
+            }
             var position = CellPosition(cave.Anchor);
-            var width = cave.Width * CellPitch * BoardDepthScale((position.y - area.y) / area.height);
+            var width = cave.Width * CellPitch;
             var height = cave.Height * CellPitch;
             var bounds = new Rect(position.x, position.y, width, height);
-            Fill(bounds, new Color32(181, 128, 97, 255));
-            var edge = Mathf.Max(1f, Mathf.Min(width, height) * 0.12f);
-            Fill(new Rect(bounds.x + edge, bounds.y + edge, width - 2 * edge, height - edge), Soil);
+            PaintMechanic(bounds, "13", cave.Pixels.Length > 0 ? BlockColor(cave.Pixels[0].Color) : null);
             foreach (var cell in cave.Blockers)
             {
                 if (board[cell] == Empty) continue;
                 var point = CellPosition(cell);
-                var markWidth = CellPitch * BoardDepthScale((point.y - area.y) / area.height);
+                var markWidth = CellPitch;
                 var line = Mathf.Max(1f, CellPitch * 0.15f);
                 Fill(new Rect(point.x, point.y, markWidth, line), Paper);
                 Fill(new Rect(point.x, point.y + CellPitch - line, markWidth, line), Paper);

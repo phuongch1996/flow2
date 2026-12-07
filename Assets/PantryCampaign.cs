@@ -59,8 +59,14 @@ public sealed partial class PantryGameplay
         if (level == 421) referenceTags = new[] { "FireAnts", "Ice" };
         if (level == 461) referenceTags = new[] { "WrappedBox" };
         if (level == 501) referenceTags = new[] { "HiddenKey" };
+        if (level == 741) referenceTags = new[] { "PixelArmor" };
+        if (level == 781) referenceTags = new[] { "Conveyor" };
+        if (level == 821) referenceTags = new[] { "ColorGate" };
+        if (level == 861) referenceTags = new[] { "PixelBomb" };
         // These introductions are part of this game's progression, not the APK schedule.
-        var introduction = level == 91 ? "SwapBoxes" : level == 151 ? "CurseBox" : null;
+        var introduction = level == 91 ? "SwapBoxes" : level == 151 ? "CurseBox" :
+            level == 901 ? "SymmetricPixel" : level == 941 ? "Piercing" :
+            level == 981 ? "FortressCore" : null;
         if (introduction != null && Array.IndexOf(referenceTags, introduction) < 0)
         {
             var expanded = new string[referenceTags.Length + 1];
@@ -152,13 +158,25 @@ public sealed partial class PantryGameplay
             case "Ice": return HasRule("FireAnts") ? Lesson.FireAnts : Lesson.IceCover;
             case "IceCover": return Lesson.IceCover;
             case "Cave": return Lesson.Cave;
+            case "SuperCave": return Lesson.SuperCave;
+            case "PixelCrate": return Lesson.PixelCrate;
+            case "BoxCollector": return Lesson.BoxCollector;
+            case "PixelArmor": return Lesson.PixelArmor;
+            case "Conveyor": return Lesson.Conveyor;
+            case "ColorGate": return Lesson.ColorGate;
+            case "PixelBomb": return Lesson.PixelBomb;
+            case "SymmetricPixel": return Lesson.SymmetricPixel;
+            case "Piercing": return Lesson.Piercing;
+            case "FortressCore": return Lesson.FortressCore;
             case "HiddenPixel": return Lesson.HiddenPixel;
             case "BigPixel": return Lesson.BigPixel;
             case "Wood":
             case "Hammer": return HasRule("Wood") && HasRule("Hammer") ? Lesson.Wood : Lesson.None;
             case "Vines": return Lesson.Vines;
+            case "Worm": return Lesson.Worm;
             case "Lake": return Lesson.Lake;
             case "Pipe": return Lesson.Pipe;
+            case "Clamp": return Lesson.Clamp;
             default: return Lesson.None;
         }
     }
@@ -200,7 +218,46 @@ public sealed partial class PantryGameplay
         ArrangeReferencePipes();
         ApplyReferenceSwapPairs();
         ApplyReferenceCurseBoxes();
+        if (level == 242) PrepareFrozenOpening();
         PlaceReferenceKeys();
+    }
+
+    private void PrepareFrozenOpening()
+    {
+        // The reconstructed 242 queue begins with every lane frozen. Promote
+        // a plane that can already fire and let that launch thaw the four heads.
+        if (HasPlayableBlock(false)) return;
+        RefreshOutside();
+        var exposedColors = new bool[counts.Length];
+        for (var cell = 0; cell < board.Length; cell++)
+            if (board[cell] != Empty && IsExposed(cell) && CanEat(PixelOwner(cell), BlockRule.Normal))
+                exposedColors[board[cell]] = true;
+
+        var bestLane = -1;
+        var bestRow = int.MaxValue;
+        for (var lane = 0; lane < pending.Length; lane++)
+            for (var row = 1; row < pending[lane].Count && row < bestRow; row++)
+            {
+                var block = pending[lane][row];
+                if (block.Remaining <= 0 || block.InPipe || !exposedColors[block.Color] ||
+                    (block.Rule != BlockRule.Curse && BlockMechanicCount(block) != 0)) continue;
+                bestLane = lane;
+                bestRow = row;
+                break;
+            }
+        if (bestLane < 0)
+            throw new InvalidDataException("No exposed opening plane in level " + level);
+
+        foreach (var column in pending)
+        {
+            if (column.Count == 0 || column[0].FrozenRemaining == 0) continue;
+            var head = column[0];
+            head.FrozenRemaining = 1;
+            column[0] = head;
+        }
+        var opening = pending[bestLane][bestRow];
+        pending[bestLane].RemoveAt(bestRow);
+        pending[bestLane].Insert(0, opening);
     }
 
     private void ApplyReferenceCurseBoxes()
@@ -246,8 +303,7 @@ public sealed partial class PantryGameplay
                         {
                             var neighbor = lane + side;
                             if (neighbor >= 0 && neighbor < pending.Length && index < pending[neighbor].Count &&
-                                pending[neighbor][index].Rule != BlockRule.Clamp &&
-                                pending[neighbor][index].Rule != BlockRule.Curse)
+                                CanReceiveAdjacentCurse(pending[neighbor][index]))
                                 neighbors++;
                         }
                         score = index * 100 - neighbors * 10 + Math.Abs(lane - 1);
@@ -449,11 +505,17 @@ public sealed partial class PantryGameplay
             if (lane < 0 || lane >= pending.Length || position < 0)
                 throw new InvalidDataException("Invalid clamp position in level " + level);
             // The generated columns do not yet preserve the source queue arrangement.
-            pending[lane].Insert(Mathf.Min(position, pending[lane].Count), new AntBlock(Empty, 0, BlockRule.Clamp));
-            lockedClampBays++;
+            AddClamp(lane, position);
         }
         if (lockedClampBays >= BayCount)
             throw new InvalidDataException("Too many clamped tray slots in level " + level);
+    }
+
+    private void AddClamp(int lane, int position)
+    {
+        var column = pending[lane];
+        column.Insert(Mathf.Min(position, column.Count), new AntBlock(Empty, 0, BlockRule.Clamp));
+        lockedClampBays++;
     }
 
     private void ApplyReferenceSwitchBoxes()
@@ -585,6 +647,7 @@ public sealed partial class PantryGameplay
     {
         return (block.Rule != BlockRule.Normal ? 1 : 0) + (block.LinkGroup != 0 ? 1 : 0) +
             (block.MergeGroup != 0 && block.Rule != BlockRule.Merge ? 1 : 0) +
+            (block.SwapGroup != 0 && block.Rule != BlockRule.Swap ? 1 : 0) +
             (block.FrozenRemaining > 0 ? 1 : 0) +
             (block.LockCount > 0 ? 1 : 0) + (block.HasSwitch ? 1 : 0);
     }
@@ -719,6 +782,17 @@ public sealed partial class PantryGameplay
                 bestIndex = pending[lane].Count - 1;
                 return true;
             }
+        return false;
+    }
+
+    private bool IsRequiredCampaignKey(int cell)
+    {
+        if (pixelRules[cell] != PixelRule.Key || !IsReferenceBoard || campaignKeyColors == null) return false;
+        var code = campaignKeyColors[cell];
+        if (code < 0) return false;
+        foreach (var lane in pending)
+            foreach (var block in lane)
+                if (block.LockCount > 0 && block.LockColor == code) return true;
         return false;
     }
 
@@ -1041,7 +1115,9 @@ public sealed partial class PantryGameplay
 
     private void DrawReferenceNumbers()
     {
-        if ((level == 1 || level == 211 || level == 241 || level == 271 || level == 341 || level == 381 || level == 421 || level == 461 || level == 501) && IsReferenceBoard)
+        if ((level == 1 || level == 211 || level == 241 || level == 271 || level == 341 || level == 381 ||
+            level == 421 || level == 461 || level == 501 || level == 741 || level == 781 ||
+            level == 821 || level == 861) && IsReferenceBoard)
         {
             GUI.Label(new Rect(42, 157, 310, 20), level == 211 ? "Pixel cave introduction" :
                 level == 241 ? "Ice cover introduction" :
@@ -1050,43 +1126,65 @@ public sealed partial class PantryGameplay
                 level == 381 ? "Lake introduction" :
                 level == 421 ? "Fire plane / ice wall introduction" :
                 level == 461 ? "Wrapped plane introduction" :
-                level == 501 ? "Hidden key introduction" : "Custom UFO artwork", leftStyle);
+                level == 501 ? "Hidden key introduction" :
+                level == 741 ? "Pixel armor introduction" :
+                level == 781 ? "Column conveyor introduction" :
+                level == 821 ? "Color gate introduction" :
+                level == 861 ? "Pixel bomb introduction" : "Custom UFO artwork", leftStyle);
             GUI.Label(new Rect(42, 180, 310, 20), levelColorCount + " colors  /  " + total + " targets", leftStyle);
             GUI.Label(new Rect(42, 203, 310, 20), "Aircraft ammunition matches the artwork.", leftStyle);
             return;
         }
         const int BlocksPerLine = 10;
         var data = referenceProfile;
-        var summary = data.MapColors + " colors  /  " + data.Cells + " targets  /  " + data.BlockCount + " blocks";
-        GUI.Label(new Rect(42, 157, 310, 20), summary, leftStyle);
-        GUI.Label(new Rect(42, 178, 310, 20), data.Points + " map points", leftStyle);
+        var addedBlocks = 0;
         var contentHeight = 4;
         foreach (var color in data.Colors)
-            contentHeight += 22 + 18 * Math.Max(1, (color.Blocks.Length + BlocksPerLine - 1) / BlocksPerLine);
+        {
+            var blockCount = color.Blocks.Length;
+            if (PantryCampaignBoard.SupplementalAmmo(level, color) > 0)
+            {
+                blockCount++;
+                addedBlocks++;
+            }
+            contentHeight += 22 + 18 * Math.Max(1, (blockCount + BlocksPerLine - 1) / BlocksPerLine);
+        }
+        var summary = data.MapColors + " colors  /  " + data.Cells + " targets  /  " + (data.BlockCount + addedBlocks) + " blocks";
+        GUI.Label(new Rect(42, 157, 310, 20), summary, leftStyle);
+        GUI.Label(new Rect(42, 178, 310, 20), data.Points + " map points", leftStyle);
         referenceScroll = GUI.BeginScrollView(new Rect(42, 201, 310, 162), referenceScroll,
             new Rect(0, 0, 285, contentHeight));
         var y = 0f;
         for (var index = 0; index < data.Colors.Length; index++)
         {
             var color = data.Colors[index];
+            var blocks = color.Blocks;
+            var extraAmmo = PantryCampaignBoard.SupplementalAmmo(level, color);
+            if (extraAmmo > 0)
+            {
+                blocks = new int[color.Blocks.Length + 1];
+                Array.Copy(color.Blocks, blocks, color.Blocks.Length);
+                blocks[blocks.Length - 1] = extraAmmo;
+            }
             Fill(new Rect(0, y + 3, 13, 14), BlockColor(index));
             var channel = color.SourceColor == PantryReferenceStats.Archer ? "Archer" :
                 color.SourceColor == PantryReferenceStats.Fire ? "Fire" :
                 color.SourceColor == PantryReferenceStats.Rescue ? "Rescue" : "Color " + color.SourceColor;
             GUI.Label(new Rect(20, y, 266, 20), channel + "  /  " +
-                color.Cells + " targets  /  " + color.Points + " pts  /  " + color.Blocks.Length + " blocks", leftStyle);
+                color.Cells + " targets  /  " + color.Points + " pts  /  " + blocks.Length + " blocks", leftStyle);
             y += 22;
-            for (var offset = 0; offset < color.Blocks.Length; offset += BlocksPerLine)
+            for (var offset = 0; offset < blocks.Length; offset += BlocksPerLine)
             {
-                var count = Math.Min(BlocksPerLine, color.Blocks.Length - offset);
-                GUI.Label(new Rect(0, y, 285, 18), string.Join("  ", new ArraySegment<int>(color.Blocks, offset, count)), statusStyle);
+                var count = Math.Min(BlocksPerLine, blocks.Length - offset);
+                GUI.Label(new Rect(0, y, 285, 18), string.Join("  ", new ArraySegment<int>(blocks, offset, count)), statusStyle);
                 y += 18;
             }
-            if (color.Blocks.Length == 0)
+            if (blocks.Length == 0)
                 y += 18;
         }
         GUI.EndScrollView();
-        var note = data.HasShortfall ? "Stored shortfall: use Gun or UFO." : "Numbers applied in the opening board.";
+        var note = addedBlocks > 0 ? "Campaign adds the missing ammunition." :
+            data.HasShortfall ? "Stored shortfall: use Gun or UFO." : "Numbers applied in the opening board.";
         GUI.Label(new Rect(42, 369, 310, 20), note, statusStyle);
     }
 

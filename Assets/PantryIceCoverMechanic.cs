@@ -33,7 +33,7 @@ public sealed partial class PantryGameplay
 
     private bool IsPlainIceCoverPixel(int cell) => board[cell] != Empty && PixelOwner(cell) == cell &&
         pixelRules[cell] == PixelRule.Normal && pixelHp[cell] > 0 && !IsWoodCovered(cell) &&
-        !IsCaveCovered(cell) && !IsIceCovered(cell);
+        !IsCaveCovered(cell) && !IsCaveBorderPixel(cell) && !IsIceCovered(cell);
 
     private bool IsCaveBorderPixel(int cell)
     {
@@ -65,7 +65,7 @@ public sealed partial class PantryGameplay
                         for (var dx = 0; dx < width; dx++)
                         {
                             var cell = anchor + dy * Size + dx;
-                            if (!IsPlainIceCoverPixel(cell) || IsCaveBorderPixel(cell) || board[cell] != color)
+                            if (!IsPlainIceCoverPixel(cell) || board[cell] != color)
                             { valid = false; break; }
                         }
                     if (!valid) continue;
@@ -99,7 +99,7 @@ public sealed partial class PantryGameplay
             for (var dx = 0; dx < width; dx++)
             {
                 var cell = anchor + dy * Size + dx;
-                if (!IsPlainIceCoverPixel(cell) || IsCaveBorderPixel(cell) || board[cell] != color)
+                if (!IsPlainIceCoverPixel(cell) || board[cell] != color)
                     throw new ArgumentException("Ice cover contains protected or mixed-color pixels.");
                 cells.Add(cell);
             }
@@ -150,24 +150,15 @@ public sealed partial class PantryGameplay
         {
             if (ice.Open) continue;
             var position = CellPosition(ice.Anchor);
-            var width = ice.Width * CellPitch * BoardDepthScale((position.y - area.y) / area.height);
+            var width = ice.Width * CellPitch;
             var height = ice.Height * CellPitch;
             var bounds = new Rect(position.x, position.y, width, height);
-            Fill(bounds, cyan);
-            var edge = Mathf.Max(1f, Mathf.Min(width, height) * 0.10f);
-            Fill(new Rect(bounds.x + edge, bounds.y + edge, Mathf.Max(0, width - 2 * edge), Mathf.Max(0, height - 2 * edge)),
-                new Color32(181, 231, 244, 255));
-            Fill(new Rect(bounds.x + edge, bounds.y + edge, Mathf.Max(0, width - 2 * edge), edge), Paper);
-            if (IceLayersRemaining(ice) == 1)
-            {
-                Fill(new Rect(bounds.center.x, bounds.y + edge, edge, height * 0.45f), cyan);
-                Fill(new Rect(bounds.center.x - width * 0.18f, bounds.center.y, width * 0.18f, edge), cyan);
-            }
+            PaintMechanic(bounds, "14");
             foreach (var cell in ice.Borders)
             {
                 if (board[cell] == Empty) continue;
                 var point = CellPosition(cell);
-                var markWidth = CellPitch * BoardDepthScale((point.y - area.y) / area.height);
+                var markWidth = CellPitch;
                 var line = Mathf.Max(1f, CellPitch * 0.12f);
                 Fill(new Rect(point.x, point.y, markWidth, line), cyan);
                 Fill(new Rect(point.x, point.y + CellPitch - line, markWidth, line), cyan);

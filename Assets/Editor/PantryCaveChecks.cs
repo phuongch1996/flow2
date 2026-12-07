@@ -103,8 +103,8 @@ public static class PantryCaveChecks
             var baseline = boardType.GetMethod("Create", All).Invoke(null,
                 new[] { (object)level, Get(game, "referenceProfile") });
             var expected = (int[])Get(baseline, "Counts");
-            var caves = Caves(game);
-            Require(caves.Count > 0, "Campaign cave missing at level " + level);
+            var caves = Caves(game).Cast<object>().Where(cave => (bool)Get(cave, "IsRegular")).ToArray();
+            Require(caves.Length > 0, "Campaign cave missing at level " + level);
             var budget = TargetBudget(game);
             Require(budget.SequenceEqual(expected), "Per-color HP changed at level " + level);
             Require(((int[])Get(game, "counts")).SequenceEqual(expected), "Count budget changed at level " + level);
@@ -137,7 +137,7 @@ public static class PantryCaveChecks
             if (level == 211)
             {
                 Require(LogicalTargets(game) == 13 && expected.Length == 2, "Intro 211 must remain a small two-color, 13-target level");
-                Require(caves.Count == 1, "Intro 211 should contain one cave");
+                Require(caves.Length == 1, "Intro 211 should contain one cave");
             }
         }
         Debug.Log("CAVE_CHECK campaign: " + levels.Count + " levels preserve per-color HP, aircraft ammo and dormant target counts.");
@@ -152,7 +152,8 @@ public static class PantryCaveChecks
             Require(Get(game, "lesson").ToString() == "None", "Campaign main board no longer selects Lesson.None at " + level);
             Require(TargetBudget(game).SequenceEqual((int[])Get(game, "counts")), "Campaign color HP budget mismatch at " + level);
             Require(LogicalTargets(game) == (int)Get(game, "remaining"), "Campaign remaining targets mismatch at " + level);
-            Require(Caves(game).Count == ((bool)Call(game, "HasRule", "Cave") ? 1 : 0), "Cave leaked into an untagged level " + level);
+            Require(Caves(game).Cast<object>().Count(cave => (bool)Get(cave, "IsRegular")) ==
+                ((bool)Call(game, "HasRule", "Cave") ? 1 : 0), "Cave leaked into an untagged level " + level);
             if (level % 500 == 0) Debug.Log("CAVE_CHECK configuration smoke: " + level + "/2000");
         }
     }

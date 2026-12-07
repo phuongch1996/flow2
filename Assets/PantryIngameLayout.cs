@@ -1,9 +1,18 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public sealed partial class PantryGameplay
 {
-    private GUIStyle levelBadgeStyle;
+    private const string VibrationKey = "Pantry.Vibration";
+    private const string RateUsPromptSeenKey = "Pantry.RateUsPromptSeen";
+    private const string RateUsUrl = "https://play.google.com/store/apps/details?id=com.vik.flow";
+    private const int RateUsCampaignLevel = 4;
+    private const int RatingMilestoneGold = 100;
+    private bool ratingPromptOpen;
+    private static Texture2D ratingStar;
     private bool settingsOpen;
+    private bool clearDataConfirmationOpen;
+    private bool clearingLocalData;
     private float settingsOpenedAt;
 
     private void OpenSettings()
@@ -17,33 +26,227 @@ public sealed partial class PantryGameplay
         if (!settingsOpen)
             return;
         settingsOpen = false;
-        ShiftWorkerTimers(settingsOpenedAt, 1f, Time.unscaledTime - settingsOpenedAt);
+        clearDataConfirmationOpen = false;
+        if (!atHome)
+            ShiftWorkerTimers(settingsOpenedAt, 1f, Time.unscaledTime - settingsOpenedAt);
     }
 
     private void DrawSettings()
     {
-        Fill(ingameSafeBounds, new Color(0, 0, 0, 0.65f));
-        Fill(new Rect(40, 248, 320, 248), Paper);
-        GUI.Label(new Rect(60, 261, 238, 45), "Settings", titleStyle);
-        if (ResultButton(new Rect(60, 317, 280, 37), "Resume"))
-            CloseSettings();
-        if (ResultButton(new Rect(60, 365, 134, 37), "Home"))
+        DimScreen();
+        if (clearDataConfirmationOpen)
+        {
+            DrawClearDataConfirmation();
+            return;
+        }
+
+        var showResults = !atHome && lost && reviewingLoss;
+        var showPrivacy = ads != null && ads.NeedsPrivacyOptions;
+        var extraRows = (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
+        var panel = new Rect(57, 106, 286, 302 + extraRows * 40);
+        DrawRaisedPopup(panel, "Setting");
+        if (PopupCloseButton(panel, "Close settings"))
         {
             CloseSettings();
-            ReturnHome();
+            return;
         }
-        if (ResultButton(new Rect(206, 365, 134, 37), "Replay"))
+
+        var vibration = PlayerPrefs.GetInt(VibrationKey, 0) != 0;
+        var soundLabel = soundEnabled ? "Turn sound off" : "Turn sound on";
+        var soundBounds = DrawSettingsOption(125, "sound", soundLabel, soundEnabled);
+        if (GUI.Button(soundBounds, new GUIContent(string.Empty, soundLabel), GUIStyle.none))
+            ToggleSound();
+        var musicLabel = musicEnabled ? "Turn music off" : "Turn music on";
+        if (AudioButton(DrawSettingsOption(200, "music", musicLabel, musicEnabled), musicLabel))
+            ToggleMusic();
+        var vibrationLabel = vibration ? "Turn vibration off" : "Turn vibration on";
+        if (AudioButton(DrawSettingsOption(275, "vibration", vibrationLabel, vibration), vibrationLabel))
         {
-            CloseSettings();
-            Restart();
+            PlayerPrefs.SetInt(VibrationKey, vibration ? 0 : 1);
+            PlayerPrefs.Save();
+            VibrateIfEnabled();
         }
-        if (lost && reviewingLoss && ResultButton(new Rect(60, 461, 280, 27), "Results"))
+
+        var y = 260;
+        if (atHome)
         {
-            reviewingLoss = false;
-            CloseSettings();
+            if (ArtButton(new Rect(133, y, 134, 48), "orange", "Choose level", "Levels", 19))
+            {
+                CloseSettings();
+                levelPickerOpen = true;
+            }
         }
-        if (ads != null && ads.NeedsPrivacyOptions &&
-            ResultButton(new Rect(60, 415, 280, 37), "Ad privacy"))
-            ads.ShowPrivacyOptions();
+        else
+        {
+            if (ArtButton(new Rect(86, y, 106, 48), "orange", "Replay", "Replay", 19))
+            {
+                CloseSettings();
+                ChargeAttempt();
+                if (RequireHeart())
+                    Restart();
+                else
+                    ReturnHome();
+            }
+            if (ArtButton(new Rect(208, y, 106, 48), "green", "Home", "Home", 19))
+            {
+                CloseSettings();
+                ReturnHome();
+            }
+        }
+        y += 57;
+        if (showResults)
+        {
+            if (ArtButton(new Rect(148, y, 104, 30), "green", "Results", "Results", 14))
+            {
+                reviewingLoss = false;
+                CloseSettings();
+            }
+            y += 40;
+        }
+        if (showPrivacy)
+        {
+            if (ArtButton(new Rect(148, y, 104, 30), "orange", "Ad privacy", "Ad privacy", 14))
+                ads.ShowPrivacyOptions();
+            y += 40;
+        }
+        if (ArtButton(new Rect(75, y + 8, 121, 42), "green", "Rate Pixel Pantry", "Rate Us", 18, fitLabel: false))
+            OpenRatingPage();
+        if (ArtButton(new Rect(204, y + 8, 121, 42), "orange", "Clear saved game data", "Clear Data", 18, fitLabel: false))
+            clearDataConfirmationOpen = true;
+    }
+
+    private static void OpenRatingPage() => Application.OpenURL(RateUsUrl);
+
+    private bool TryOpenRatingPrompt()
+    {
+        if (practice || IsMechanicPreview || level != RateUsCampaignLevel ||
+            PlayerPrefs.GetInt(RateUsPromptSeenKey, 0) != 0)
+            return false;
+
+        ratingPromptOpen = true;
+        PlayerPrefs.SetInt(RateUsPromptSeenKey, 1);
+        PlayerPrefs.SetInt(GoldKey, Gold + RatingMilestoneGold);
+        SaveEconomy();
+        return true;
+    }
+
+    private void CloseRatingPrompt(bool openStore)
+    {
+        ratingPromptOpen = false;
+        victoryPopupAt = Time.unscaledTime;
+        if (openStore) OpenRatingPage();
+    }
+
+    private void DrawRatingPrompt()
+    {
+        DimScreen();
+        var panel = new Rect(35, 185, 330, 332);
+        DrawRaisedPopup(panel, "Rate Us", 34);
+        if (PopupCloseButton(panel, "Dismiss rating prompt"))
+        {
+            CloseRatingPrompt(false);
+            return;
+        }
+
+        ArtText(new Rect(55, 230, 290, 49), "Enjoying Pixel Pantry?\nPlease rate us on Google Play.", 20, Cocoa);
+        PaintCoin(new Rect(128, 284, 64, 54), pile: true);
+        ArtText(new Rect(192, 289, 82, 48), $"+{RatingMilestoneGold}", 32, Color.white, Cocoa);
+        DrawRatingStars(new Rect(89, 354, 222, 42));
+
+        if (ArtButton(new Rect(128, 431, 144, 51), "orange", "Open Google Play to rate Pixel Pantry",
+                "Rate", 22, fitLabel: false))
+            CloseRatingPrompt(true);
+    }
+
+    private static void DrawRatingStars(Rect row)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        if (ratingStar == null) ratingStar = CreateRatingStar();
+
+        var stride = row.width / 5f;
+        for (var index = 0; index < 5; index++)
+        {
+            var star = new Rect(row.x + stride * index + (stride - row.height) * .5f, row.y, row.height, row.height);
+            GUI.DrawTexture(star, ratingStar, ScaleMode.ScaleToFit, true);
+        }
+    }
+
+    private static Texture2D CreateRatingStar()
+    {
+        const int size = 64;
+        const float outerRadius = 30f;
+        const float innerRadius = 16f;
+        const float halfWedge = Mathf.PI / 5f;
+        var pixels = new Color32[size * size];
+        var edgeColor = new Color32(212, 116, 5, 255);
+        var topColor = new Color32(255, 240, 38, 255);
+        var bottomColor = new Color32(255, 181, 5, 255);
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                var point = new Vector2(x + .5f - size * .5f, y + .5f - size * .47f);
+                var angle = Mathf.Atan2(point.x, point.y);
+                var wedgeAngle = Mathf.Abs(Mathf.Repeat(angle + halfWedge, 2f * halfWedge) - halfWedge);
+                var radius = outerRadius * innerRadius * Mathf.Sin(halfWedge) /
+                    (innerRadius * Mathf.Sin(halfWedge - wedgeAngle) + outerRadius * Mathf.Sin(wedgeAngle));
+                var depth = radius - point.magnitude;
+                var face = Color.Lerp(bottomColor, topColor, Mathf.SmoothStep(0f, 1f, (y - 8f) / 44f));
+                var highlight = new Vector2((x - 25f) / 17f, (y - 43f) / 9f);
+                face = Color.Lerp(face, new Color32(255, 255, 192, 255),
+                    .64f * Mathf.Exp(-highlight.sqrMagnitude));
+                var color = Color.Lerp(edgeColor, face, Mathf.SmoothStep(0f, 1f, depth / 3.5f));
+                color.a = Mathf.Clamp01(depth + .3f);
+                pixels[y * size + x] = color;
+            }
+        }
+        return MakeUiTexture("Rating star", size, size, pixels);
+    }
+
+    private void DrawClearDataConfirmation()
+    {
+        var panel = new Rect(45, 202, 310, 213);
+        DrawRaisedPopup(panel, "Clear Data?", 34);
+        if (PopupCloseButton(panel, "Cancel clear data"))
+        {
+            clearDataConfirmationOpen = false;
+            return;
+        }
+
+        ArtText(new Rect(65, 257, 270, 62), "Erase all saved game data?\nThe game will start over.", 18, Cocoa);
+        if (ArtButton(new Rect(72, 329, 119, 44), "green", "Cancel clear data", "Cancel", 19))
+            clearDataConfirmationOpen = false;
+        if (ArtButton(new Rect(209, 329, 119, 44), "orange", "Confirm clear data", "Clear Data", 19))
+            ClearLocalData();
+    }
+
+    private void ClearLocalData()
+    {
+        if (!clearDataConfirmationOpen || clearingLocalData)
+            return;
+
+        clearingLocalData = true;
+        if (ads != null)
+            ads.enabled = false;
+        PlayerPrefs.DeleteAll();
+        PlayerPrefs.Save();
+        SceneManager.LoadScene(gameObject.scene.buildIndex);
+    }
+
+    private Rect DrawSettingsOption(float center, string sprite, string label, bool active)
+    {
+        var bounds = new Rect(center - 30, 167, 60, 60);
+        var art = PressedButtonArt(bounds, label, bounds);
+        PaintArt(art, sprite, active ? Color.white : new Color(.48f, .48f, .48f),
+            cornerRadius: art.width * .5f, shadow: true);
+        return bounds;
+    }
+
+    private static void VibrateIfEnabled()
+    {
+#if UNITY_ANDROID || UNITY_IOS
+        if (Application.isMobilePlatform && PlayerPrefs.GetInt(VibrationKey, 0) != 0)
+            Handheld.Vibrate();
+#endif
     }
 }
