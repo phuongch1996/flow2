@@ -5,14 +5,12 @@ public sealed partial class PantryGameplay
 {
     private static readonly Dictionary<string, Texture2D> mechanicArt = new();
     private readonly Dictionary<(string, Color32), Texture2D> coloredMechanicArt = new();
-    private readonly Dictionary<Color32, Color32[]> pixelSpriteColors = new();
 
     private void ReleaseMechanicColors()
     {
         foreach (var texture in coloredMechanicArt.Values)
             Destroy(texture);
         coloredMechanicArt.Clear();
-        pixelSpriteColors.Clear();
     }
 
     private static Texture2D MechanicTexture(string name)
@@ -42,7 +40,19 @@ public sealed partial class PantryGameplay
             _ => .14f
         };
         var pixels = source.GetPixels32();
-        RecolorArtworkPixels(pixels, tint, sourceHue);
+        if (name == "2")
+        {
+            // Replace both baked-in hues while retaining the link's shading and silhouette.
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                var pixel = pixels[i];
+                Color.RGBToHSV(pixel, out _, out var saturation, out var brightness);
+                Color32 colored = Color.Lerp(tint, Color.white, (1f - saturation) * .55f) * brightness;
+                colored.a = pixel.a;
+                pixels[i] = colored;
+            }
+        }
+        else RecolorArtworkPixels(pixels, tint, sourceHue);
         texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false)
         {
             filterMode = FilterMode.Bilinear,
@@ -71,43 +81,6 @@ public sealed partial class PantryGameplay
         }
     }
 
-    private Color32[] GetPixelSprite(Color32 color)
-    {
-        if (pixelSpriteColors.TryGetValue(color, out var pixels)) return pixels;
-        var sprite = MechanicTexture("pixel");
-        if (sprite != null && sprite.isReadable && sprite.width == TileTexels && sprite.height == TileTexels)
-        {
-            pixels = sprite.GetPixels32();
-            RecolorArtworkPixels(pixels, color, .14f);
-        }
-        pixelSpriteColors.Add(color, pixels);
-        return pixels;
-    }
-
-    private static Color32 StampPixelColor(Color32[] source, int x, int y, Vector2 lighting,
-        Color32 face, BrickNeighbors neighbors)
-    {
-        if (source == null) return ShadeBrick(face, lighting);
-        var join = Mathf.Max(
-            (neighbors & BrickNeighbors.Left) != 0 ? JoinedBrickEdge(x) : 0f,
-            (neighbors & BrickNeighbors.Right) != 0 ? JoinedBrickEdge(TileTexels - 1 - x) : 0f);
-        join = Mathf.Max(join,
-            (neighbors & BrickNeighbors.Below) != 0 ? JoinedBrickEdge(y) : 0f,
-            (neighbors & BrickNeighbors.Above) != 0 ? JoinedBrickEdge(TileTexels - 1 - y) : 0f);
-        const float spriteFrontHeight = 5f / TileTexels;
-        var v = (y + .5f) / TileTexels;
-        var sampleV = (neighbors & BrickNeighbors.Below) != 0
-            ? Mathf.Lerp(spriteFrontHeight, 1f, v)
-            : v <= ExposedBrickFrontHeight
-                ? Mathf.Lerp(0f, spriteFrontHeight, v / ExposedBrickFrontHeight)
-                : Mathf.Lerp(spriteFrontHeight, 1f, Mathf.InverseLerp(ExposedBrickFrontHeight, 1f, v));
-        var sampleY = Mathf.Clamp(sampleV * TileTexels - .5f, 0f, TileTexels - 1);
-        var lower = Mathf.FloorToInt(sampleY);
-        var upper = Mathf.Min(lower + 1, TileTexels - 1);
-        var pixel = Color32.Lerp(source[lower * TileTexels + x], source[upper * TileTexels + x], sampleY - lower);
-        return Color32.Lerp(pixel, ShadeBrick(face, lighting), join);
-    }
-
     private bool PaintMechanic(Rect bounds, string name, Color? tint = null, bool fit = false, bool shadow = false)
     {
         if (Event.current.type != EventType.Repaint || name == null) return false;
@@ -129,9 +102,9 @@ public sealed partial class PantryGameplay
             : block.Rule == BlockRule.Hidden && row > 0 ? "1"
             : block.InPipe || block.Rule == BlockRule.Pipe ? (row == 0 ? "6.1" : "6")
             : hasSwitch ? (switchOpen ? "9" : "9.1")
-            : AircraftMechanicSprite(block.Rule);
+            : null;
         if (!PaintMechanic(bounds, name, color, fit: true, shadow: true))
-            DrawAircraft(bounds, color, shadow: true);
+            DrawRuleAircraft(bounds, color, aircraftByColor[block.Color], block.Rule, true);
         if (block.Rule == BlockRule.Curse || (block.Rule == BlockRule.Cursed && !lessonUnlocked) ||
             IsCursedByAdjacentSource(lane, row))
             PaintMechanic(bounds, "11", fit: true);
@@ -146,6 +119,19 @@ public sealed partial class PantryGameplay
         }
     }
 
+    private void DrawRuleAircraft(Rect bounds, Color color, int design, BlockRule rule, bool shadow)
+    {
+        var sprite = AircraftMechanicSprite(rule);
+        if (design == 0 && PaintMechanic(bounds, sprite, color, fit: true, shadow: shadow))
+            return;
+        DrawAircraft(bounds, color, design, shadow);
+        if (sprite != null)
+        {
+            var size = Mathf.Min(bounds.width, bounds.height) * .42f;
+            PaintMechanic(new Rect(bounds.xMax - size, bounds.y, size, size), sprite, color, fit: true);
+        }
+    }
+
     private static string AircraftMechanicSprite(BlockRule rule) => rule switch
     {
         BlockRule.Archer => "16",
@@ -157,6 +143,26 @@ public sealed partial class PantryGameplay
         _ => null
     };
 
+    private bool LinkMechanicActive => IsReferenceBoard ? HasRule("LinkedBoxes") : lesson == Lesson.LinkedBoxes;
+
+    private bool ShouldDrawLinkConnection(int lane, int row, int other, int index)
+    {
+        if (!LinkMechanicActive || pending == null || (lane == other && (!NativeFullFrameLinks || row == index)) || lane < 0 || other < 0 ||
+            lane >= pending.Length || other >= pending.Length || row < 0 || index < 0 ||
+            row >= MaxVisibleLaneRows || index >= MaxVisibleLaneRows ||
+            row >= pending[lane].Count || index >= pending[other].Count) return false;
+        var first = pending[lane][row];
+        var second = pending[other][index];
+        if (first.Remaining <= 0 || second.Remaining <= 0 || !first.IsLinkedTo(second)) return false;
+        // A connector belongs to exactly two live aircraft, never a stale group
+        // marker or a malformed duplicate left in a preview/depleted queue.
+        int members = 0;
+        foreach (var column in pending)
+            foreach (var plane in column)
+                if (plane.LinkGroup == first.LinkGroup && plane.Remaining > 0) members++;
+        return members == 2;
+    }
+
     private void DrawLaneConnections(float rowHeight)
     {
         if (Event.current.type != EventType.Repaint) return;
@@ -164,25 +170,30 @@ public sealed partial class PantryGameplay
         for (var row = 0; row < Mathf.Min(pending[lane].Count, MaxVisibleLaneRows); row++)
         {
             var block = pending[lane][row];
-            if (block.LinkGroup == 0 && block.SwapGroup == 0 && block.Rule != BlockRule.Linked) continue;
+            if ((!LinkMechanicActive || block.LinkGroup == 0) && block.SwapGroup == 0) continue;
             var from = PendingAircraftBounds(lane, row, rowHeight).center;
-            for (var other = lane + 1; other < pending.Length; other++)
-            for (var index = 0; index < Mathf.Min(pending[other].Count, MaxVisibleLaneRows); index++)
+            for (var other = lane; other < pending.Length; other++)
+            for (var index = other == lane ? row + 1 : 0; index < Mathf.Min(pending[other].Count, MaxVisibleLaneRows); index++)
             {
                 var partner = pending[other][index];
-                var linked = block.LinkGroup != 0 && block.LinkGroup == partner.LinkGroup ||
-                    block.Rule == BlockRule.Linked && partner.Rule == BlockRule.Linked && block.LinkGroup == 0;
+                var linked = ShouldDrawLinkConnection(lane, row, other, index);
                 var swaps = block.SwapGroup != 0 && block.SwapGroup == partner.SwapGroup;
                 if (!linked && !swaps) continue;
                 var to = PendingAircraftBounds(other, index, rowHeight).center;
                 var middle = (from + to) * .5f;
                 if (linked)
                 {
+                    var fromTexture = MechanicTexture("2", BlockColor(block.Color));
+                    var toTexture = MechanicTexture("2", BlockColor(partner.Color));
+                    if (fromTexture == null || toTexture == null) continue;
                     var previous = GUI.matrix;
                     var delta = to - from;
                     GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, middle);
-                    PaintMechanic(new Rect(middle.x - delta.magnitude / 2, middle.y + rowHeight * .12f,
-                        delta.magnitude, rowHeight * .15f), "2");
+                    float half = delta.magnitude * .5f;
+                    var segment = new Rect(middle.x - half, middle.y + rowHeight * .12f, half, rowHeight * .15f);
+                    GUI.DrawTextureWithTexCoords(segment, fromTexture, new Rect(0, 0, .5f, 1));
+                    segment.x = middle.x;
+                    GUI.DrawTextureWithTexCoords(segment, toTexture, new Rect(.5f, 0, .5f, 1));
                     GUI.matrix = previous;
                 }
                 else

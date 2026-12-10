@@ -12,6 +12,8 @@ internal static class PantryCampaignBoard
     private static Color[][] skyColors;
     private static string[] bigPixels;
 
+    internal static bool IsFullFrame(int number) => number is 55 or 80 or 115 or 140 or 160 or 180;
+
     internal static int SupplementalAmmo(int number, PantryReferenceStats.ColorStats stats) =>
         number == 1248 ? Math.Max(0, stats.Points - stats.Supply) : 0;
 
@@ -38,24 +40,22 @@ internal static class PantryCampaignBoard
 
     public static PantryLevelCatalog.Level Create(int number, PantryReferenceStats.Profile profile)
     {
-        if (number == 211) return CreateCaveIntroduction();
-        if (number == 241) return CreateCaveIntroduction();
-        if (number == 271) return CreateMergeIntroduction();
-        if (number == 341) return CreateAutoIntroduction();
-        if (number == 381) return CreateLakeIntroduction();
-        if (number == 421) return CreateFireIntroduction();
-        if (number == 461) return CreateWrappedIntroduction();
-        if (number == 501) return CreateCaveIntroduction();
-        if (number == 741) return CreateArmorIntroduction();
-        if (number == 781) return CreateConveyorIntroduction();
-        if (number == 821) return CreateColorGateIntroduction();
-        if (number == 861) return CreatePixelBombIntroduction();
+        if (IsFullFrame(number)) return PantryFullFrameLevels.Create(number, ColumnCount(number));
         if (number <= 10)
             return CreateSkyLevel(number, profile);
         var size = (int)Math.Ceiling(Math.Sqrt(profile.Cells / 0.64)) + 2;
-        var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true, ColumnCount(number));
         var random = new Random(number * 3571 + 9173);
-        var shape = CreateShape(size, profile.Cells, random);
+        // Keep queue and mechanic RNG independent of the choice of silhouette.
+        var lobes = random.Next(3, 9);
+        var phase = random.NextDouble() * Math.PI * 2;
+        var stretch = 0.95 + random.NextDouble() * 0.13;
+        // These authored openings depend on the original pixel positions.
+        var fixedOpening = !PantryLargeSpaceLevels.Contains(number) &&
+            (number is 32 or 83 or 88 or 92 or 151 or 242 or 407 or 650 or 746 or 788 or 818 or 901 or 905 or 1248);
+        var shape = fixedOpening
+            ? CreateOpeningShape(size, profile.Cells, lobes, phase, stretch)
+            : PantrySpaceArt.ForLevel(number).CreateSilhouette(profile.Cells, out size);
+        var level = new PantryLevelCatalog.Level(size, profile.Colors.Length, true, ColumnCount(number));
         var order = PantryLevelCatalog.GetPeelOrder(shape, size, out var outerLayerSize);
         var colors = new int[profile.Colors.Length];
         for (var index = 0; index < colors.Length; index++)
@@ -63,8 +63,25 @@ internal static class PantryCampaignBoard
         Shuffle(colors, random);
         var outlineColor = ChooseArtworkOutline(number, profile, colors, outerLayerSize);
 
-        for (var cell = 0; cell < level.Pixels.Length; cell++)
-            level.Pixels[cell] = -1;
+        var pigments = new PantryPigments(number);
+        var quotas = Array.ConvertAll(profile.Colors, stat => stat.Cells);
+        var palette = pigments.FitPalette(quotas);
+        int ink = Array.FindIndex(palette, PantryPigments.IsOutlineInk);
+        if (ink >= 0 && profile.Colors[ink].SourceColor >= PantryReferenceStats.Archer)
+        {
+            int ordinary = -1;
+            for (int i = 0; i < quotas.Length; i++)
+                if (quotas[i] > 0 && profile.Colors[i].SourceColor < PantryReferenceStats.Archer &&
+                    (ordinary < 0 || Math.Abs(quotas[i] - quotas[ink]) < Math.Abs(quotas[ordinary] - quotas[ink])))
+                    ordinary = i;
+            if (ordinary >= 0) (palette[ordinary], palette[ink]) = (palette[ink], palette[ordinary]);
+        }
+        for (var i = 0; i < palette.Length; i++)
+            if (profile.Colors[i].SourceColor == PantryReferenceStats.Fire)
+                palette[i] = new Color32(247, 114, 49, 255);
+        if (!fixedOpening)
+            order = pigments.PaintOrder(shape, size, colors, quotas, palette);
+        Array.Fill(level.Pixels, -1);
         var cursor = 0;
         var firstLane = random.Next(level.Lanes.Length);
         var opening = true;
@@ -101,15 +118,31 @@ internal static class PantryCampaignBoard
             firstLane = (firstLane + 1) % level.Lanes.Length;
         }
         var campaign = AddBigPixels(number, profile, level);
+        campaign.ArtworkPalette = palette;
         PantrySuperCaveLayout.Apply(number, profile, campaign, colors);
         PantryPixelCrateLayout.Apply(number, profile, campaign, colors);
         PantryBoxCollectorLayout.Apply(number, profile, campaign, colors);
         campaign.ArtworkOutlineColor = outlineColor;
+        campaign.ArtworkPalette = palette;
         return campaign;
     }
 
     private static int ChooseArtworkOutline(int number, PantryReferenceStats.Profile profile, int[] colors, int outerLayerSize)
     {
+        if (PantryLargeSpaceLevels.Contains(number))
+        {
+            var original = PantrySpaceLayoutPlan.Get(number).OutlineColor;
+            if (original >= profile.Colors.Length)
+                throw new InvalidDataException("Invalid space-art outline color for level " + number);
+            // These original openings chose an outline without moving their queues.
+            if (original >= 0 && number is not (151 or 242 or 1248))
+            {
+                var originalIndex = Array.IndexOf(colors, original);
+                Array.Copy(colors, 0, colors, 1, originalIndex);
+                colors[0] = original;
+            }
+            return original;
+        }
         // These setups rely on the original peel order for their aircraft groups or guards.
         if (number is 83 or 88 or 151 or 242 or 650 or 788 or 818 or 901 or 1248)
         {
@@ -703,20 +736,17 @@ internal static class PantryCampaignBoard
         for (var color = 0; color < totals.Length; color++)
         {
             if (totals[color] != result.Counts[color] ||
-                (number > 1 && (profile.Colors[color].Cells != result.Counts[color] ||
-                    profile.Colors[color].Supply != totals[color])))
+                (profile.Colors[color].Cells != result.Counts[color] ||
+                    profile.Colors[color].Supply != totals[color]))
                 throw new InvalidDataException("Sky artwork and ammunition mismatch in level " + number);
         }
         return result;
     }
 
-    private static bool[] CreateShape(int size, int cells, Random random)
+    private static bool[] CreateOpeningShape(int size, int cells, int lobes, double phase, double stretch)
     {
         var indexes = new List<int>();
         var scores = new double[size * size];
-        var lobes = random.Next(3, 9);
-        var phase = random.NextDouble() * Math.PI * 2;
-        var stretch = 0.95 + random.NextDouble() * 0.13;
         var center = (size - 1) * 0.5;
         for (var y = 1; y < size - 1; y++)
         {

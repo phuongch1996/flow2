@@ -138,7 +138,8 @@ public static class PantryAutoChecks
         Lane(game, 0).Add(Block(0, 3, "Auto")); Lane(game, 1).Add(Block(1, 4, "Auto"));
         FillTray(game, 4);
         Call(game, "TryDispatchAuto");
-        Require(Lane(game, 0).Count == 0 && Lane(game, 1).Count == 1 && Trips(game).Count == 5,
+        int firstColumn = (int)Call(game, "AircraftColumn", 0) < (int)Call(game, "AircraftColumn", 1) ? 0 : 1;
+        Require(Lane(game, firstColumn).Count == 0 && Lane(game, 1 - firstColumn).Count == 1 && Trips(game).Count == 5,
             "Simultaneous heads do not respect left-to-right priority/one free bay");
     }
 
@@ -232,11 +233,15 @@ public static class PantryAutoChecks
         {
             Fixture(game);
             var board = (int[])Get(game, "board");
-            var selected = Array.FindIndex(board, color => color == 0);
+            var selected = Enumerable.Range(0, board.Length).First(cell =>
+                board[cell] == 0 && !(bool)Call(game, "IsWoodCovered", cell));
             // The booster consumes the normal head first and exposes AUTO. It
             // may spend part of AUTO's ammo before launching the remainder.
-            Lane(game, 2).Add(Block(0, 1)); Lane(game, 2).Add(Block(0, 14, "Auto"));
-            Lane(game, 1).Add(Block(1, 4));
+            var targets = (int[])Get(game, "counts");
+            Lane(game, 2).Add(Block(0, 1));
+            Lane(game, 2).Add(Block(0, targets[0] - 1, "Auto"));
+            for (int color = 1; color < targets.Length; color++)
+                if (targets[color] > 0) Lane(game, 1).Add(Block(color, targets[color]));
             var before = Supply(game);
             Set(game, "booster", EnumValue("Booster", booster));
             Call(game, "UseOnBoard", selected);

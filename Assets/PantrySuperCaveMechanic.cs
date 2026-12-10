@@ -59,6 +59,7 @@ public sealed partial class PantryGameplay
             if (!cave.IsSuper || cave.Open || SuperCaveLockRemaining(cave) > 0 ||
                 aircraftAnimationTime < cave.NextReleaseAt)
                 continue;
+            AddMechanicEffect(MechanicEffectKind.SuperCave, cave.Anchor, new Color32(198, 168, 239, 255));
             var count = cave.BatchSizes[cave.NextBatch++];
             for (var index = 0; index < count; index++) RestoreCavePixel(cave.Pixels[index]);
             var rest = new StoredCavePixel[cave.Pixels.Length - count];

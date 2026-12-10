@@ -5,10 +5,14 @@ public sealed partial class PantryGameplay
 {
     private const string VibrationKey = "Pantry.Vibration";
     private const string RateUsPromptSeenKey = "Pantry.RateUsPromptSeen";
+    private const string RateUsClickedKey = "Pantry.RateUsClicked";
+    private const string RateUsDismissedKey = "Pantry.RateUsDismissed";
     private const string RateUsUrl = "https://play.google.com/store/apps/details?id=com.vik.flow";
     private const int RateUsCampaignLevel = 4;
     private const int RatingMilestoneGold = 100;
     private bool ratingPromptOpen;
+    private static bool ShowRateUs => PlayerPrefs.GetInt(RateUsDismissedKey, 0) != 0 &&
+        PlayerPrefs.GetInt(RateUsClickedKey, 0) == 0;
     private static Texture2D ratingStar;
     private bool settingsOpen;
     private bool clearDataConfirmationOpen;
@@ -17,6 +21,12 @@ public sealed partial class PantryGameplay
 
     private void OpenSettings()
     {
+        if (!atHome)
+        {
+            homePractice = practice;
+            levelEntry = level.ToString();
+            levelEntryInvalid = false;
+        }
         settingsOpen = true;
         settingsOpenedAt = Time.unscaledTime;
     }
@@ -26,7 +36,6 @@ public sealed partial class PantryGameplay
         if (!settingsOpen)
             return;
         settingsOpen = false;
-        clearDataConfirmationOpen = false;
         if (!atHome)
             ShiftWorkerTimers(settingsOpenedAt, 1f, Time.unscaledTime - settingsOpenedAt);
     }
@@ -34,16 +43,14 @@ public sealed partial class PantryGameplay
     private void DrawSettings()
     {
         DimScreen();
-        if (clearDataConfirmationOpen)
-        {
-            DrawClearDataConfirmation();
-            return;
-        }
-
         var showResults = !atHome && lost && reviewingLoss;
         var showPrivacy = ads != null && ads.NeedsPrivacyOptions;
+        var showRateUs = ShowRateUs;
+        var showTest = !atHome && showHomeTestTools;
+        var testHeight = showTest ? 57 + (homeTestToolsOpen ? 143 : 0) : 0;
         var extraRows = (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
-        var panel = new Rect(57, 106, 286, 302 + extraRows * 40);
+        var gameplayRowHeight = atHome ? 0 : 57;
+        var panel = new Rect(57, 106, 286, 188 + (showRateUs ? 57 : 0) + gameplayRowHeight + extraRows * 40 + testHeight);
         DrawRaisedPopup(panel, "Setting");
         if (PopupCloseButton(panel, "Close settings"))
         {
@@ -68,32 +75,29 @@ public sealed partial class PantryGameplay
         }
 
         var y = 260;
-        if (atHome)
+        if (!atHome)
         {
-            if (ArtButton(new Rect(133, y, 134, 48), "orange", "Choose level", "Levels", 19))
-            {
-                CloseSettings();
-                levelPickerOpen = true;
-            }
-        }
-        else
-        {
-            if (ArtButton(new Rect(86, y, 106, 48), "orange", "Replay", "Replay", 19))
+            if (ArtButton(new Rect(HomeUnlocked ? 86 : 147, y, 106, 48), "orange", "Replay", "Replay", 19))
             {
                 CloseSettings();
                 ChargeAttempt();
                 if (RequireHeart())
                     Restart();
-                else
+                else if (HomeUnlocked)
                     ReturnHome();
+                else
+                {
+                    waitingForEntryHeart = true;
+                    restartAfterEntryHeart = true;
+                }
             }
-            if (ArtButton(new Rect(208, y, 106, 48), "green", "Home", "Home", 19))
+            if (HomeUnlocked && ArtButton(new Rect(208, y, 106, 48), "green", "Home", "Home", 19))
             {
                 CloseSettings();
-                ReturnHome();
+                RequestReturnHome();
             }
         }
-        y += 57;
+        y += gameplayRowHeight;
         if (showResults)
         {
             if (ArtButton(new Rect(148, y, 104, 30), "green", "Results", "Results", 14))
@@ -109,32 +113,67 @@ public sealed partial class PantryGameplay
                 ads.ShowPrivacyOptions();
             y += 40;
         }
-        if (ArtButton(new Rect(75, y + 8, 121, 42), "green", "Rate Pixel Pantry", "Rate Us", 18, fitLabel: false))
-            OpenRatingPage();
-        if (ArtButton(new Rect(204, y + 8, 121, 42), "orange", "Clear saved game data", "Clear Data", 18, fitLabel: false))
-            clearDataConfirmationOpen = true;
+        if (showRateUs)
+        {
+            if (ArtButton(new Rect(139, y + 8, 122, 42), "green", "Rate Pixel Pantry", "Rate Us", 18, fitLabel: false))
+                OpenRatingPage();
+            y += 57;
+        }
+        if (showTest)
+        {
+            if (ArtButton(new Rect(143, y + 8, 114, 41), "orange", "Toggle test tools",
+                    homeTestToolsOpen ? "Close Test" : "Test", 17))
+            {
+                GUI.FocusControl(null);
+                homeTestToolsOpen = !homeTestToolsOpen;
+            }
+            if (homeTestToolsOpen)
+                DrawTestToolsPanel(new Rect(101, y + 57, 198, 143));
+        }
     }
 
-    private static void OpenRatingPage() => Application.OpenURL(RateUsUrl);
+    private static bool MarkRateUsClicked()
+    {
+        if (PlayerPrefs.GetInt(RateUsClickedKey, 0) != 0)
+            return false;
+        PlayerPrefs.SetInt(RateUsClickedKey, 1);
+        PlayerPrefs.DeleteKey(RateUsDismissedKey);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    private static void OpenRatingPage()
+    {
+        if (MarkRateUsClicked())
+            Application.OpenURL(RateUsUrl);
+    }
 
     private bool TryOpenRatingPrompt()
     {
         if (practice || IsMechanicPreview || level != RateUsCampaignLevel ||
-            PlayerPrefs.GetInt(RateUsPromptSeenKey, 0) != 0)
+            PlayerPrefs.GetInt(RateUsPromptSeenKey, 0) != 0 || PlayerPrefs.GetInt(RateUsClickedKey, 0) != 0)
             return false;
 
-        ratingPromptOpen = true;
         PlayerPrefs.SetInt(RateUsPromptSeenKey, 1);
         PlayerPrefs.SetInt(GoldKey, Gold + RatingMilestoneGold);
         SaveEconomy();
-        return true;
+        ratingPromptOpen = true;
+        return ratingPromptOpen;
     }
 
     private void CloseRatingPrompt(bool openStore)
     {
+        if (!ratingPromptOpen)
+            return;
         ratingPromptOpen = false;
         victoryPopupAt = Time.unscaledTime;
-        if (openStore) OpenRatingPage();
+        if (openStore)
+            OpenRatingPage();
+        else if (PlayerPrefs.GetInt(RateUsClickedKey, 0) == 0)
+        {
+            PlayerPrefs.SetInt(RateUsDismissedKey, 1);
+            PlayerPrefs.Save();
+        }
     }
 
     private void DrawRatingPrompt()

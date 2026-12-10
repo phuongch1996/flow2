@@ -38,7 +38,8 @@ public sealed partial class PantryGameplay
         {
             var lane = -1;
             for (var column = 0; column < pending.Length; column++)
-                if (CanAutoLaunch(column)) { lane = column; break; }
+                if (CanAutoLaunch(column) && (lane < 0 || AircraftColumn(column) < AircraftColumn(lane)))
+                    lane = column;
             if (lane == -1) break;
             DispatchBlock(lane, 0);
             OnBlockDispatched(lane, BlockRule.Auto);

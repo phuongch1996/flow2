@@ -13,6 +13,7 @@ public sealed partial class PantryGameplay
         for (var blast = 0; blast < pendingBombBlasts.Count; blast++)
         {
             var origin = pendingBombBlasts[blast];
+            AddMechanicEffect(MechanicEffectKind.Bomb, origin, new Color32(255, 186, 55, 255));
             AddPixelImpact(WorkerDestination(origin), new Color32(255, 186, 55, 255), true, 2.4f);
             var x = origin % Size;
             var y = origin / Size;

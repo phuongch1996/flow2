@@ -4,6 +4,7 @@ public sealed partial class PantryGameplay
 {
     private GUIStyle tutorialBodyStyle;
     private bool tutorialOpen;
+    private bool FirstFlightTutorialActive => tutorialOpen && !practice && part == 0 && level == 1;
     private float tutorialOpenedAt;
     private string tutorialTitle;
     private string tutorialMessage;
@@ -21,8 +22,8 @@ public sealed partial class PantryGameplay
         switch (level)
         {
             case 1:
-                tutorialTitle = "Start the hunt";
-                tutorialMessage = "Tap a plane at the front. It fires its numbered shots at matching reachable pixels.";
+                tutorialTitle = "First orbit";
+                tutorialMessage = "Only planes in the front row can be tapped. Tap one to launch it and shoot matching pixels.";
                 break;
             case 8:
                 tutorialTitle = "Hidden block";
@@ -213,6 +214,11 @@ public sealed partial class PantryGameplay
 
     private void DrawTutorial()
     {
+        if (FirstFlightTutorialActive)
+        {
+            DrawFirstFlightTutorial();
+            return;
+        }
         DimScreen();
         var panel = new Rect(38, 244, 324, 238);
         DrawPopupSurface(panel);
@@ -241,8 +247,76 @@ public sealed partial class PantryGameplay
         CloseTutorial();
     }
 
+    private void CompleteFirstFlightTutorial()
+    {
+        if (!FirstFlightTutorialActive)
+            return;
+        tutorialOpen = false;
+        // Resume existing timers before creating the first aircraft trip.
+        ShiftWorkerTimers(tutorialOpenedAt, 1f, Time.unscaledTime - tutorialOpenedAt);
+        PlayerPrefs.SetInt(TutorialKey, 1);
+        PlayerPrefs.Save();
+    }
+
+    private void DrawFirstFlightTutorial()
+    {
+        var area = PendingLaneArea(out var rowHeight);
+        var minX = float.PositiveInfinity;
+        var maxX = float.NegativeInfinity;
+        for (var lane = 0; lane < pending.Length; lane++)
+        {
+            if (pending[lane].Count == 0) continue;
+            var target = PendingAircraftBounds(lane, 0, rowHeight);
+            minX = Mathf.Min(minX, area.x + target.xMin);
+            maxX = Mathf.Max(maxX, area.x + target.xMax);
+        }
+        if (float.IsPositiveInfinity(minX))
+            return;
+        var focus = Rect.MinMaxRect(minX - 5, area.y - 5, maxX + 5, area.y + rowHeight + 5);
+        var shade = new Color(0, 0, 0, .7f);
+        Fill(Rect.MinMaxRect(screenBounds.xMin, screenBounds.yMin, screenBounds.xMax, focus.yMin), shade);
+        Fill(Rect.MinMaxRect(screenBounds.xMin, focus.yMax, screenBounds.xMax, screenBounds.yMax), shade);
+        Fill(Rect.MinMaxRect(screenBounds.xMin, focus.yMin, focus.xMin, focus.yMax), shade);
+        Fill(Rect.MinMaxRect(focus.xMax, focus.yMin, screenBounds.xMax, focus.yMax), shade);
+        var bubble = new Rect(29, focus.y - 105, 342, 82);
+        PaintPopupLayer(bubble, Color.white, 12f);
+        ArtText(new Rect(bubble.x + 8, bubble.y + 8, bubble.width - 16, bubble.height - 16),
+            "Only planes in the front row\ncan be tapped. Tap one now!", 21, Cocoa);
+        if (Event.current.type == EventType.Repaint)
+        {
+            var tip = focus.y - 12 + Mathf.Sin(Time.unscaledTime * 5f) * 3f;
+            PaintPopupLayer(new Rect(focus.center.x - 4, tip - 18, 8, 13), Color.white, 2f);
+            for (var row = 0; row < 8; row++)
+                PaintPopupLayer(new Rect(focus.center.x - 8 + row, tip - 8 + row, 16 - row * 2, 2), Color.white, 1f);
+        }
+        var previousEnabled = GUI.enabled;
+        for (var lane = 0; lane < pending.Length; lane++)
+        {
+            if (pending[lane].Count == 0) continue;
+            var target = PendingAircraftBounds(lane, 0, rowHeight);
+            target.position += area.position;
+            var tooltip = "Launch front-row plane " + lane;
+            GUI.enabled = previousEnabled && CanSendBlock(lane, 0);
+            var bounds = PressedButtonArt(target, tooltip, target);
+            var width = Mathf.Min(60f, bounds.width + 4f);
+            var block = pending[lane][0];
+            DrawPendingAircraft(new Rect(bounds.center.x - width * .5f, bounds.y, width, bounds.height), block, lane, 0);
+            var spriteHeight = Mathf.Min(width, bounds.height);
+            ArtText(new Rect(bounds.center.x - 15, bounds.center.y + spriteHeight * .135f - 7, 30, 14),
+                block.Remaining.ToString(), Mathf.Clamp(Mathf.RoundToInt(spriteHeight * .28f), 9, 14), Paper, Ink);
+            if (AudioButton(target, tooltip))
+            {
+                SendBlock(lane, 0);
+                break;
+            }
+        }
+        GUI.enabled = previousEnabled;
+    }
+
     private void CloseTutorial()
     {
+        if (FirstFlightTutorialActive)
+            return;
         tutorialOpen = false;
         ShiftWorkerTimers(tutorialOpenedAt, 1f, Time.unscaledTime - tutorialOpenedAt);
         PlayerPrefs.SetInt(TutorialKey, 1);

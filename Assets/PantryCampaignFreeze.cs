@@ -2,6 +2,8 @@ public sealed partial class PantryGameplay
 {
     private void FitCampaignFreezeToQueue()
     {
+        // Native aircraft inventories keep the published countdown values.
+        if (IsReferenceBoard && PantryFullFrameLevels.HasNativeMechanics(level)) return;
         if (!HasRule("FrozenBox") || HasRule("SwapBoxes") || conveyorLanes != null)
             return;
 
@@ -49,10 +51,8 @@ public sealed partial class PantryGameplay
     {
         if (block.LinkGroup > 0)
         {
-            var partnerLane = lane == 0 ? 1 : 0;
-            if (partnerLane >= pending.Length || rows[partnerLane] >= pending[partnerLane].Count ||
-                pending[partnerLane][rows[partnerLane]].LinkGroup != block.LinkGroup)
-                return false;
+            int partnerLane = FindLinkedPartnerLane(lane, block, rows);
+            if (partnerLane == Empty) return false;
             rows[partnerLane]++;
         }
         else if (block.MergeGroup > 0)

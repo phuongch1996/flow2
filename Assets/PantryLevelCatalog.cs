@@ -19,6 +19,7 @@ internal static class PantryLevelCatalog
         public readonly int[] Pixels;
         public readonly int[] Counts;
         public readonly int[] PixelPoints;
+        public UnityEngine.Color32[] ArtworkPalette;
         public int ArtworkOutlineColor = -1;
         public int[] PixelOwners;
         public int[] BigWidths;
@@ -47,7 +48,7 @@ internal static class PantryLevelCatalog
         }
     }
 
-    public static Level Create(int number) => number == 1 ? CreateCandidate(BaseLevelSeed) : CreateLesson(number);
+    public static Level Create(int number) => number == 1 ? CreateCandidate(BaseLevelSeed, PantrySpaceArt.ForLevel(number, practice: true)) : CreateLesson(number);
 
     public static Level CreateCampaign(int number, int part)
     {
@@ -89,11 +90,10 @@ internal static class PantryLevelCatalog
         return level;
     }
 
-    internal static Level CreateCandidate(int number)
+    internal static Level CreateCandidate(int number, PantrySpaceArt art = null)
     {
         var random = new Random(number * 7907 + 9173);
         var size = 49 + 2 * random.Next(0, 9);
-        var level = new Level(size);
         var shape = new bool[size * size];
         var style = random.Next(7);
         var angle = random.NextDouble() * 6.283185307;
@@ -101,6 +101,7 @@ internal static class PantryLevelCatalog
         var sine = Math.Sin(angle);
         var tall = 0.82 + random.NextDouble() * 0.26;
         var wide = 0.78 + random.NextDouble() * 0.18;
+        var cellCount = 0;
         for (var cell = 0; cell < shape.Length; cell++)
         {
             var x = (cell % size - size / 2) / (size * 0.46);
@@ -108,8 +109,12 @@ internal static class PantryLevelCatalog
             var u = (x * cosine - y * sine) / wide;
             var v = (x * sine + y * cosine) / tall;
             shape[cell] = Contains(style, u, v);
-            level.Pixels[cell] = -1;
+            if (shape[cell]) cellCount++;
         }
+        if (art != null)
+            shape = art.CreateSilhouette(cellCount, out size);
+        var level = new Level(size);
+        Array.Fill(level.Pixels, -1);
 
         // Peel the silhouette from its outside. This order gives every pixel an open path
         // by the time earlier groups are cleared, including shapes with enclosed holes.

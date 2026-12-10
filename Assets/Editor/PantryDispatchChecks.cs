@@ -213,6 +213,11 @@ public static class PantryDispatchChecks
     {
         Set(game, "practice", false);
         Call(game, "OpenLevel", number);
+        PlayOpenedLevel(game, number, sequence);
+    }
+
+    internal static void PlayOpenedLevel(PantryGameplay game, int number, int[] sequence)
+    {
         Set(game, "atHome", false);
         Set(game, "tutorialOpen", false);
         Set(game, "attemptActive", false);

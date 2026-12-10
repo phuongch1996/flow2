@@ -173,6 +173,9 @@ public sealed partial class PantryGameplay
             if (cave.IsCrate && board[cave.Anchor] != Empty) continue;
             if (cave.IsCollector && cave.CollectorRemaining != 0) continue;
             if ((cave.IsRegular || cave.IsGate) && CaveBlockersRemaining(cave) != 0) continue;
+            AddMechanicEffect(cave.IsGate ? MechanicEffectKind.Gate : cave.IsCollector ? MechanicEffectKind.Collector :
+                cave.IsCrate ? MechanicEffectKind.Crate : MechanicEffectKind.Cave,
+                cave.Anchor, new UnityEngine.Color32(235, 204, 132, 255));
             foreach (var pixel in cave.Pixels) RestoreCavePixel(pixel);
             cave.Open = true;
             opened = true;

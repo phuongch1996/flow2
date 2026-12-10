@@ -108,7 +108,11 @@ public sealed partial class PantryGameplay
         if (vineByCell == null) return;
         var vine = vineByCell[cell];
         if (vine != null && vineSectionByCell[cell] == vine.ActiveSection)
+        {
             vine.Sections[vine.ActiveSection].HitsLeft--;
+            if (vine.Sections[vine.ActiveSection].HitsLeft == 0)
+                AddMechanicEffect(MechanicEffectKind.Vine, cell, new Color32(88, 196, 67, 255));
+        }
     }
 
     private bool OpenReadyVineSections()

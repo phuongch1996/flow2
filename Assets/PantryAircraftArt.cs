@@ -1,8 +1,13 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
-    private const string AircraftDesignKey = "Pantry.Aircraft.Design";
+    private const string AircraftOwnedKey = "Pantry.Aircraft.Owned.";
+    private const int AircraftGoldPrice = 500;
+    private static bool AircraftCostsGold(int design) => design >= 1 && design <= 3;
+    private static bool OwnsAircraft(int design) => design == 0 ||
+        PlayerPrefs.GetInt(AircraftOwnedKey + AircraftDesigns[design].Name) == 1;
     private enum AircraftAbility { Standard, QuickStart, FastExit, OpeningShot, QuickTransfer, LastShot, FastTakeoff }
 
     private static readonly (string Name, Color Color, Vector2 WingTip, Vector2 TailTip, float BodyWidth,
@@ -25,7 +30,26 @@ public sealed partial class PantryGameplay
     };
     private readonly Texture2D[] aircraftTextures = new Texture2D[AircraftDesigns.Length];
     private Texture2D aircraftCanopyTexture;
-    private int selectedAircraft;
+    private readonly Dictionary<int, int> aircraftByColor = new Dictionary<int, int>();
+
+    private void AssignAircraftToLevelColors()
+    {
+        var fleet = new List<int>(AircraftDesigns.Length);
+        for (var design = 0; design < AircraftDesigns.Length; design++)
+            if (OwnsAircraft(design))
+                fleet.Add(design);
+
+        aircraftByColor.Clear();
+        var next = (level - 1) % fleet.Count;
+        foreach (var lane in pending)
+        foreach (var block in lane)
+        {
+            if (block.Color < 0 || aircraftByColor.ContainsKey(block.Color))
+                continue;
+            aircraftByColor.Add(block.Color, fleet[next]);
+            next = (next + 1) % fleet.Count;
+        }
+    }
 
     private static void DrawAircraftThrusters(Rect bounds, float time, int bay)
     {
@@ -43,12 +67,10 @@ public sealed partial class PantryGameplay
         }
     }
 
-    private void DrawAircraft(Rect bounds, Color color, bool shadow = false, int design = -1)
+    private void DrawAircraft(Rect bounds, Color color, int design, bool shadow = false)
     {
         if (Event.current.type != EventType.Repaint)
             return;
-        if (design < 0)
-            design = selectedAircraft;
         if (design == 0 && PaintMechanic(bounds, "aircraft", color, fit: true, shadow: shadow)) return;
         if (aircraftTextures[design] == null)
             BuildAircraftTextures(design);

@@ -1,0 +1,426 @@
+{
+  "level": 115,
+  "size": 35,
+  "sourceColors": [
+    2,
+    4,
+    6,
+    8,
+    13,
+    14,
+    15
+  ],
+  "palette": [
+    "3D3844",
+    "C26E60",
+    "00D94F",
+    "FF9A3A",
+    "00727B",
+    "FFFFFF",
+    "FFE315"
+  ],
+  "pixelsBase64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQEBAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEAAEBAQAEAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIEAAEBAAQCAgIFAgUCBQIFAgUCAgICBAICAgQEBAQEBAICBAQAAQEABAICAAUABQAFAAUABQACAgICAgIEBgYGBgYGBAICBAABAQAEBAUFAAAAAAAAAAAABQUEBAQEBAUGBgYGBgYFBAIEAAEBAAQCAgAAAAAAAAAAAAAAAgICBAICBAMDAwMDAwQCAgQAAQEABAIFBQAAAQEBAQEAAAUFBAQEAgICBAQEBAQEAgICBAABAQAEAgIAAAABAQEBAQAAAAICAgICAgICAgICAgICAgIEAAEBAAQEBQUAAAEBAQEBAAAFBQICAgQCAgQEBAQEBAICAgQAAQEABAICAAAAAQEBAQEAAAACAgICAgIEBgYGBgYGBAICBAABAQAEAgUFAAABAQEBAQAABQUEBAQEBAUGBgYGBgYFBAIEAAEBAAQCAgAAAAAAAAAAAAAAAgICAgICBAMDAwMDAwQCAgQAAQEABAQFBQAAAAAAAAAAAAUFBAQCAgICBAQEBAQEAgICBAABAQAEAgIABQAFAAUABQAFAAICAgQCAgICAgICAgICAgIEAAEBAAQCAgIFAgUCBQIFAgUCAgICAgQEBAQEBAICAgQCAgQAAQEABAICAgQCBAIEAgQCBAICAgICAgICAgQFBAIEBQQCBAABAQAEAgICBAQEAgQCBAIEAgICAgIEBAICAAAAAgAAAAIEAAEBAAQCBAICAgQCBAIEAgQEBAQCAgQEAgIAAAACAAAAAgQAAQEABAICAgICBAIEAgIEAgIEBAQCAgICAgMDAwIDAwMCBAABAQAEAgICAgIEAgQEAgIEAgIEBAQCAgICAAAAAgAAAAIEAAEBAAQFBQUEAgQCBAQEAgIEAgIEBAQCAgIAAAACAAAAAgQAAQEABAUFBQQCBAIEBAQEAgIEAgIEBAQCAgQFBAIEBQQCBAABAQAEBQUFBAIEAgQEBAQEAgIEAgIEBAQCAgQCAgIEAgIEAAEBAAQEBAQEAgQCBAQEBAQEAgIEAgICAgQCAgICAgICAgQAAQEABAICAgICBAIEBAQEBAQEAgIEBAQCAgQCAgICBAICBAABAQAEAgICAgIEAgQEBAQEBAQEAgICBAICBAICAgICAgIEAAEBAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQAAQEABAQGBgYEBgYGBAYGBgQGBgYEBgYGBAYGBgQGBgYEBAABAQAEBAYGBgQGBgYEBgYGBAYGBgQGBgYEBgYGBAYGBgQEAAEBAQAEBgYGBAYGBgQGBgYEBgYGBAYGBgQGBgYEBgYGBAABAQEBAAADAwMAAwMDAAMDAwADAwMAAwMDAAMDAwADAwMAAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw==",
+  "queues": [
+    [
+      {
+        "sourceColor": 15,
+        "capacity": 33,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 0
+      },
+      {
+        "sourceColor": 4,
+        "capacity": 40,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 1
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 25,
+        "hidden": false,
+        "frozen": 0,
+        "link": 1,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 2
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 30,
+        "hidden": false,
+        "frozen": 0,
+        "link": 1,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 3
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 60,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 4
+      },
+      {
+        "sourceColor": 4,
+        "capacity": 30,
+        "hidden": true,
+        "frozen": 0,
+        "link": 2,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 5
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 45,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 6
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 15,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 7
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 50,
+        "hidden": true,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 8
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 40,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 9
+      }
+    ],
+    [
+      {
+        "sourceColor": 2,
+        "capacity": 30,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 0
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 10,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 1
+      },
+      {
+        "sourceColor": 4,
+        "capacity": 15,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 2
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 35,
+        "hidden": false,
+        "frozen": 0,
+        "link": 3,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 3
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 30,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 4
+      },
+      {
+        "sourceColor": 15,
+        "capacity": 24,
+        "hidden": true,
+        "frozen": 0,
+        "link": 2,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 5
+      },
+      {
+        "sourceColor": 4,
+        "capacity": 34,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 6
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 44,
+        "hidden": false,
+        "frozen": 0,
+        "link": 4,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 7
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 26,
+        "hidden": true,
+        "frozen": 0,
+        "link": 4,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 8
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 60,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 9
+      }
+    ],
+    [
+      {
+        "sourceColor": 15,
+        "capacity": 30,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 0
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 6,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 1
+      },
+      {
+        "sourceColor": 4,
+        "capacity": 20,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 2
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 40,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 3
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 35,
+        "hidden": false,
+        "frozen": 0,
+        "link": 3,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 4
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 52,
+        "hidden": true,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 5
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 45,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 6
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 15,
+        "hidden": false,
+        "frozen": 0,
+        "link": 5,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 7
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 24,
+        "hidden": true,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 8
+      }
+    ],
+    [
+      {
+        "sourceColor": 13,
+        "capacity": 33,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 0
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 35,
+        "hidden": false,
+        "frozen": 0,
+        "link": 6,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 1
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 25,
+        "hidden": false,
+        "frozen": 0,
+        "link": 6,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 2
+      },
+      {
+        "sourceColor": 4,
+        "capacity": 30,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 3
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 10,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 4
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 50,
+        "hidden": true,
+        "frozen": 0,
+        "link": 5,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 5
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 24,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 6
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 50,
+        "hidden": true,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 7
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 25,
+        "hidden": false,
+        "frozen": 0,
+        "link": 0,
+        "pipe": 0,
+        "order": 0,
+        "sourceRow": 8
+      }
+    ]
+  ],
+  "hammers": [],
+  "hiddenPixelCounts": {
+    "14": 9,
+    "8": 6
+  },
+  "provenance": {
+    "xapk": "Food+Hunt_+Pixel+Puzzle_0.66_APKPure.xapk",
+    "xapkSha256": "09a06398a7aca973abf88234588ed02d5a09dcc2d0c8ba44f8de43992a524b25",
+    "dataSha256": "66e89275cf21c1f5d27f6558c0cd23f1daa53be54611b6f8cce48f12fdd07178",
+    "textAsset": "115",
+    "sourcePixelOrientation": "APK id=x+z*width; flipped z into top-down screen rows",
+    "nativeSourcePixelColorSha256": "a0d0d9b14b9f42ba4c0e8515eed25e8beb79b25aabc24a6779e4ba3af76896ef"
+  }
+}

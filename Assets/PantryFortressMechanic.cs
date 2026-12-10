@@ -115,7 +115,10 @@ public sealed partial class PantryGameplay
         // Resolve after the full hit/booster batch. The effect that clears the
         // last guard cannot also spend ammo on the newly opened core.
         if (fortressGuards != null && !fortressOpen && FortressGuardsRemaining() == 0)
+        {
             fortressOpen = true;
+            AddMechanicEffect(MechanicEffectKind.Fortress, fortressCore, FortressRim);
+        }
     }
 
     private static readonly Color FortressRim = new Color32(230, 194, 104, 255);

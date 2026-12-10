@@ -1,0 +1,8827 @@
+{
+  "source": "Captured from untouched runtime before the enlarged space-art publication. Outline color indices and Merge aircraft source choices preserve existing campaign inventory.",
+  "levels": [
+    {
+      "level": 35,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 39,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 44,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 49,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 51,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 55,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 59,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 61,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 63,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 67,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 72,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 75,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 78,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 80,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 84,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 87,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 92,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 93,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 96,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 97,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 99,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 105,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 108,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 110,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 113,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 115,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 116,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 117,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 119,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 121,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 123,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 126,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 130,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 134,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 137,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 138,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 140,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 142,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 151,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 154,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 157,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 158,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 160,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 164,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 165,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 167,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 168,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 169,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 171,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 174,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 176,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 179,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 180,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 181,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 183,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 186,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 187,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 191,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 192,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 195,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 197,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 200,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 202,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 204,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 206,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 207,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 209,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 212,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 214,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 216,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 217,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 218,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 219,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 220,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 223,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 224,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [
+        6
+      ],
+      "woodHpLimits": []
+    },
+    {
+      "level": 232,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 234,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 235,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 237,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 239,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 240,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 242,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 246,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 253,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 255,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 257,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 259,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 261,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 265,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 266,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 268,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 269,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 271,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 276,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 279,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 281,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 283,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 284,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 285,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 290,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 293,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 294,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 297,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 299,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 304,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 309,
+      "mergeSourceColor": 13,
+      "mergeCapacity": 54,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 311,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 313,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 319,
+      "mergeSourceColor": 3,
+      "mergeCapacity": 31,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 320,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 325,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 329,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 5,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 333,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 335,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 339,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 340,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 341,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 345,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 347,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 31,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 348,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 349,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 351,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 356,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 359,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 361,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 365,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 367,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 370,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 372,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 374,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 377,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 378,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 381,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 382,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 383,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 384,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 385,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 36,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 386,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 387,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 388,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 389,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 390,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 13,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 391,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 399,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 40,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 400,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 405,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 407,
+      "mergeSourceColor": 13,
+      "mergeCapacity": 30,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 413,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 17,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 414,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 30,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 417,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 419,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 71,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 421,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 423,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 58,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 425,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 427,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 429,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 431,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 433,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 435,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 437,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 439,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 443,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 445,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 447,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 449,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 450,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 453,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 89,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 454,
+      "mergeSourceColor": 1,
+      "mergeCapacity": 20,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 455,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 456,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 457,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 20,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 461,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 463,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 464,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 465,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 466,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 468,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 40,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 469,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 473,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 474,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 50,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 476,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 477,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 479,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 484,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 485,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 486,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 487,
+      "mergeSourceColor": 11,
+      "mergeCapacity": 21,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 488,
+      "mergeSourceColor": 8,
+      "mergeCapacity": 30,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 489,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 490,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 494,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 82,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 495,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 496,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 501,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 503,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 505,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 66,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 507,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 509,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 513,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 514,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 517,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 519,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 521,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 522,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 523,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": [
+        {
+          "sourceColor": 2,
+          "points": 4
+        },
+        {
+          "sourceColor": 13,
+          "points": 32
+        }
+      ],
+      "woodHpProvenance": "Original pre-expansion runtime523 protected exactly4HP of sourceColor2 and32HP of sourceColor13 under its6x6 wood. Isolated no-wood diagnostic restores the original87-selection clear; new anchor may not trap more per-color HP."
+    },
+    {
+      "level": 525,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 526,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 528,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 529,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 530,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 532,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 40,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 533,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 535,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 537,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 539,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 540,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 544,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 547,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 548,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 550,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 553,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 555,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 557,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 558,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 562,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 563,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 565,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 566,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 567,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 571,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 572,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 575,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 576,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 579,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 580,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 582,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 583,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 585,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 586,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 588,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 589,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 591,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 593,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 594,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 597,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 598,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 600,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 601,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 602,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 603,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 605,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 606,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 607,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 608,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 609,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 612,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 614,
+      "mergeSourceColor": 9,
+      "mergeCapacity": 20,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 617,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 618,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 622,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 624,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 625,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 628,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 631,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 632,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 634,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 635,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 636,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 639,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 640,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 641,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 642,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 643,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 645,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 647,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 648,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 80,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 649,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 651,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 654,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 655,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 657,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 659,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 50,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 660,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 661,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 662,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 663,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 664,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 666,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 667,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 668,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 670,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 672,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 673,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 675,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 676,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 677,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 678,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 679,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 681,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 683,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 684,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 685,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 686,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 687,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 688,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 689,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 690,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 691,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 692,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 694,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 695,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 697,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 698,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 699,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 700,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 701,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 703,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 704,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 705,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 706,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 707,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 709,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 710,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 712,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 714,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 715,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 716,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 717,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 719,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 720,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 721,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 722,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 723,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 724,
+      "mergeSourceColor": 12,
+      "mergeCapacity": 45,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 725,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 726,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 727,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 728,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 729,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 51,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 731,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 732,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 734,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 737,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 99,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 740,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 741,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 745,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 746,
+      "mergeSourceColor": 3,
+      "mergeCapacity": 54,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 747,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 749,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 750,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 100,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 754,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 756,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 760,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 761,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 762,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 764,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 765,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 766,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 767,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 769,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 770,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 771,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 773,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 774,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 775,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 776,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 778,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 780,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 781,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 783,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 784,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 786,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 787,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 789,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 791,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 795,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 796,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 797,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 798,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 800,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 801,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 802,
+      "mergeSourceColor": 1,
+      "mergeCapacity": 61,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 803,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 805,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 806,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 808,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 811,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 813,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 815,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 816,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 817,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 819,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 820,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 821,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 823,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 824,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 825,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 826,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 827,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 830,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 832,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 50,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 833,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 834,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 835,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 836,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 837,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 838,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 839,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 840,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 844,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 845,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 850,
+      "mergeSourceColor": 3,
+      "mergeCapacity": 68,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 851,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 852,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 853,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 855,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 857,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 858,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 860,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 862,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 863,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 864,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 865,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 867,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 79,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 868,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 869,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 871,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 872,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 874,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 875,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 876,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 877,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 879,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 881,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 882,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 884,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 886,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 887,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 888,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 891,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 892,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 893,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 894,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 895,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 896,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 897,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 898,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 899,
+      "mergeSourceColor": 6,
+      "mergeCapacity": 66,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 903,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 904,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 905,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 907,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 909,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 911,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 912,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 915,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 916,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 920,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 921,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 926,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 929,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 930,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 933,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 934,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 936,
+      "mergeSourceColor": 4,
+      "mergeCapacity": 55,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 937,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 938,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 939,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 942,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 945,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 946,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 948,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 949,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 950,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 33,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 951,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 953,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [
+        1
+      ],
+      "woodHpLimits": []
+    },
+    {
+      "level": 956,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 957,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 962,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 963,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 964,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 965,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 15,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 966,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 967,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 968,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 970,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 971,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 972,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 973,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 975,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 977,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 978,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 979,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 982,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 983,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 986,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 987,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 988,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 992,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 993,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 995,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 996,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 997,
+      "mergeSourceColor": 6,
+      "mergeCapacity": 13,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 998,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1000,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1001,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1003,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1004,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1005,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1006,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1007,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1008,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1011,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1012,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1013,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1014,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1015,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1019,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1020,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1021,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1023,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 13,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1025,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1026,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 70,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1027,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1029,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1033,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1034,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1037,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1039,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1042,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1043,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1044,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1047,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1048,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1049,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1050,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1053,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1055,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1057,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1060,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1061,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1062,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1063,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1068,
+      "mergeSourceColor": 12,
+      "mergeCapacity": 71,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1069,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1070,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1072,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1073,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1074,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1075,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1076,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1077,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1078,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1079,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1080,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1081,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1084,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1087,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1089,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1091,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1092,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1096,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1100,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1103,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1104,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1106,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1107,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 79,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1108,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1111,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1112,
+      "mergeSourceColor": 11,
+      "mergeCapacity": 40,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1113,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1114,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1115,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1119,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1120,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1121,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1122,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 50,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1124,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1125,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1127,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1128,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1132,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1133,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1136,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1137,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1139,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1140,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1141,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1143,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1145,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1146,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1147,
+      "mergeSourceColor": 4,
+      "mergeCapacity": 48,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1148,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1151,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1152,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1156,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1157,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1159,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1160,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1161,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1162,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1164,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1166,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1167,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1168,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1169,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1171,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1172,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1173,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1175,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1177,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1178,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1179,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1181,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1182,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1183,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1184,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1186,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1188,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1190,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1191,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1192,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1194,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1196,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1200,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1205,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1206,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1208,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1211,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1212,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1214,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1215,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1216,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1218,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1219,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1220,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1221,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1222,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1224,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 50,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1225,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1226,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1227,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 93,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1228,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1233,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1236,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1238,
+      "mergeSourceColor": 13,
+      "mergeCapacity": 57,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1239,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1240,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1241,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1242,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1243,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1244,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1245,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1246,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1248,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1251,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1252,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1253,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1255,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1256,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1260,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1261,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1262,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1263,
+      "mergeSourceColor": 8,
+      "mergeCapacity": 40,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1266,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1267,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1268,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1270,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1271,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1272,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1273,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1274,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1275,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1277,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1278,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 67,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1279,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 95,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1280,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1281,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1282,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1285,
+      "mergeSourceColor": 1,
+      "mergeCapacity": 13,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1286,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1289,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1290,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1291,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1294,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1295,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1296,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1297,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1298,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1300,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1301,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1302,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1303,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1304,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1306,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1308,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1311,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1313,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1314,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1315,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1317,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1318,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 65,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1321,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1323,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1326,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1327,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1328,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1329,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1330,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1331,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1332,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1333,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1335,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1336,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1337,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1338,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1340,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1341,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 13,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1342,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1343,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1345,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1346,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1347,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1348,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1350,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1351,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1352,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1353,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1354,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1357,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1360,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1361,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1362,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 190,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1363,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1364,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1365,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1366,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1368,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1369,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1370,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1372,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1373,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1376,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1378,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1379,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1380,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1381,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1382,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1383,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1384,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1385,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1386,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1387,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1389,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1390,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1392,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1393,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1394,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1395,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 60,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1396,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1397,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1398,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1400,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1401,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1402,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1404,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1408,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1409,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1411,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1412,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1413,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1414,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1417,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1418,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1419,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1420,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1421,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 13,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1422,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1426,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1429,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1430,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1433,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1434,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1436,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1438,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1439,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1441,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1444,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1445,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1447,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1448,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1449,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1451,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1452,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1453,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1455,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1456,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1457,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 65,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1458,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 30,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1461,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1462,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1463,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1464,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1465,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1466,
+      "mergeSourceColor": 18,
+      "mergeCapacity": 28,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1467,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1469,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1470,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1472,
+      "mergeSourceColor": 10,
+      "mergeCapacity": 11,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1473,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1474,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1477,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1480,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1481,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1482,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1484,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1487,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1488,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1489,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1491,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1493,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1494,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1495,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1496,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1497,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1498,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1501,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1502,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1503,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1507,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1508,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1509,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1513,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1515,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1516,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 60,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1518,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1519,
+      "mergeSourceColor": 1,
+      "mergeCapacity": 31,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1521,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1522,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1524,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1525,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1526,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1527,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 35,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1528,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1531,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1536,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1538,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1539,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1542,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1543,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1551,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1552,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 22,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1554,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1556,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1557,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1558,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1560,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1561,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1562,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1563,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1564,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1566,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1567,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1569,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1570,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1573,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1574,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1577,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1581,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1582,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1583,
+      "mergeSourceColor": 6,
+      "mergeCapacity": 53,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1587,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1588,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1589,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1591,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1594,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1598,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1599,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1600,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1601,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1602,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1603,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1604,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1607,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1608,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1609,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1614,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 33,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1615,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1616,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1618,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1620,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 13,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1621,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1625,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1626,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1629,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1630,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1632,
+      "mergeSourceColor": 6,
+      "mergeCapacity": 39,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1633,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1635,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1636,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1638,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1640,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1644,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1645,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1646,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1649,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 56,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1651,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1652,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1653,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1657,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1658,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1659,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1660,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1661,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1662,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1663,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1665,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1666,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1667,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1668,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1670,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1671,
+      "mergeSourceColor": 1,
+      "mergeCapacity": 45,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1672,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1674,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1676,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1677,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1678,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1679,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1680,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1681,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1682,
+      "mergeSourceColor": 10,
+      "mergeCapacity": 59,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1688,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1691,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1694,
+      "mergeSourceColor": 14,
+      "mergeCapacity": 22,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1695,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1696,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1697,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1699,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1700,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1701,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1702,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1703,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1704,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1709,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1710,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1716,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1717,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1721,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1724,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 14,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1725,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1726,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1728,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1729,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1730,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1731,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1732,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1733,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1736,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1737,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1739,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1740,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1741,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1746,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1748,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1750,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1751,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1752,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1754,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1756,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1758,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1760,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1761,
+      "mergeSourceColor": 11,
+      "mergeCapacity": 65,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1763,
+      "mergeSourceColor": 15,
+      "mergeCapacity": 25,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1764,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1765,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 13,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1766,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1769,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1770,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1771,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1772,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1773,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1774,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1778,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1779,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1782,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1783,
+      "mergeSourceColor": 8,
+      "mergeCapacity": 36,
+      "outline": 8,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1784,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1785,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1786,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1789,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1791,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1792,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1793,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1794,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1796,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1797,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1798,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1799,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1800,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1804,
+      "mergeSourceColor": 8,
+      "mergeCapacity": 40,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1806,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1807,
+      "mergeSourceColor": 3,
+      "mergeCapacity": 52,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1809,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1810,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1813,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1816,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1818,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1819,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1824,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1825,
+      "mergeSourceColor": 2,
+      "mergeCapacity": 20,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1826,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1827,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1828,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1829,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1831,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1833,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1834,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1837,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1838,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1839,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1841,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1844,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1845,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1846,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1848,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1852,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1853,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1856,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1857,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1864,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1868,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1871,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1872,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1875,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1876,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1877,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1881,
+      "mergeSourceColor": 5,
+      "mergeCapacity": 35,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1882,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1884,
+      "mergeSourceColor": 6,
+      "mergeCapacity": 54,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1885,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1889,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1893,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1894,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1895,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1896,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 14,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1897,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1898,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1899,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1901,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1902,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1903,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1906,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1907,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1909,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1910,
+      "mergeSourceColor": 4,
+      "mergeCapacity": 3,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1911,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1912,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1913,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1914,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1916,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1924,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1925,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1926,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1927,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1930,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1931,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1932,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1934,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1935,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 0,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1939,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1940,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1941,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1942,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1944,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1949,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1952,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1953,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 12,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1955,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1960,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1962,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1963,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1967,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1971,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1972,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1973,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 2,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1975,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1976,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1977,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 11,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1979,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1980,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1981,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1983,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 3,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1985,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 4,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1986,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 7,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1988,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1991,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 9,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1994,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 6,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1996,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 10,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1998,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 5,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    },
+    {
+      "level": 1999,
+      "mergeSourceColor": -1,
+      "mergeCapacity": 0,
+      "outline": 1,
+      "woodKeyCodes": [],
+      "woodHpLimits": []
+    }
+  ]
+}

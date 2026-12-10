@@ -106,6 +106,8 @@ internal static class PantrySuperCaveLayout
             level.SuperCaves[index] = cave;
         }
 
+        var visibleCells = PantryArtworkPhase.Order(number, profile, level,
+            ordinaryCells.GetRange(0, firstStored), colorOrder, ordinaryCounts);
         var cursor = 0;
         foreach (var color in colorOrder)
         {
@@ -115,7 +117,7 @@ internal static class PantrySuperCaveLayout
                 throw new InvalidDataException("Invalid visible HP after reserving cave pixels in level " + number);
             for (var index = 0; index < cells; index++)
             {
-                var cell = ordinaryCells[cursor++];
+                var cell = visibleCells[cursor++];
                 level.Pixels[cell] = color;
                 level.PixelPoints[cell] = hp / cells + (index < hp % cells ? 1 : 0);
             }

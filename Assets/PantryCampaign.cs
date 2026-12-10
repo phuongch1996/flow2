@@ -50,19 +50,6 @@ public sealed partial class PantryGameplay
 
         referenceProfile = PantryReferenceStats.Get(level);
         referenceTags = ReferenceSchedule()[level - 1];
-        // A small introduction for this game's cave design, separate from APK layouts.
-        if (level == 211) referenceTags = new[] { "Cave" };
-        if (level == 241) referenceTags = new[] { "IceCover" };
-        if (level == 271) referenceTags = new[] { "MatchThree" };
-        if (level == 341) referenceTags = new[] { "AutoBox" };
-        if (level == 381) referenceTags = new[] { "Lake" };
-        if (level == 421) referenceTags = new[] { "FireAnts", "Ice" };
-        if (level == 461) referenceTags = new[] { "WrappedBox" };
-        if (level == 501) referenceTags = new[] { "HiddenKey" };
-        if (level == 741) referenceTags = new[] { "PixelArmor" };
-        if (level == 781) referenceTags = new[] { "Conveyor" };
-        if (level == 821) referenceTags = new[] { "ColorGate" };
-        if (level == 861) referenceTags = new[] { "PixelBomb" };
         // These introductions are part of this game's progression, not the APK schedule.
         var introduction = level == 91 ? "SwapBoxes" : level == 151 ? "CurseBox" :
             level == 901 ? "SymmetricPixel" : level == 941 ? "Piercing" :
@@ -89,6 +76,15 @@ public sealed partial class PantryGameplay
             if (mapped != Lesson.None)
                 playable.Add(mapped);
         }
+        // Keep the short teaching boards accessible separately from the full APK board.
+        var demo = level switch
+        {
+            211 => Lesson.Cave, 241 => Lesson.IceCover, 271 => Lesson.MatchThree, 341 => Lesson.AutoBox,
+            381 => Lesson.Lake, 421 => Lesson.FireAnts, 461 => Lesson.WrappedBox, 501 => Lesson.HiddenKey,
+            741 => Lesson.PixelArmor, 781 => Lesson.Conveyor, 821 => Lesson.ColorGate, 861 => Lesson.PixelBomb,
+            _ => Lesson.None
+        };
+        playable.Add(demo);
         playable.Add(Lesson.None);
         parts = new Lesson[playable.Count];
         playable.CopyTo(parts);
@@ -185,8 +181,11 @@ public sealed partial class PantryGameplay
 
     private void ApplyReferenceTargets()
     {
-        if (level == 421) { ApplyFireRules(1); return; }
-        if (level == 211 || level == 241 || level == 271 || level == 341 || level == 381 || level == 461 || level == 501) return;
+        if (PantryCampaignBoard.IsFullFrame(level))
+        {
+            ApplyFullFrameTargets();
+            return;
+        }
         for (var color = 0; color < referenceProfile.Colors.Length; color++)
         {
             PixelRule target;
@@ -645,7 +644,7 @@ public sealed partial class PantryGameplay
 
     private static int BlockMechanicCount(AntBlock block)
     {
-        return (block.Rule != BlockRule.Normal ? 1 : 0) + (block.LinkGroup != 0 ? 1 : 0) +
+        return (block.Rule != BlockRule.Normal ? 1 : 0) + (block.LinkGroup != 0 && block.Rule != BlockRule.Linked ? 1 : 0) +
             (block.MergeGroup != 0 && block.Rule != BlockRule.Merge ? 1 : 0) +
             (block.SwapGroup != 0 && block.Rule != BlockRule.Swap ? 1 : 0) +
             (block.FrozenRemaining > 0 ? 1 : 0) +
@@ -934,6 +933,11 @@ public sealed partial class PantryGameplay
 
     private void ApplyReferenceLinkedPairs()
     {
+        if (PantryCampaignBoard.IsFullFrame(level))
+        {
+            ApplyCompositionLinkedPair();
+            return;
+        }
         if (linkedPairSchedule == null)
         {
             var asset = Resources.Load<TextAsset>("PantryLinkedPairs");
@@ -1115,26 +1119,6 @@ public sealed partial class PantryGameplay
 
     private void DrawReferenceNumbers()
     {
-        if ((level == 1 || level == 211 || level == 241 || level == 271 || level == 341 || level == 381 ||
-            level == 421 || level == 461 || level == 501 || level == 741 || level == 781 ||
-            level == 821 || level == 861) && IsReferenceBoard)
-        {
-            GUI.Label(new Rect(42, 157, 310, 20), level == 211 ? "Pixel cave introduction" :
-                level == 241 ? "Ice cover introduction" :
-                level == 271 ? "Merge three introduction" :
-                level == 341 ? "AUTO plane introduction" :
-                level == 381 ? "Lake introduction" :
-                level == 421 ? "Fire plane / ice wall introduction" :
-                level == 461 ? "Wrapped plane introduction" :
-                level == 501 ? "Hidden key introduction" :
-                level == 741 ? "Pixel armor introduction" :
-                level == 781 ? "Column conveyor introduction" :
-                level == 821 ? "Color gate introduction" :
-                level == 861 ? "Pixel bomb introduction" : "Custom UFO artwork", leftStyle);
-            GUI.Label(new Rect(42, 180, 310, 20), levelColorCount + " colors  /  " + total + " targets", leftStyle);
-            GUI.Label(new Rect(42, 203, 310, 20), "Aircraft ammunition matches the artwork.", leftStyle);
-            return;
-        }
         const int BlocksPerLine = 10;
         var data = referenceProfile;
         var addedBlocks = 0;

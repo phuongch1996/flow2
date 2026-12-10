@@ -78,7 +78,7 @@ public sealed partial class PantryGameplay
     private int[] routeFlood;
     private int[] routeApproach;
     private int RouteWidth => Size + 2;
-    private float MovementTimeScale => doubleSpeed ? 0.5f : 1f;
+    private float MovementTimeScale => 1f / GameplaySpeed;
 
     private void PlaceWorkerBlock(AntBlock block) => LaunchPendingAircraft(block, null);
 
@@ -104,8 +104,9 @@ public sealed partial class PantryGameplay
             new Vector2(FlightBetween(Mathf.Min(otherX, MapArea.center.x), Mathf.Max(otherX, MapArea.center.x)),
                 FlightBetween(MapArea.center.y + 42f, MapArea.yMax - 25f))
         };
-        var flightSpeed = AircraftDesigns[selectedAircraft].FlightSpeed + FlightBetween(-9f, 9f);
-        workerTrips.Add(new WorkerTrip(bay, block.Color, block.Rule, selectedAircraft, queueOrigin, WorkerStart(bay),
+        var design = aircraftByColor[block.Color];
+        var flightSpeed = AircraftDesigns[design].FlightSpeed + FlightBetween(-9f, 9f);
+        workerTrips.Add(new WorkerTrip(bay, block.Color, block.Rule, design, queueOrigin, WorkerStart(bay),
             flightPath, flightSpeed, Time.unscaledTime, MovementTimeScale));
     }
 
@@ -247,6 +248,7 @@ public sealed partial class PantryGameplay
             routeApproach[cell] = BestApproach(approach, node - width);
         }
         RevealHiddenKeys();
+        PresentHiddenPixelReveals();
     }
 
     private int BestApproach(int current, int candidate)

@@ -136,6 +136,8 @@ public sealed partial class PantryGameplay
         foreach (var ice in iceCovers)
         {
             if (ice.Open || IceLayersRemaining(ice) > 0) continue;
+            AddMechanicEffect(MechanicEffectKind.IceCover, ice.Anchor, new Color32(88, 214, 255, 255),
+                area: MechanicCellArea(ice.Anchor, ice.Width, ice.Height));
             for (var dy = 0; dy < ice.Height; dy++)
                 for (var dx = 0; dx < ice.Width; dx++) iceCoveredCells[ice.Anchor + dy * Size + dx] = false;
             ice.Open = true;

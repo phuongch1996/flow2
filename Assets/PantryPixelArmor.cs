@@ -6,7 +6,7 @@ public sealed partial class PantryGameplay
     private static readonly Color ArmorImpactColor = new Color32(211, 224, 232, 255);
     private int[] armorAmmoRemaining;
 
-    private bool IsArmorIntroduction => IsReferenceBoard ? level == 741 : lesson == Lesson.PixelArmor;
+    private bool IsArmorIntroduction => lesson == Lesson.PixelArmor;
 
     private void InitializePixelArmor(PantryLevelCatalog.Level data)
     {
@@ -29,6 +29,7 @@ public sealed partial class PantryGameplay
 
     private void DamagePixelArmor(int cell, int paymentColor)
     {
+        AddMechanicEffect(MechanicEffectKind.Armor, cell, ArmorImpactColor);
         counts[paymentColor]--;
         pixelHp[cell]--;
         pixelRules[cell] = PixelRule.Normal;

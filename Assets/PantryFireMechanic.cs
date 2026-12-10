@@ -1,6 +1,6 @@
 public sealed partial class PantryGameplay
 {
-    private bool IsFireIntroduction => IsReferenceBoard ? level == 421 : lesson == Lesson.FireAnts;
+    private bool IsFireIntroduction => lesson == Lesson.FireAnts;
 
     private bool IsFireChannel(int color) => IsFireIntroduction ? color == 1 :
         IsReferenceBoard && color >= 0 && color < referenceProfile.Colors.Length &&

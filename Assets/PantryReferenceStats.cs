@@ -63,7 +63,7 @@ internal static class PantryReferenceStats
     {
         if (catalog == null)
             catalog = Load();
-        return catalog[number - 1];
+        return PantryCampaignBoard.IsFullFrame(number) ? PantryFullFrameLevels.Profile(number) : catalog[number - 1];
     }
 
     private static Profile[] Load()

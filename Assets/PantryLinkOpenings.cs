@@ -19,6 +19,39 @@ public sealed partial class PantryGameplay
         new[] { 14, 16, 26, 21, 7, 15 }
     };
 
+    // Each exchange preserves the FIFO solution of its authored opening.
+    // Exchange the aircraft before attaching the links at their queue positions.
+    private static readonly (int Row, int A, int B)[] LinkSwaps83 = { (3, 0, 2), (4, 0, 1), (9, 0, 1), (12, 0, 1) };
+    private static readonly (int Row, int A, int B)[] LinkSwaps88 = { (3, 0, 2), (3, 1, 2), (4, 0, 2), (5, 1, 2), (6, 0, 1) };
+    private static (int Row, int A, int B)[] AuthoredLinkSwaps(int number) =>
+        number == 83 ? LinkSwaps83 : number == 88 ? LinkSwaps88 : null;
+
+    // Authored full-frame missions have smaller inventories. Keep their proven
+    // order and attach the pair to neighboring queue heads instead of looking
+    // for capacities extracted from the previous, much denser picture.
+    private void ApplyCompositionLinkedPair()
+    {
+        if (!HasRule("LinkedBoxes")) return;
+        var rows = 0;
+        foreach (var lane in pending) rows = System.Math.Max(rows, lane.Count);
+        for (var row = 0; row < rows; row++)
+        {
+            for (var lane = 0; lane + 1 < pending.Length; lane++)
+            {
+                if (row >= pending[lane].Count || row >= pending[lane + 1].Count) continue;
+                var first = pending[lane][row];
+                var second = pending[lane + 1][row];
+                if (first.Remaining <= 0 || second.Remaining <= 0 || first.InPipe || second.InPipe ||
+                    BlockMechanicCount(first) != 0 || BlockMechanicCount(second) != 0) continue;
+                first.LinkGroup = second.LinkGroup = 1;
+                pending[lane][row] = first;
+                pending[lane + 1][row] = second;
+                return;
+            }
+        }
+        throw new InvalidDataException("No aligned aircraft for LINK in full-frame level " + level);
+    }
+
     private void ApplyLinkOpening()
     {
         var order = level == 83 ? LinkOpening83 : level == 88 ? LinkOpening88 : null;

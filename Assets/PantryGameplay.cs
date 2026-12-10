@@ -56,6 +56,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
         public bool SwitchOpen;
         public bool CollectorChecked;
 
+        public bool IsLinkedTo(AntBlock other) => LinkGroup > 0 && LinkGroup == other.LinkGroup;
+
         public AntBlock(int color, int remaining, BlockRule rule = BlockRule.Normal)
         {
             Color = color;
@@ -106,8 +108,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private int levelColorCount;
     private int[] reservedHits;
     private bool hasTargets;
-    private const int AutoDoubleSpeedAircraftLimit = 5;
-    private bool doubleSpeed;
+    private const int AutoEndgameAircraftLimit = 5;
     private bool endgameSpeedHandled;
     private bool autoSpeedActive;
     private bool revived;
@@ -115,7 +116,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private PantryAds ads;
     private bool rewardUnavailable;
     private float BiteInterval => Mathf.Max(MinimumRoundTrip,
-        2f * Mathf.Clamp(27f / total, 0.008f, 0.085f) / BaseBiteSpeed) / (doubleSpeed ? 2f : 1f);
+        2f * Mathf.Clamp(27f / total, 0.008f, 0.085f) / BaseBiteSpeed) / GameplaySpeed;
     private bool lost;
     private int lockedClampBays;
     private Rect screenBounds;
@@ -139,8 +140,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void Awake()
     {
-        selectedAircraft = Mathf.Clamp(PlayerPrefs.GetInt(AircraftDesignKey), 0, AircraftDesigns.Length - 1);
         ads = gameObject.AddComponent<PantryAds>();
+        InitializeGold();
         LoadBoosterInventory();
         LoadHearts();
         InitializeAudio();
@@ -151,7 +152,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
             camera.backgroundColor = Ink;
         }
         OpenSavedLevel();
-        ReturnHome();
+        LoadSpeedState();
+        StartSession();
     }
 
     private void OpenLevel(int number)
@@ -167,6 +169,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void Restart()
     {
+        ResetMechanicEffects();
         ReleaseMechanicColors();
         resultVersion++;
         attemptCharged = false;
@@ -194,6 +197,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
         Size = data.Size;
         board = data.Pixels;
         artworkOutlineColor = data.ArtworkOutlineColor;
+        artworkPalette = data.ArtworkPalette;
+        if (!IsReferenceBoard)
+            artworkPalette = new PantryPigments(level, practice).FitPalette(data.Counts);
         ResetWood();
         ResetCaves();
         ResetIceCovers();
@@ -231,7 +237,6 @@ public sealed partial class PantryGameplay : MonoBehaviour
         victoryPopupAt = float.PositiveInfinity;
         ratingPromptOpen = false;
         ResetWorkerTrips();
-        if (autoSpeedActive) doubleSpeed = false;
         autoSpeedActive = false;
         endgameSpeedHandled = false;
 
@@ -241,6 +246,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         rewardUnavailable = false;
         winRewardGranted = false;
         boostedWin = false;
+        ResetVictoryPresentation();
         purchaseBooster = Booster.None;
         insufficientGold = false;
         Array.Clear(boosterUsed, 0, boosterUsed.Length);
@@ -278,11 +284,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
                     if (bigWidths[cell] > 0) pixelRules[cell] = PixelRule.Big;
             if (level != 1)
             {
-                if (level != 211 && level != 241 && level != 271 && level != 341 && level != 381 && level != 421 && level != 461 && level != 501)
-                {
-                    total = referenceProfile.Cells;
-                    levelColorCount = referenceProfile.MapColors;
-                }
+                total = referenceProfile.Cells;
+                levelColorCount = referenceProfile.MapColors;
                 ApplyReferenceTargets();
                 ApplyReferenceWoodHammer();
                 ApplyReferenceWorms();
@@ -328,14 +331,27 @@ public sealed partial class PantryGameplay : MonoBehaviour
             total = CaveStoredPixelCount + data.PixelCrates.Length;
             remaining = total;
         }
+        missionArt = PantrySpaceArt.ForLevel(level, practice);
         UpdateBoardView();
         RefreshOutside();
+        AssignAircraftToLevelColors();
+        ShuffleAircraftForAttempt();
+        CaptureBoardPreview();
+        EnableMechanicEffects();
+        PrepareBoosterIntroduction();
+        PrepareSpeedTutorial();
     }
 
     private void SendBlock(int lane, int index)
     {
         if (!CanSendBlock(lane, index))
             return;
+        if (FirstFlightTutorialActive)
+        {
+            if (index != 0 || pending[lane][index].Rule == BlockRule.Hammer || pending[lane][index].Rule == BlockRule.Clamp)
+                return;
+            CompleteFirstFlightTutorial();
+        }
         VibrateIfEnabled();
         var rule = pending[lane][index].Rule;
         if (rule == BlockRule.Hammer)
@@ -368,14 +384,17 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void SelectBooster(Booster option)
     {
+        if (!IsBoosterUnlocked(option) || BoosterIntroductionOpen)
+            return;
         if (booster == option)
         {
+            if (freeTutorialBooster == option) freeTutorialBooster = Booster.None;
             booster = Booster.None;
             return;
         }
         if (levelCleared)
             return;
-        if (boosterInventory[(int)option] == 0)
+        if (boosterInventory[(int)option] == 0 && freeTutorialBooster != option)
         {
             OpenBoosterPurchase(option);
             return;
@@ -398,7 +417,10 @@ public sealed partial class PantryGameplay : MonoBehaviour
     {
         PlaySound(SoundCue.Booster);
         boosterUsed[(int)option] = true;
-        boosterInventory[(int)option]--;
+        if (freeTutorialBooster == option)
+            freeTutorialBooster = Booster.None;
+        else
+            boosterInventory[(int)option]--;
         PlayerPrefs.SetInt(BoosterKey + (int)option, boosterInventory[(int)option]);
         SaveEconomy();
         booster = Booster.None;
@@ -410,6 +432,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             IsWoodCovered(selected) || IsCaveCovered(selected) || IsIceCovered(selected) || IsVineCovered(selected) ||
             IsFortressLocked(PixelOwner(selected)))
             return;
+        BeginBoardBoosterEffect(selected, booster);
         CancelWaitingWorkers();
         var color = board[selected];
         for (var cell = 0; cell < board.Length; cell++)
@@ -485,7 +508,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private void Update()
     {
         UpdateAudio();
-        if (atHome || settingsOpen || tutorialOpen || heartShopOpen || purchaseBooster != Booster.None)
+        UpdateMechanicEffects(Time.unscaledTime);
+        RefreshSpeedEntitlements(SpeedClock, Time.unscaledTime);
+        if (DailyUnlockOpen || AircraftUnlockOpen || !ResumeAfterEntryHeart())
+            return;
+        TryOpenBoosterIntroduction();
+        TryOpenSpeedTutorial();
+        if (atHome || homeExitOpen || settingsOpen || tutorialOpen || MechanicCinematicActive || BoosterIntroductionOpen || SpeedOverlayOpen || heartShopOpen || purchaseBooster != Booster.None)
             return;
         aircraftAnimationTime += Time.unscaledDeltaTime;
         pixelImpacts.RemoveAll(impact => aircraftAnimationTime - impact.StartedAt >=
@@ -515,6 +544,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
             if (robot.Target == Empty || now < robot.Hit)
                 continue;
             var owner = PixelOwner(robot.Target);
+            if (robot.Rule == BlockRule.Piercing)
+                AddMechanicEffect(MechanicEffectKind.Piercing, owner, PiercingMarkColor, origin: robot.ShotOrigin);
             reservedHits[owner]--;
             var color = robot.ArmorShot ? ArmorImpactColor : GetPixelColor(owner, board[owner]);
             var broken = false;
@@ -573,7 +604,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
     }
 
     private bool CanShowVictory(float now) =>
-        levelCleared && workerTrips.Count == 0 && !boardTextureDirty && now >= victoryPopupAt;
+        levelCleared && workerTrips.Count == 0 && !boardTextureDirty && !HasMechanicEffects && now >= victoryPopupAt;
 
     private void FindNextBites()
     {
@@ -702,10 +733,20 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (atHome)
             PaintHomeBackground(new Rect(0, 0, width, height));
         else
-            PaintArt(screenBounds, "wood");
+            DrawGameplaySky(screenBounds, false);
         if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)
         {
-            if (heartShopOpen)
+            if (MechanicCinematicActive || FirstFlightTutorialActive || BoosterIntroductionOpen || speedTutorialFocus || SpeedTutorialPurchaseRequired || DailyUnlockOpen || AircraftUnlockOpen || DailyClaimRequired || DailyGoldFlightActive || VictoryPresentationBusy)
+            {
+                // Unlock introductions advance through their guided buttons.
+            }
+            else if (homeExitOpen)
+                CancelHomeExit();
+            else if (goldShopOpen)
+                goldShopOpen = false;
+            else if (speedPopupOpen)
+                CloseSpeedPopup();
+            else if (heartShopOpen)
                 heartShopOpen = false;
             else if (purchaseBooster != Booster.None)
                 CloseBoosterPurchase();
@@ -734,28 +775,34 @@ public sealed partial class PantryGameplay : MonoBehaviour
             else if (ratingPromptOpen)
                 CloseRatingPrompt(false);
             else if (!atHome)
-                ReturnHome();
+                RequestReturnHome();
             Event.current.Use();
         }
         var headerTop = (Screen.height - safe.yMax - origin.y) / scale + 4f;
         if (atHome)
         {
-            DrawHome(headerTop);
+            var footerBottom = (Screen.height - safe.yMin - origin.y) / scale;
+            DrawHome(headerTop, footerBottom);
             GUI.matrix = previous;
             return;
         }
+        TryOpenBoosterIntroduction();
+        TryOpenSpeedTutorial();
         var previousEnabled = GUI.enabled;
+        var showBoosterIntroduction = BoosterIntroductionOpen;
         var showSettings = settingsOpen;
         var showTutorial = tutorialOpen;
         var showPurchase = purchaseBooster != Booster.None;
-        var showResult = CanShowVictory(Time.unscaledTime) || (lost && !reviewingLoss);
-        GUI.enabled = previousEnabled && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial && !heartShopOpen;
+        var showResult = CanShowVictory(Time.unscaledTime) || (lost && !reviewingLoss && !HasMechanicEffects);
+        GUI.enabled = previousEnabled && !homeExitOpen && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial && !showBoosterIntroduction && !MechanicCinematicActive && !DailyUnlockOpen && !AircraftUnlockOpen && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen && !waitingForEntryHeart && !(lost && HasMechanicEffects);
 
         if (!showPurchase)
         {
             if (ArtButton(new Rect(9, headerTop, 44, 44), "gear", "Settings"))
                 OpenSettings();
-            ArtText(new Rect(100, headerTop, 200, 44), "Level " + level, 20, Cocoa);
+            DrawBoardPreview(new Rect(75, headerTop + 1, 42, 42));
+            ArtText(new Rect(115, headerTop, 192, 25), "Level " + level, 22, Paper, Ink);
+            ArtText(new Rect(115, headerTop + 25, 192, 19), missionArt.Name, 15, Paper, Ink);
             DrawSpeedButton(headerTop);
         }
         var contentBottom = (Screen.height - safe.yMin - origin.y) / scale;
@@ -772,14 +819,32 @@ public sealed partial class PantryGameplay : MonoBehaviour
         DrawPixelImpacts();
         DrawTrayCounters();
         GUI.EndGroup();
+        DrawMechanicEffects();
         if (Event.current.type == EventType.Repaint && levelCleared && workerTrips.Count == 0 &&
-            !boardTextureDirty && float.IsPositiveInfinity(victoryPopupAt))
+            !boardTextureDirty && !HasMechanicEffects && float.IsPositiveInfinity(victoryPopupAt))
             victoryPopupAt = Time.unscaledTime + 0.20f;
 
         var nextLabel = HasNextPart ? "Next part" : IsMechanicPreview ? "Main board" :
             level < LevelLimit ? "Next level" : "Play again";
         GUI.enabled = previousEnabled;
-        if (heartShopOpen)
+        if (homeExitOpen)
+            DrawHomeExit();
+        else if (DailyUnlockOpen)
+            DrawDailyUnlock();
+        else if (AircraftUnlockOpen)
+            DrawAircraftUnlock();
+        else if (speedTutorialFocus)
+            DrawSpeedTutorial(headerTop);
+        else if (speedPopupOpen)
+            DrawSpeedPopup(headerTop);
+        else if (showBoosterIntroduction)
+            DrawBoosterIntroduction();
+        else if (clearDataConfirmationOpen)
+        {
+            DimScreen();
+            DrawClearDataConfirmation();
+        }
+        else if (heartShopOpen)
             DrawHeartShop();
         else if (showTutorial)
             DrawTutorial();
@@ -788,60 +853,10 @@ public sealed partial class PantryGameplay : MonoBehaviour
         else if (showSettings)
             DrawSettings();
         else if (showResult)
-            DrawResultPopup(nextLabel);
+            DrawResultPopup(nextLabel, headerTop);
+        if (!homeExitOpen && !showBoosterIntroduction && !showTutorial && !showPurchase && !showSettings && !showResult && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen)
+            DrawBoosterTutorialFeedback();
         GUI.matrix = previous;
-    }
-
-    private void DrawSpeedButton(float headerTop)
-    {
-        const string tooltip = "Toggle speed";
-        var bounds = new Rect(320, headerTop, 71, 44);
-        var face = new Rect(bounds.x, bounds.y + 4, bounds.width, 36);
-        var outline = new Color32(32, 66, 12, 255);
-        PaintArt(PressedButtonArt(bounds, tooltip, face), "green",
-            GUI.enabled ? Color.white : new Color(.62f, .62f, .62f), shadow: true);
-        ArtText(PressedButtonArt(bounds, tooltip, new Rect(327, face.y, 13, face.height)), "\u25B6", 15, Color.white, outline);
-        ArtText(PressedButtonArt(bounds, tooltip, new Rect(338, face.y, 13, face.height)), "\u25B6", 15, Color.white, outline);
-        ArtText(PressedButtonArt(bounds, tooltip, new Rect(351, face.y, 34, face.height)),
-            doubleSpeed ? "2×" : "1×", 18, Color.white, outline);
-        if (AudioButton(bounds, tooltip))
-            ToggleSpeed();
-    }
-
-    private void UpdateEndgameSpeed(float now)
-    {
-        if (endgameSpeedHandled || levelCleared || lost) return;
-
-        var aircraft = 0;
-        foreach (var block in queue)
-            if (IsRemainingAircraft(block) && ++aircraft > AutoDoubleSpeedAircraftLimit)
-                return;
-        foreach (var column in pending)
-            foreach (var block in column)
-                if (IsRemainingAircraft(block) && ++aircraft > AutoDoubleSpeedAircraftLimit)
-                    return;
-
-        if (aircraft == 0) return;
-        endgameSpeedHandled = true;
-        if (doubleSpeed) return;
-        autoSpeedActive = true;
-        SetDoubleSpeed(true, now);
-    }
-
-    private static bool IsRemainingAircraft(AntBlock block) =>
-        block.Remaining > 0 && block.Rule != BlockRule.Clamp && block.Rule != BlockRule.Hammer;
-
-    private void ToggleSpeed()
-    {
-        autoSpeedActive = false;
-        SetDoubleSpeed(!doubleSpeed, Time.unscaledTime);
-    }
-
-    private void SetDoubleSpeed(bool enabled, float now)
-    {
-        if (doubleSpeed == enabled) return;
-        doubleSpeed = enabled;
-        ShiftWorkerTimers(now, doubleSpeed ? 0.5f : 2f, 0);
     }
 
     private void Revive()
@@ -859,7 +874,27 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private int resultVersion;
     private bool boostedWin;
 
-    private void DrawResultPopup(string nextLabel)
+    private void ContinueAfterVictory()
+    {
+        if (!levelCleared)
+            return;
+        if (victoryPresentationStarted && !VictoryNextButtonReady(Time.unscaledTime))
+            return;
+        if (HomeUnlocked && (PlayerPrefs.GetInt(DailyUnlockSeenKey, 0) == 0 || DailyClaimRequired))
+        {
+            ReturnHome();
+            return;
+        }
+        if (AircraftUnlockDue)
+        {
+            OpenAircraftUnlock();
+            return;
+        }
+        if (RequireHeart())
+            AdvanceLevel();
+    }
+
+    private void DrawResultPopup(string nextLabel, float headerTop)
     {
         if (levelCleared && (ratingPromptOpen || TryOpenRatingPrompt()))
         {
@@ -870,34 +905,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         DimScreen();
         if (levelCleared)
         {
-            var actionY = !winRewardGranted ? 237 : boostedWin ? 377 : 450;
-            var victoryPanel = Rect.MinMaxRect(33, 146, 367, actionY + 52 + 38);
-            DrawVictoryFireworks(Time.unscaledTime - victoryPopupAt);
-            DrawRaisedPopup(victoryPanel, "Level Complete!", 31);
-            if (PopupCloseButton(victoryPanel, "Back to Home"))
-            {
-                ReturnHome();
-                return;
-            }
-            if (winRewardGranted)
-            {
-                PaintCoin(new Rect(146, 213, 108, 98), pile: true);
-                ArtText(new Rect(140, 316, 120, 45), (boostedWin ? WinAdMultiplier * WinGold : WinGold).ToString(),
-                    33, Color.white, Cocoa);
-                if (!boostedWin &&
-                    ArtButton(new Rect(117, 377, 166, 52), "play", "Watch an ad to triple coins",
-                        $"▶ ×{WinAdMultiplier} Coins", 20))
-                {
-                    var version = resultVersion;
-                    rewardUnavailable = ads == null || !ads.TryShowReward(() => AwardWinAdBonus(version));
-                }
-            }
-            if (winRewardGranted && !boostedWin && rewardUnavailable)
-                ArtText(new Rect(85, 428, 230, 20), "Reward ad unavailable", 14, Color.white, Cocoa);
-            var actionLabel = nextLabel == "Next level" ? "Continue" : nextLabel;
-            if (ArtButton(new Rect(130, actionY, 140, 52), "green", actionLabel, actionLabel, 20) &&
-                RequireHeart())
-                AdvanceLevel();
+            DrawVictoryPopup(nextLabel, headerTop);
             return;
         }
 
@@ -907,10 +915,15 @@ public sealed partial class PantryGameplay : MonoBehaviour
             DrawPopupSurface(failurePanel);
             DrawPopupTitle(failurePanel, "Level Failed");
             ArtText(new Rect(104, 228, 192, 28), "Level " + level, 17, Cocoa);
-            if (PopupCloseButton(failurePanel, "Back to Home"))
+            if (HomeUnlocked && PopupCloseButton(failurePanel, "Back to Home"))
                 ReturnHome();
-            PaintArt(new Rect(166, 270, 68, 62), "heart", shadow: true);
-            ArtText(new Rect(166, 278, 68, 37), "−1", 25, Color.white, Cocoa);
+            if (HeartsUnlocked)
+            {
+                PaintArt(new Rect(166, 270, 68, 62), "heart", shadow: true);
+                ArtText(new Rect(166, 278, 68, 37), "−1", 25, Color.white, Cocoa);
+            }
+            else
+                ArtText(new Rect(89, 270, 222, 55), "Try again for free!", 21, Cocoa);
             if (ArtButton(new Rect(122, 360, 156, 48), "green", "Try Again", "Try Again") &&
                 RequireHeart())
                 Restart();
@@ -951,34 +964,49 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (insufficientGold || rewardUnavailable)
             ArtText(new Rect(75, 403, 250, 25),
                 insufficientGold ? "Not enough gold" : "Reward ad unavailable", 15, CoolInk);
-        if (ArtButton(new Rect(83, 440, 133, 44), "orange", "Review board", "Booster", 16))
+        if (ArtButton(new Rect(HomeUnlocked ? 83 : 133, 440, 133, 44), "orange", "Review board", "Booster", 16))
         {
             reviveOfferOpen = false;
             reviewingLoss = true;
         }
-        if (ArtButton(new Rect(226, 440, 91, 44), "green", "Home", "Home"))
+        if (HomeUnlocked && ArtButton(new Rect(226, 440, 91, 44), "green", "Home", "Home"))
             ReturnHome();
     }
 
     private void DrawBoard()
     {
         var area = MapArea;
-        PaintArt(new Rect(area.x - 8, area.y - 8, area.width + 16, area.height + 17), "board");
         if (Event.current.type == EventType.Repaint)
+        {
+            DrawBoardFrame(area);
             DrawBoardTexture(area);
+        }
 
         if (!showReference && (booster == Booster.Gun || booster == Booster.Ufo) &&
             GUI.Button(area, GUIContent.none, GUIStyle.none))
         {
             var pointer = Event.current.mousePosition - area.position;
-            var y = Mathf.FloorToInt(pointer.y / CellPitch + boardView.y);
-            var x = Mathf.FloorToInt(pointer.x / CellPitch + boardView.x);
-            if (x < 0 || x >= Size || y < 0 || y >= Size)
-                return;
-            var cell = y * Size + x;
+            var cell = BoardCellAt(pointer / CellPitch + boardView.position);
+            if (cell == Empty) return;
             var owner = PixelOwner(cell);
             UseOnBoard(pixelWorms.ContainsKey(owner) || pixelRules[owner] == PixelRule.Crate ? cell : owner);
         }
+    }
+
+    private int BoardCellAt(Vector2 grid)
+    {
+        int x = Mathf.FloorToInt(grid.x), y = Mathf.FloorToInt(grid.y);
+        if (x < 0 || x >= Size || y < 0 || y > Size) return Empty;
+        int cell = y * Size + x;
+        if (y < Size)
+        {
+            int owner = PixelOwner(cell);
+            if (board[owner] != Empty || pixelRules[owner] == PixelRule.Lake) return cell;
+        }
+        if (y == 0 || grid.y - y >= BrickDepth) return Empty;
+        int above = cell - Size;
+        int upperOwner = PixelOwner(above);
+        return board[upperOwner] != Empty || pixelRules[upperOwner] == PixelRule.Lake ? above : Empty;
     }
 
     private void AddPixelImpact(Vector2 center, Color color, bool broken, float scale = 1f)
@@ -1034,7 +1062,10 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (!hasTargets || Event.current.type != EventType.Repaint)
             return;
         var now = settingsOpen ? settingsOpenedAt :
-            purchaseBooster != Booster.None ? boosterPurchaseOpenedAt : Time.unscaledTime;
+            purchaseBooster != Booster.None ? boosterPurchaseOpenedAt :
+            BoosterIntroductionOpen ? boosterIntroductionOpenedAt :
+            SpeedOverlayOpen ? SpeedOverlayOpenedAt :
+            MechanicCinematicActive ? mechanicPauseStartedAt : Time.unscaledTime;
         foreach (var robot in workerTrips)
         {
             var exit = robot.Exiting ? Mathf.InverseLerp(robot.ExitStart, robot.ExitEnd, now) : 0f;
@@ -1052,8 +1083,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 Matrix4x4.Translate(-pivot);
             DrawAircraftThrusters(bounds, aircraftAnimationTime, robot.Bay);
             if (robot.Rule == BlockRule.Auto) PaintMechanic(bounds, "17.1", fit: true);
-            if (!PaintMechanic(bounds, AircraftMechanicSprite(robot.Rule), BlockColor(robot.Color), fit: true))
-                DrawAircraft(bounds, BlockColor(robot.Color), design: robot.Design);
+            DrawRuleAircraft(bounds, BlockColor(robot.Color), robot.Design, robot.Rule, false);
             GUI.matrix = previousMatrix;
             if (robot.Target != Empty)
             {
@@ -1096,11 +1126,12 @@ public sealed partial class PantryGameplay : MonoBehaviour
             boardView = new Rect(0, 0, Size, Size);
             return;
         }
-        var side = Mathf.Min(Size, Mathf.Max(maxX - minX + 1, maxY - minY + 1) + 1f);
+        var textureRows = Size + BrickDepth;
+        var side = Mathf.Min(textureRows, Mathf.Max(maxX - minX + 1, maxY - minY + 1 + BrickDepth) + 1f);
         var centerX = (minX + maxX + 1f) * 0.5f;
-        var centerY = (minY + maxY + 1f) * 0.5f;
-        boardView = new Rect(Mathf.Clamp(centerX - side * 0.5f, 0, Size - side),
-            Mathf.Clamp(centerY - side * 0.5f, 0, Size - side), side, side);
+        var centerY = (minY + maxY + 1f + BrickDepth) * 0.5f;
+        float left = side > Size ? (Size - side) * 0.5f : Mathf.Clamp(centerX - side * 0.5f, 0, Size - side);
+        boardView = new Rect(left, Mathf.Clamp(centerY - side * 0.5f, 0, textureRows - side), side, side);
     }
 
     private Vector2 CellPosition(int cell)
@@ -1115,6 +1146,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         if (IsFireChannel(color)) return new Color32(247, 114, 49, 255);
         if (IsReferenceBoard && level <= 10 && color >= 0)
             return PantryCampaignBoard.SkyColor(level, color);
+        if (artworkPalette != null && color >= 0 && color < artworkPalette.Length) return artworkPalette[color];
         if (color >= 0 && color == artworkOutlineColor)
             return ArtworkOutlineInk;
         return color < Palette.Length ? Palette[color] :
@@ -1146,15 +1178,20 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 continue;
             var trip = workerTrips.Find(robot => robot.Bay == bay && !robot.Exiting);
             var now = settingsOpen ? settingsOpenedAt :
-                purchaseBooster != Booster.None ? boosterPurchaseOpenedAt : Time.unscaledTime;
+                purchaseBooster != Booster.None ? boosterPurchaseOpenedAt :
+                BoosterIntroductionOpen ? boosterIntroductionOpenedAt :
+                SpeedOverlayOpen ? SpeedOverlayOpenedAt :
+            MechanicCinematicActive ? mechanicPauseStartedAt : Time.unscaledTime;
             if (trip == null || now < trip.Ready) continue;
 
             var slot = TraySlotBounds(bay);
-            var stand = new Rect(slot.x + slot.width * .10f, slot.y + slot.height * .22f,
-                slot.width * .80f, slot.height * .56f);
+            var side = Mathf.Min(slot.width, slot.height) * .80f;
+            var depth = Mathf.Clamp(side * .12f, 3f, 6f);
+            var stand = new Rect(slot.center.x - side * .5f, slot.center.y - (side + depth) * .5f,
+                side, side + depth);
             var color = BlockColor(block.Color);
             PaintPopupLayer(stand, Color.Lerp(color, Ink, .44f), 7f);
-            var top = new Rect(stand.x + 1f, stand.y + 1f, stand.width - 2f, stand.height - 5f);
+            var top = new Rect(stand.x + 1f, stand.y + 1f, side - 2f, side - 2f);
             PaintPopupLayer(top, color, 6f);
             ArtText(top, block.Remaining.ToString(), Mathf.Clamp(Mathf.RoundToInt(top.height * .78f), 10, 18),
                 Paper, Ink);
@@ -1218,7 +1255,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var start = 200f - (pending.Length * width + (pending.Length - 1) * columnGap) * 0.5f;
         var horizontal = animate && row == 0 && conveyorSlides != null ? GetSlideOffset(conveyorSlides[lane]) : 0f;
         var vertical = animate ? LaneSlideOffset(lane, row) : 0f;
-        var x = start + (lane + horizontal) * (width + columnGap);
+        var x = start + (AircraftColumn(lane) + horizontal) * (width + columnGap);
         var y = (row + vertical) * (rowHeight + LaneRowGap);
         return new Rect(x, y, width, rowHeight);
     }
@@ -1280,13 +1317,6 @@ public sealed partial class PantryGameplay : MonoBehaviour
                     var circleY = bounds.center.y + spriteHeight * .135f;
                     ArtText(new Rect(bounds.center.x - 15f, circleY - 7f, 30f, 14f),
                         ammo, Mathf.Clamp(Mathf.RoundToInt(spriteHeight * .28f), 9, 14), Paper, Ink);
-                    text = text == ammo ? string.Empty : text.Substring(0, text.Length - ammo.Length - 1);
-                }
-                if (text.Length > 0 && text != "?")
-                {
-                    var badgeWidth = Mathf.Min(bounds.width, text.Length > 3 ? 52 : 22);
-                    var badge = new Rect(bounds.center.x - badgeWidth * .5f, bounds.yMax - 9f, badgeWidth, 10f);
-                    GUI.Label(badge, text, counterStyle);
                 }
                 if (block.LockCount > 0 && block.LockColor >= 0)
                     Fill(new Rect(bounds.x + 3, bounds.y + 3, 9, 9), KeyMarkerColor(block.LockColor));
@@ -1308,9 +1338,27 @@ public sealed partial class PantryGameplay : MonoBehaviour
         DrawBooster(boosterTop, 3, Booster.Ufo, "UFO", true);
     }
 
+    private Rect BoosterBounds(Booster option, float top)
+    {
+        const float width = 62f;
+        const float pitch = 89f;
+        var count = 0;
+        var position = 0;
+        for (var index = 1; index < BoosterUnlockLevels.Length; index++)
+        {
+            if (!IsBoosterUnlocked((Booster)index)) continue;
+            count++;
+            if (index < (int)option) position++;
+        }
+        var groupWidth = width + Mathf.Max(0, count - 1) * pitch;
+        return new Rect((400f - groupWidth) * .5f + position * pitch, top, width, BoosterButtonHeight);
+    }
+
     private void DrawBooster(float boosterTop, int index, Booster option, string label, bool available)
     {
-        var bounds = new Rect(37 + index * 89, boosterTop, 62, BoosterButtonHeight);
+        if (!IsBoosterUnlocked(option))
+            return;
+        var bounds = BoosterBounds(option, boosterTop);
         var used = option == Booster.AddSlot && boosterUsed[(int)option];
         var count = boosterInventory[(int)option];
         var enabled = !levelCleared && (count == 0 || (!used && available));

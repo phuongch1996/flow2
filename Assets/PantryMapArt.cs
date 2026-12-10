@@ -6,48 +6,137 @@ public sealed partial class PantryGameplay
     private Texture2D boardTexture;
     private readonly List<int> boardOverlays = new List<int>();
     private const int TileTexels = 16;
+    private const int BrickFrontTexels = TileTexels / 3;
+    private const float BrickDepth = (float)BrickFrontTexels / TileTexels;
     private const float ExposedBrickFrontHeight = 0.525f;
     private const float BrickCornerBevel = 0.125f;
-    [System.Flags]
-    private enum BrickNeighbors : byte
-    {
-        None = 0,
-        Left = 1,
-        Right = 2,
-        Above = 4,
-        Below = 8,
-        BelowLeft = 16,
-        BelowRight = 32
-    }
-
-    private static readonly Vector2[][] BrickLightingByNeighbors = CreateBrickLightingVariants();
     private static Texture2D brickEffectTexture;
     private static readonly Color BrickShadow = new Color32(13, 17, 23, 255);
     private Color32[] boardColors;
+    private Color32[] cellColors;
     private Color32[] lastCellColors;
-    private BrickNeighbors[] lastCellNeighbors;
-    private Texture2D skyBackground;
+    private byte[] brickBevelMask;
+    private float brickBevelTexels;
+    private float brickPartialBevelTint;
+    private bool boardTextureStyleDirty;
+    private PantrySpaceArt missionArt;
+    private Color32[] artworkPalette;
+    private Texture2D previewTexture;
+    private Color32[] previewPixels;
+    private Rect previewUV;
+    private bool LargeSpaceArtwork => IsReferenceBoard &&
+        (PantryLargeSpaceLevels.Contains(level) || PantryFullFrameLevels.HasTransparency(level));
+
+    private void CaptureBoardPreview()
+    {
+        if (previewPixels == null || previewPixels.Length != board.Length)
+            previewPixels = new Color32[board.Length];
+        for (int i = 0; i < board.Length; i++)
+        {
+            int owner = PixelOwner(i), color = board[owner];
+            previewPixels[(Size - 1 - i / Size) * Size + i % Size] =
+                color == Empty && pixelRules[owner] != PixelRule.Lake ? Color.clear :
+                LargeSpaceArtwork && pixelRules[owner] == PixelRule.Hidden ? BlockColor(color) : GetPixelColor(owner, color);
+        }
+        // Include the stored subjects of caves, gates, crates and collectors in
+        // the complete picture even when every target starts behind a gate.
+        foreach (var cave in pixelCaves)
+            foreach (var pixel in cave.Pixels)
+                previewPixels[(Size - 1 - pixel.Cell / Size) * Size + pixel.Cell % Size] = BlockColor(pixel.Color);
+        previewUV = new Rect(boardView.xMin / Size, 1f - boardView.yMax / Size,
+            boardView.width / Size, boardView.height / Size);
+        previewDirty = true;
+    }
+
+    private bool previewDirty;
+
+    private void DrawBoardFrame(Rect bounds, bool shadow = false)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        var frame = new Rect(bounds.x - 6, bounds.y - 6, bounds.width + 12, bounds.height + 12);
+        if (shadow)
+            DrawArtShadow(frame, Texture2D.whiteTexture, ScaleMode.StretchToFill, 7f, 1.5f);
+        PaintPopupLayer(frame, new Color32(88, 105, 156, 255), 7f);
+        DrawGameplaySky(bounds, true);
+    }
+
+    private void DrawBoardPreview(Rect bounds)
+    {
+        if (Event.current.type != EventType.Repaint || previewPixels == null) return;
+        if (previewTexture == null || previewTexture.width != Size)
+        {
+            if (previewTexture != null) Destroy(previewTexture);
+            previewTexture = new Texture2D(Size, Size, TextureFormat.RGBA32, false)
+                { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        }
+        if (previewDirty)
+        {
+            previewTexture.SetPixels32(previewPixels);
+            previewTexture.Apply(false);
+            previewDirty = false;
+        }
+        DrawGridTexture(bounds, previewTexture, previewUV);
+    }
+
+    // Leave the frame margin empty if the fitted view extends beyond the texture.
+    private static void DrawGridTexture(Rect bounds, Texture2D texture, Rect uv)
+    {
+        var clipped = Rect.MinMaxRect(Mathf.Clamp01(uv.xMin), Mathf.Clamp01(uv.yMin),
+            Mathf.Clamp01(uv.xMax), Mathf.Clamp01(uv.yMax));
+        if (clipped != uv)
+        {
+            bounds = new Rect(bounds.x + (clipped.xMin - uv.xMin) * bounds.width / uv.width,
+                bounds.y + (uv.yMax - clipped.yMax) * bounds.height / uv.height,
+                bounds.width * clipped.width / uv.width, bounds.height * clipped.height / uv.height);
+        }
+        GUI.DrawTextureWithTexCoords(bounds, texture, clipped, true);
+    }
     private bool boardTextureDirty = true;
 
-    private void DrawBoardTexture(Rect area)
+    private void UpdateBrickTileStyle(float physicalCellPitch)
     {
+        // A fixed one-texel bevel falls between screen samples on dense maps.
+        // Aim for 0.65 display pixels per edge while keeping a visible flat top.
+        float width = Mathf.Clamp(TileTexels * .65f / Mathf.Max(physicalCellPitch, .5f),
+            1f, TileTexels * .25f);
+        if (brickBevelMask != null && Mathf.Approximately(width, brickBevelTexels)) return;
+        brickBevelTexels = width;
+        brickPartialBevelTint = 1f - .10f * (width - Mathf.Floor(width));
+        if (brickBevelMask == null) brickBevelMask = new byte[TileTexels * TileTexels];
+        for (int y = 0; y < TileTexels; y++)
+        for (int x = 0; x < TileTexels; x++)
+        {
+            int inset = Mathf.Min(Mathf.Min(x, TileTexels - 1 - x), Mathf.Min(y, TileTexels - 1 - y));
+            float coverage = Mathf.Clamp01(width - inset);
+            brickBevelMask[y * TileTexels + x] = coverage >= 1f ? (byte)1 : coverage > 0f ? (byte)2 : (byte)0;
+        }
+        boardTextureStyleDirty = true;
+        boardTextureDirty = true;
+    }
+
+    private void UpdateBoardTexture()
+    {
+        if (brickBevelMask == null) UpdateBrickTileStyle(TileTexels);
         var resolution = Size * TileTexels;
         if (boardTexture == null || boardTexture.width != resolution)
         {
             if (boardTexture != null)
                 Destroy(boardTexture);
-            boardTexture = new Texture2D(resolution, resolution, TextureFormat.RGBA32, false)
+            boardTexture = new Texture2D(resolution, resolution + BrickFrontTexels, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
-            boardColors = new Color32[resolution * resolution];
+            boardColors = new Color32[boardTexture.width * boardTexture.height];
+            cellColors = new Color32[board.Length];
             lastCellColors = new Color32[board.Length];
-            lastCellNeighbors = new BrickNeighbors[board.Length];
             boardTextureDirty = true;
+            boardTextureStyleDirty = true;
         }
         if (boardTextureDirty)
         {
+            // Also update textures retained by an editor hot reload.
+            boardTexture.filterMode = FilterMode.Bilinear;
             boardOverlays.Clear();
             var changed = false;
             for (var cell = 0; cell < board.Length; cell++)
@@ -55,40 +144,57 @@ public sealed partial class PantryGameplay
                 var owner = PixelOwner(cell);
                 var color = board[owner];
                 var rule = pixelRules[owner];
-                Color32 face =
+                cellColors[cell] =
                     color == Empty && rule != PixelRule.Lake ? Color.clear : GetPixelColor(owner, color);
-                var neighbors = face.a > 0 ? GetBrickNeighbors(cell) : BrickNeighbors.None;
-                if (!lastCellColors[cell].Equals(face) || lastCellNeighbors[cell] != neighbors)
-                {
-                    StampBrickTile(cell, face, resolution, BrickLightingByNeighbors[(int)neighbors], neighbors);
-                    lastCellColors[cell] = face;
-                    lastCellNeighbors[cell] = neighbors;
-                    changed = true;
-                }
-                if (owner == cell && (rule != PixelRule.Normal || (IsReferenceBoard && pixelHp[cell] > 1)))
+                if (owner == cell && (rule != PixelRule.Normal || (IsReferenceBoard && !LargeSpaceArtwork && pixelHp[cell] > 1)))
                     boardOverlays.Add(cell);
             }
+            for (int cell = 0; cell < board.Length; cell++)
+            {
+                int above = cell - Size;
+                var upperFace = above >= 0 ? cellColors[above] : default;
+                bool frontChanged = cellColors[cell].a == 0 && above >= 0 && !upperFace.Equals(lastCellColors[above]);
+                if (!boardTextureStyleDirty && cellColors[cell].Equals(lastCellColors[cell]) && !frontChanged) continue;
+                StampBrickTile(cell, cellColors[cell], upperFace, resolution);
+                changed = true;
+            }
+            (lastCellColors, cellColors) = (cellColors, lastCellColors);
             if (changed)
             {
                 boardTexture.SetPixels32(boardColors);
                 boardTexture.Apply(false);
             }
+            boardTextureStyleDirty = false;
             boardTextureDirty = false;
         }
+    }
+
+    private void DrawBoardTexture(Rect area)
+    {
+        var guiMatrix = GUI.matrix;
+        float pixelScale = Mathf.Min(guiMatrix.MultiplyVector(Vector3.right).magnitude,
+            guiMatrix.MultiplyVector(Vector3.up).magnitude);
+        UpdateBrickTileStyle(CellPitch * pixelScale);
+        UpdateBoardTexture();
         // Draw the grid in one pass so fractional screen scaling cannot open seams between strips.
-        var uv = new Rect(boardView.xMin / Size, 1f - boardView.yMax / Size,
-            boardView.width / Size, boardView.height / Size);
-        // Offset the shared silhouette so shadows follow the artwork without seams between pixels.
-        var shadowDrop = Mathf.Clamp(CellPitch * .14f, .65f, 3f);
-        var shadowUV = uv;
-        shadowUV.y += uv.height * shadowDrop / area.height;
-        shadowUV.height -= uv.height * shadowDrop / area.height;
-        var shadowBounds = Rect.MinMaxRect(area.x, area.y + shadowDrop, area.xMax, area.yMax);
-        var previousColor = GUI.color;
-        GUI.color = previousColor * new Color(.18f, .12f, .23f, .30f);
-        GUI.DrawTextureWithTexCoords(shadowBounds, boardTexture, shadowUV, true);
-        GUI.color = previousColor;
-        GUI.DrawTextureWithTexCoords(area, boardTexture, uv, true);
+        float textureRows = boardTexture.height / (float)TileTexels;
+        var uv = new Rect(boardView.xMin / Size, 1f - boardView.yMax / textureRows,
+            boardView.width / Size, boardView.height / textureRows);
+        // Sample the raised tiles behind themselves so the shadow only shows on open ground.
+        float drop = Mathf.Clamp(CellPitch * .16f, .7f, 2.5f);
+        var shadowOffset = new Vector2(-.6f * drop * uv.width / area.width, drop * uv.height / area.height);
+        var previous = GUI.color;
+        void DrawShadow(float distance, float opacity)
+        {
+            var shadowUV = uv;
+            shadowUV.position += shadowOffset * distance;
+            GUI.color = previous * new Color(.16f, .22f, .32f, opacity);
+            DrawGridTexture(area, boardTexture, shadowUV);
+        }
+        DrawShadow(1.9f, .10f);
+        DrawShadow(1f, .19f);
+        GUI.color = previous;
+        DrawGridTexture(area, boardTexture, uv);
         foreach (var cell in boardOverlays)
         {
             var position = CellPosition(cell);
@@ -99,7 +205,7 @@ public sealed partial class PantryGameplay
             DrawMapArt(cell, bounds);
             if (pixelRules[cell] != PixelRule.Worm && pixelRules[cell] != PixelRule.Crate && pixelRules[cell] != PixelRule.Armor &&
                 !IsHiddenKeyConcealed(cell) && (pixelRules[cell] == PixelRule.Ice ||
-                (IsReferenceBoard && !multiCell && pixelHp[cell] > 1)))
+                (IsReferenceBoard && !LargeSpaceArtwork && !multiCell && pixelHp[cell] > 1)))
                 GUI.Label(bounds, pixelHp[cell].ToString(), centerStyle);
         }
         foreach (var wood in woodBarriers)
@@ -120,53 +226,11 @@ public sealed partial class PantryGameplay
         DrawFortressGuards(area);
     }
 
-    private bool IsDrawnBrick(int cell)
-    {
-        var owner = PixelOwner(cell);
-        return board[owner] != Empty || pixelRules[owner] == PixelRule.Lake;
-    }
-
-    private BrickNeighbors GetBrickNeighbors(int cell)
-    {
-        var x = cell % Size;
-        var below = cell + Size;
-        var hasRowBelow = below < board.Length;
-        var neighbors = BrickNeighbors.None;
-        if (cell >= Size && IsDrawnBrick(cell - Size))
-            neighbors |= BrickNeighbors.Above;
-        if (hasRowBelow && IsDrawnBrick(below))
-            neighbors |= BrickNeighbors.Below;
-        if (x > 0 && IsDrawnBrick(cell - 1))
-        {
-            neighbors |= BrickNeighbors.Left;
-            if (hasRowBelow && IsDrawnBrick(below - 1))
-                neighbors |= BrickNeighbors.BelowLeft;
-        }
-        if (x + 1 < Size && IsDrawnBrick(cell + 1))
-        {
-            neighbors |= BrickNeighbors.Right;
-            if (hasRowBelow && IsDrawnBrick(below + 1))
-                neighbors |= BrickNeighbors.BelowRight;
-        }
-        return neighbors;
-    }
-
-    private static Vector2[][] CreateBrickLightingVariants()
-    {
-        var variants = new Vector2[64][];
-        for (var index = 0; index < variants.Length; index++)
-            variants[index] = CreateBrickLighting((BrickNeighbors)index, reflectionStrength: 0.18f);
-        return variants;
-    }
-
-    private static Vector2[] CreateBrickLighting(BrickNeighbors neighbors, float reflectionStrength)
+    private static Vector2[] CreateImpactLighting(float reflectionStrength)
     {
         var lighting = new Vector2[TileTexels * TileTexels];
         const float antialias = TileTexels;
-        var hasLeft = (neighbors & BrickNeighbors.Left) != 0;
-        var hasRight = (neighbors & BrickNeighbors.Right) != 0;
-        var hasFront = (neighbors & BrickNeighbors.Below) == 0;
-        var frontHeight = hasFront ? ExposedBrickFrontHeight : 0f;
+        const float frontHeight = ExposedBrickFrontHeight;
         for (var y = 0; y < TileTexels; y++)
         {
             for (var x = 0; x < TileTexels; x++)
@@ -187,7 +251,7 @@ public sealed partial class PantryGameplay
                 var frontLight = Mathf.Lerp(-0.35f, -0.19f, frontDepth);
                 var lightDirection = Mathf.Clamp01(0.55f + topY * 2.1f);
                 var sideLight = Mathf.Lerp(-0.20f, -0.09f, lightDirection);
-                var verticalFace = frontHeight == 0f ? sideLight : Mathf.Lerp(frontLight, sideLight,
+                var verticalFace = Mathf.Lerp(frontLight, sideLight,
                     Mathf.Clamp01((v - frontHeight) * antialias));
                 // Broad reflected light follows the convex surface toward the rounded rim.
                 var surfaceX = topX / 0.463f;
@@ -198,38 +262,18 @@ public sealed partial class PantryGameplay
                 var surfaceLight = 0.015f + lightDirection * 0.1f + curvature * 0.1f + reflection * reflectionStrength;
                 var rim = Mathf.Clamp01(1f + top * 9f) * topCoverage;
                 var rimLight = Mathf.Lerp(-0.09f, 0.23f, lightDirection);
-                var frontLip = frontHeight == 0f ? 0f :
-                    Mathf.Clamp01(1f - Mathf.Abs(v - frontHeight) * antialias * 0.65f);
+                var frontLip = Mathf.Clamp01(1f - Mathf.Abs(v - frontHeight) * antialias * 0.65f);
                 var shade = Mathf.Lerp(verticalFace, surfaceLight, topCoverage) + rim * rimLight +
                     frontLip * topCoverage * 0.06f;
-                var lowerShadow = hasFront ? 1f - Mathf.SmoothStep(0f, 1f, v / 0.28f) : 0f;
-                var leftShadow = hasLeft ? 0f : 1f - Mathf.SmoothStep(0f, 1f, u / 0.20f);
-                var rightShadow = hasRight ? 0f : 1f - Mathf.SmoothStep(0f, 1f, (1f - u) / 0.20f);
+                var lowerShadow = 1f - Mathf.SmoothStep(0f, 1f, v / 0.28f);
+                var leftShadow = 1f - Mathf.SmoothStep(0f, 1f, u / 0.20f);
+                var rightShadow = 1f - Mathf.SmoothStep(0f, 1f, (1f - u) / 0.20f);
                 shade -= Mathf.Max(0.07f * lowerShadow, 0.04f * Mathf.Max(leftShadow, rightShadow));
-                // Adjacent colors share the same lighting at their border. Keep the bevel on exposed edges.
-                const float joinedTopLight = 0.11f;
-                var joinedFrontLight = Mathf.Lerp(-0.31f, joinedTopLight, Mathf.SmoothStep(0f, 1f, frontDepth));
-                var left = hasLeft ? JoinedBrickEdge(x) : 0f;
-                var right = hasRight ? JoinedBrickEdge(TileTexels - 1 - x) : 0f;
-                var topJoin = (neighbors & BrickNeighbors.Above) != 0 ? JoinedBrickEdge(TileTexels - 1 - y) : 0f;
-                var bottomJoin = (neighbors & BrickNeighbors.Below) != 0 ? JoinedBrickEdge(y) : 0f;
-                var leftLight = hasFront && (neighbors & BrickNeighbors.BelowLeft) == 0 ? joinedFrontLight : joinedTopLight;
-                var rightLight = hasFront && (neighbors & BrickNeighbors.BelowRight) == 0 ? joinedFrontLight : joinedTopLight;
-                shade = Mathf.Lerp(shade, leftLight, left);
-                shade = Mathf.Lerp(shade, rightLight, right);
-                var verticalJoin = Mathf.Max(topJoin, bottomJoin);
-                shade = Mathf.Lerp(shade, joinedTopLight, verticalJoin);
-                var join = Mathf.Max(verticalJoin, Mathf.Max(left, right));
-                shade -= (1f - bodyCoverage) * join * 0.06f;
-                bodyCoverage = Mathf.Lerp(bodyCoverage, 1f, join);
                 lighting[y * TileTexels + x] = new Vector2(shade, bodyCoverage);
             }
         }
         return lighting;
     }
-
-    private static float JoinedBrickEdge(int distanceInTexels) =>
-        1f - Mathf.SmoothStep(0f, 1f, distanceInTexels / 3f);
 
     private static float ChamferedBrickDistance(float x, float y, float halfWidth, float halfHeight, float bevel)
     {
@@ -257,16 +301,41 @@ public sealed partial class PantryGameplay
         return shaded;
     }
 
-    private void StampBrickTile(int cell, Color32 face, int resolution, Vector2[] lighting, BrickNeighbors neighbors)
+    private void StampBrickTile(int cell, Color32 face, Color32 upperFace, int resolution)
     {
-        var source = face.a > 0 ? GetPixelSprite(face) : null;
-        var index = ((Size - 1 - cell / Size) * resolution + cell % Size) * TileTexels;
-        for (var y = 0; y < TileTexels; y++)
+        int row = cell / Size;
+        int offset = ((Size - 1 - row) * TileTexels + BrickFrontTexels) * resolution + cell % Size * TileTexels;
+        static Color32 Tint(Color32 c, float intensity) => new Color32((byte)Mathf.RoundToInt(c.r * intensity),
+            (byte)Mathf.RoundToInt(c.g * intensity), (byte)Mathf.RoundToInt(c.b * intensity), c.a);
+
+        // Every top occupies its exact grid square. Depth projects only into the space below it.
+        void StampFront(int bottom, Color32 pigment)
         {
-            for (var x = 0; x < TileTexels; x++)
-                boardColors[index + y * resolution + x] = face.a == 0
-                    ? Color.clear : StampPixelColor(source, x, y, lighting[y * TileTexels + x], face, neighbors);
+            var front = Tint(pigment, .79f);
+            var baseEdge = Tint(pigment, .73f);
+            for (int y = 0; y < BrickFrontTexels; y++)
+                System.Array.Fill(boardColors, y == 0 ? baseEdge : front, bottom + y * resolution, TileTexels);
         }
+
+        if (face.a == 0)
+        {
+            for (int y = 0; y < TileTexels; y++)
+                System.Array.Clear(boardColors, offset + y * resolution, TileTexels);
+            if (upperFace.a != 0)
+                StampFront(offset + (TileTexels - BrickFrontTexels) * resolution, upperFace);
+        }
+        else
+        {
+            var bevel = Tint(face, .90f);
+            var partialBevel = Tint(face, brickPartialBevelTint);
+            for (int y = 0; y < TileTexels; y++)
+            for (int x = 0; x < TileTexels; x++)
+            {
+                byte edge = brickBevelMask[y * TileTexels + x];
+                boardColors[offset + y * resolution + x] = edge == 1 ? bevel : edge == 2 ? partialBevel : face;
+            }
+        }
+        if (row == Size - 1) StampFront(offset - BrickFrontTexels * resolution, face);
     }
 
     private static void DrawBrickEffect(Rect bounds, Color color)
@@ -278,7 +347,7 @@ public sealed partial class PantryGameplay
                 filterMode = FilterMode.Bilinear,
                 wrapMode = TextureWrapMode.Clamp
             };
-            var lighting = CreateBrickLighting(BrickNeighbors.None, reflectionStrength: 0.30f);
+            var lighting = CreateImpactLighting(reflectionStrength: 0.30f);
             var colors = new Color32[lighting.Length];
             for (var i = 0; i < colors.Length; i++)
                 colors[i] = ShadeBrick(new Color(0.83f, 0.83f, 0.83f), lighting[i]);
@@ -289,18 +358,6 @@ public sealed partial class PantryGameplay
         GUI.color = color;
         GUI.DrawTexture(bounds, brickEffectTexture);
         GUI.color = previous;
-    }
-
-    private void DrawSkyBackground(Rect area)
-    {
-        if (Event.current.type != EventType.Repaint)
-            return;
-        if (skyBackground == null)
-            skyBackground = Resources.Load<Texture2D>("PantrySkyBackground");
-        if (skyBackground != null)
-            GUI.DrawTexture(area, skyBackground, ScaleMode.ScaleAndCrop, true);
-        else
-            Fill(area, new Color32(156, 218, 239, 255));
     }
 
     private void DrawMapArt(int cell, Rect bounds)
@@ -369,8 +426,11 @@ public sealed partial class PantryGameplay
 
     private void OnDestroy()
     {
+        if (homeCometTexture != null) Destroy(homeCometTexture);
+        if (driftingStars != null) Destroy(driftingStars);
         if (boardTexture != null)
             Destroy(boardTexture);
+        if (previewTexture != null) Destroy(previewTexture);
         foreach (var texture in aircraftTextures)
             if (texture != null)
                 Destroy(texture);

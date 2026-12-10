@@ -29,7 +29,7 @@ public sealed partial class PantryGameplay
             var from = conveyorLanes[step];
             var to = conveyorLanes[step + 1];
             var plane = pending[from][0];
-            var horizontal = from - to + GetSlideOffset(conveyorSlides[from]);
+            var horizontal = AircraftColumn(from) - AircraftColumn(to) + GetSlideOffset(conveyorSlides[from]);
             var vertical = LaneSlideOffset(from, 0);
             RemovePendingAircraft(from, 0);
             pending[to].Add(plane);
@@ -49,7 +49,7 @@ public sealed partial class PantryGameplay
             var previous = GUI.matrix;
             var next = step + 1 < conveyorLanes.Length ? step + 1 : step;
             var prior = step > 0 ? step - 1 : step;
-            var forwards = conveyorLanes[next] >= conveyorLanes[prior];
+            var forwards = AircraftColumn(conveyorLanes[next]) >= AircraftColumn(conveyorLanes[prior]);
             GUIUtility.RotateAroundPivot(forwards ? 90f : -90f, from.center);
             var radius = Mathf.Min(from.width, from.height) * .5f;
             PaintMechanic(new Rect(from.center.x - radius, from.center.y - radius, radius * 2, radius * 2), "28");

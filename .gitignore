@@ -6,3 +6,7 @@
 /Builds/
 *.csproj
 *.sln
+
+._*
+
+mono_crash.*

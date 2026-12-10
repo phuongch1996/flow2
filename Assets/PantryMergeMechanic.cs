@@ -45,6 +45,11 @@ public sealed partial class PantryGameplay
             pending[2] = new List<AntBlock>();
             laneSlides = new UnityEngine.Vector2[pending.Length, MaxVisibleLaneRows];
         }
+        if (PantryLargeSpaceLevels.Contains(level))
+        {
+            ApplyPlannedSpaceMerge();
+            return;
+        }
         RefreshOutside();
         var reachable = new bool[counts.Length];
         for (var cell = 0; cell < board.Length; cell++)
@@ -97,6 +102,39 @@ public sealed partial class PantryGameplay
         SplitMergeAircraft(sourceLane, sourceIndex);
     }
 
+    private void ApplyPlannedSpaceMerge()
+    {
+        var plan = PantrySpaceLayoutPlan.Get(level);
+        if (plan.MergeCapacity > 0)
+        {
+            for (var lane = 0; lane < pending.Length; lane++)
+                for (var row = 0; row < pending[lane].Count; row++)
+                {
+                    var block = pending[lane][row];
+                    if (IsPlainMergeAircraft(block) && block.Remaining == plan.MergeCapacity &&
+                        referenceProfile.Colors[block.Color].SourceColor == plan.MergeSourceColor)
+                    {
+                        SplitMergeAircraft(lane, row);
+                        return;
+                    }
+                }
+        }
+        else
+            for (var a = 0; a < pending.Length; a++)
+                for (var b = a + 1; b < pending.Length; b++)
+                    for (var c = b + 1; c < pending.Length; c++)
+                    {
+                        if (pending[a].Count == 0 || pending[b].Count == 0 || pending[c].Count == 0) continue;
+                        var first = pending[a][0];
+                        if (!IsPlainMergeAircraft(first) || !IsPlainMergeAircraft(pending[b][0]) ||
+                            !IsPlainMergeAircraft(pending[c][0]) || pending[b][0].Color != first.Color ||
+                            pending[c][0].Color != first.Color) continue;
+                        MarkMergeGroup(1, new[] { a, b, c });
+                        return;
+                    }
+        throw new InvalidOperationException("Cannot preserve planned space-art merge aircraft in level " + level);
+    }
+
     private void SplitMergeAircraft(int lane, int index)
     {
         var source = pending[lane][index];
@@ -132,11 +170,11 @@ public sealed partial class PantryGameplay
         return members == 3;
     }
 
-    private void DispatchMergedGroup(int group)
+    private void DispatchMergedGroup(int lane)
     {
-        var lane = Array.FindIndex(pending, column => column.Count > 0 && column[0].MergeGroup == group);
-        if (lane == -1 || !CanMergeGroup(lane, 0) || FindOpenBay() == Empty)
+        if (!CanMergeGroup(lane, 0) || FindOpenBay() == Empty)
             throw new InvalidOperationException("Merge group is not ready.");
+        var group = pending[lane][0].MergeGroup;
         var color = pending[lane][0].Color;
         var queueOrigin = PendingAircraftPosition(lane, 0);
         var ammo = 0;

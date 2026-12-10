@@ -117,8 +117,13 @@ public sealed partial class PantryGameplay
                 PlaceWrappedPlaneAndKnife();
                 break;
             case Lesson.LinkedBoxes:
-                MarkBlock(0, 0, BlockRule.Linked);
-                MarkBlock(1, 0, BlockRule.Linked);
+                for (int lane = 0; lane < 2; lane++)
+                {
+                    var plane = pending[lane][0];
+                    plane.Rule = BlockRule.Linked;
+                    plane.LinkGroup = 1;
+                    pending[lane][0] = plane;
+                }
                 break;
             case Lesson.SwapBoxes:
                 for (var lane = 0; lane < 2; lane++)
@@ -219,14 +224,15 @@ public sealed partial class PantryGameplay
 
     private bool CanTransferBlock(int lane, int index) => CanTransferBlockCore(lane, index, false);
 
-    private bool CanTransferBlockCore(int lane, int index, bool automatic)
+    private bool CanTransferBlockCore(int lane, int index, bool automatic, bool pickWaitingRows = false)
     {
         if (levelCleared || lane < 0 || lane >= pending.Length || index < 0 || index >= pending[lane].Count ||
             index >= PantryLevelCatalog.BlockRows)
             return false;
         var selected = pending[lane][index];
+        var cherryPick = pickWaitingRows || booster == Booster.CherryPick;
         if (selected.Rule == BlockRule.Clamp || selected.Rule == BlockRule.Hammer)
-            return selected.Rule == BlockRule.Hammer ? index == 0 || booster == Booster.CherryPick :
+            return selected.Rule == BlockRule.Hammer ? index == 0 || cherryPick :
                 index == 0 && lockedClampBays > 0;
         if (selected.Remaining <= 0)
             return false;
@@ -246,13 +252,9 @@ public sealed partial class PantryGameplay
             return CanMergeGroup(lane, index);
         if (selected.LinkGroup != 0)
         {
-            var linkedLane = lane == 0 ? 1 : 0;
-            return index == 0 && HasTwoOpenBays() && pending[linkedLane].Count > 0 &&
-                pending[linkedLane][0].LinkGroup == selected.LinkGroup &&
-                pending[linkedLane][0].FrozenRemaining == 0 &&
-                pending[linkedLane][0].LockCount == 0 &&
-                (!pending[linkedLane][0].HasSwitch || pending[linkedLane][0].SwitchOpen) &&
-                !pending[linkedLane][0].InPipe && !IsCursedByAdjacentSource(linkedLane, 0);
+            if ((index != 0 && !cherryPick) || !HasTwoOpenBays()) return false;
+            if (!FindSelectableLinkedPartner(lane, selected, out var linkedLane, out var linkedRow, cherryPick, index)) return false;
+            return LinkedMemberReady(lane, index) && LinkedMemberReady(linkedLane, linkedRow);
         }
         switch (pending[lane][index].Rule)
         {
@@ -263,10 +265,6 @@ public sealed partial class PantryGameplay
             case BlockRule.Locked:
             case BlockRule.Switch:
             case BlockRule.Cursed: return lessonUnlocked;
-            case BlockRule.Linked:
-                var partner = 1 - lane;
-                return HasTwoOpenBays() && index == 0 && pending[partner].Count > 0 &&
-                    pending[partner][0].Rule == BlockRule.Linked;
             default: return true;
         }
     }
@@ -299,9 +297,66 @@ public sealed partial class PantryGameplay
         var rows = includeWaitingRows ? PantryLevelCatalog.BlockRows : 1;
         for (var lane = 0; lane < pending.Length; lane++)
             for (var row = 0; row < rows && row < pending[lane].Count; row++)
-                if (CanTransferBlock(lane, row))
+                if (CanTransferBlockCore(lane, row, false, includeWaitingRows))
                     return true;
         return false;
+    }
+
+    private int FindLinkedPartnerLane(int lane, AntBlock plane, int[] rows = null)
+    {
+        for (int other = 0; other < pending.Length; other++)
+        {
+            if (other == lane) continue;
+            int row = rows == null ? 0 : rows[other];
+            if (row < pending[other].Count && plane.IsLinkedTo(pending[other][row]))
+                return other;
+        }
+        return Empty;
+    }
+
+    private bool NativeFullFrameLinks => IsReferenceBoard && PantryFullFrameLevels.HasNativeMechanics(level);
+
+    private bool FindSelectableLinkedPartner(int lane, AntBlock plane, out int partnerLane, out int partnerRow, bool pickWaitingRows = false, int selectedRow = 0)
+    {
+        var cherryPick = pickWaitingRows || booster == Booster.CherryPick;
+        for (var other = 0; other < pending.Length; other++)
+        {
+            if (other == lane && !NativeFullFrameLinks) continue;
+            var rows = cherryPick ? PantryLevelCatalog.BlockRows : other == lane ? 2 : 1;
+            for (var row = 0; row < rows && row < pending[other].Count; row++)
+            {
+                if (other == lane && row == selectedRow) continue;
+                if (plane.IsLinkedTo(pending[other][row]))
+                {
+                    partnerLane = other;
+                    partnerRow = row;
+                    return true;
+                }
+            }
+        }
+        partnerLane = partnerRow = Empty;
+        return false;
+    }
+
+    private bool LinkedMemberReady(int lane, int row)
+    {
+        var block = pending[lane][row];
+        if (block.Remaining <= 0 || block.FrozenRemaining > 0 || block.LockCount > 0 ||
+            (block.HasSwitch && !block.SwitchOpen) || (block.InPipe && row > 0) ||
+            IsCursedByAdjacentSource(lane, row)) return false;
+        switch (block.Rule)
+        {
+            case BlockRule.Wrapped:
+            case BlockRule.Auto:
+            case BlockRule.Clamp:
+            case BlockRule.Hammer: return false;
+            case BlockRule.Frozen: return frozenPicks == 0;
+            case BlockRule.Locked:
+            case BlockRule.Switch:
+            case BlockRule.Cursed: return lessonUnlocked;
+            case BlockRule.Pipe: return row == 0;
+            default: return true;
+        }
     }
 
     private bool HasTwoOpenBays()
@@ -318,26 +373,30 @@ public sealed partial class PantryGameplay
         var block = pending[lane][index];
         if (block.Rule == BlockRule.Merge)
         {
-            DispatchMergedGroup(block.MergeGroup);
+            DispatchMergedGroup(lane);
             return;
         }
+        int partnerLane = Empty, partnerRow = Empty;
+        if (block.LinkGroup != 0 && !FindSelectableLinkedPartner(lane, block, out partnerLane, out partnerRow, false, index)) return;
         var queueOrigin = PendingAircraftPosition(lane, index);
-        RemovePendingAircraft(lane, index);
+        var partner = partnerLane == Empty ? default : pending[partnerLane][partnerRow];
+        var partnerOrigin = partnerLane == Empty ? default : PendingAircraftPosition(partnerLane, partnerRow);
+        if (partnerLane == lane)
+        {
+            RemovePendingAircraft(lane, Math.Max(index, partnerRow));
+            RemovePendingAircraft(lane, Math.Min(index, partnerRow));
+        }
+        else
+        {
+            RemovePendingAircraft(lane, index);
+            if (partnerLane != Empty) RemovePendingAircraft(partnerLane, partnerRow);
+        }
         ClearSwapPartner(block.SwapGroup);
         var collectorOpened = false;
-        if (block.LinkGroup != 0)
+        if (partnerLane != Empty)
         {
-            var partnerLane = lane == 0 ? 1 : 0;
-            LaunchPendingAircraft(pending[partnerLane][0], PendingAircraftPosition(partnerLane, 0));
-            collectorOpened = RecordCollectorPlane(pending[partnerLane][0]);
-            RemovePendingAircraft(partnerLane, 0);
-        }
-        else if (block.Rule == BlockRule.Linked)
-        {
-            var partnerLane = 1 - lane;
-            LaunchPendingAircraft(pending[partnerLane][0], PendingAircraftPosition(partnerLane, 0));
-            collectorOpened = RecordCollectorPlane(pending[partnerLane][0]);
-            RemovePendingAircraft(partnerLane, 0);
+            LaunchPendingAircraft(partner, partnerOrigin);
+            collectorOpened = RecordCollectorPlane(partner);
         }
         LaunchPendingAircraft(block, queueOrigin);
         if (RecordCollectorPlane(block) || collectorOpened) RefreshOutside();
@@ -382,12 +441,6 @@ public sealed partial class PantryGameplay
     {
         if (rule == BlockRule.Curse)
             lessonUnlocked = true;
-        if (rule != BlockRule.Linked)
-            return;
-        for (var lane = 0; lane < pending.Length; lane++)
-            for (var index = 0; index < pending[lane].Count; index++)
-                if (pending[lane][index].Rule == rule)
-                    MarkBlock(lane, index, BlockRule.Normal);
     }
 
     private void ClearLinkedPartner(int group)
@@ -401,6 +454,7 @@ public sealed partial class PantryGameplay
                 if (block.LinkGroup != group)
                     continue;
                 block.LinkGroup = 0;
+                if (block.Rule == BlockRule.Linked) block.Rule = BlockRule.Normal;
                 lane[index] = block;
             }
     }
@@ -457,6 +511,7 @@ public sealed partial class PantryGameplay
     private bool DamagePixel(int cell)
     {
         cell = PixelOwner(cell);
+        PresentPixelMechanicHit(cell);
         RegisterVineHit(cell);
         counts[board[cell]]--;
         if (--pixelHp[cell] > 0)
@@ -550,7 +605,6 @@ public sealed partial class PantryGameplay
             case BlockRule.Frozen: if (frozenPicks > 0) return "ICE " + frozenPicks; break;
             case BlockRule.Locked: if (!lessonUnlocked) return "LOCK"; break;
             case BlockRule.Wrapped: return "WRAP " + points;
-            case BlockRule.Linked: return "LINK " + points;
             case BlockRule.Swap:
                 return IsReferenceBoard && block.SwapGroup > 0 ? "S" + block.SwapGroup + " " + points : "<> " + points;
             case BlockRule.Switch: return lessonUnlocked ? "OPEN " + points : "SHUT";

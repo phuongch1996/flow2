@@ -11,12 +11,15 @@ public sealed partial class PantryGameplay
     private static Texture2D popupBanner;
     private static HomeIconArtwork homeTrophyArt;
     private static HomeIconArtwork homeAvatarArt;
+    private Texture2D driftingStars;
     private static readonly Rect HomeAvatarArtBounds = new Rect(5, 533, 94, 91);
 
     private sealed class HomeIconArtwork
     {
         public Texture2D Sprite;
         public Texture2D Backdrop;
+        public Texture2D MovingPart;
+        public Texture2D Interior;
     }
     private GUIStyle artworkText;
     private const float OverlayOpacity = 0.42f;
@@ -77,6 +80,57 @@ public sealed partial class PantryGameplay
         return new Rect(center.x + (art.x - center.x) * scaleX,
             center.y + (art.y - center.y) * scaleY + depth * 3f,
             art.width * scaleX, art.height * scaleY);
+    }
+
+    private void DrawGameplaySky(Rect bounds, bool board)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        // Both draws use the same screen coordinates so stars continue behind the board frame.
+        Rect SkyUV(Vector2 period, Vector2 speed)
+        {
+            float u = Mathf.Repeat(aircraftAnimationTime * speed.x / period.x, 2f);
+            float v = Mathf.Repeat(aircraftAnimationTime * speed.y / period.y, 2f);
+            return new Rect((bounds.xMin - screenBounds.xMin) / period.x + u,
+                (screenBounds.yMax - bounds.yMax) / period.y + v, bounds.width / period.x, bounds.height / period.y);
+        }
+
+        float skyWidth = Mathf.Max(screenBounds.width, screenBounds.height * .5f);
+        PaintArt(bounds, "starfield", uv: SkyUV(new Vector2(skyWidth, skyWidth * 2f), new Vector2(2f, 6f)));
+        if (board) Fill(bounds, new Color32(209, 230, 246, 204));
+        if (driftingStars == null) driftingStars = CreateDriftingStars();
+        var previous = GUI.color;
+        GUI.color = board ? new Color(1f, 1f, 1f, .65f) : Color.white;
+        GUI.DrawTextureWithTexCoords(bounds, driftingStars, SkyUV(new Vector2(336f, 336f), new Vector2(6f, 18f)));
+        GUI.color = previous;
+    }
+
+    private static Texture2D CreateDriftingStars()
+    {
+        const int size = 512;
+        var pixels = new Color32[size * size];
+        System.Array.Fill(pixels, new Color32(215, 235, 255, 0));
+        var random = new System.Random(1729);
+        for (int i = 0; i < 42; i++)
+        {
+            int cx = random.Next(size), cy = random.Next(size);
+            float radius = 1.2f + (float)random.NextDouble() * 1.6f;
+            float opacity = .48f + (float)random.NextDouble() * .48f;
+            bool sparkle = i % 8 == 0;
+            int reach = Mathf.CeilToInt(sparkle ? radius * 2.4f : radius);
+            for (int dy = -reach; dy <= reach; dy++)
+            for (int dx = -reach; dx <= reach; dx++)
+            {
+                float glow = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy) / radius);
+                if (sparkle && (dx == 0 || dy == 0))
+                    glow = Mathf.Max(glow, .6f * (1f - Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) / (float)reach));
+                int index = ((cy + dy + size) % size) * size + (cx + dx + size) % size;
+                byte alpha = (byte)Mathf.RoundToInt(255f * opacity * glow);
+                if (alpha > pixels[index].a) pixels[index].a = alpha;
+            }
+        }
+        var texture = MakeUiTexture("Drifting stars", size, size, pixels);
+        texture.wrapMode = TextureWrapMode.Repeat;
+        return texture;
     }
 
     private static void PaintArt(Rect bounds, string name, Color? tint = null, Rect? uv = null, float cornerRadius = 0f,
@@ -320,17 +374,193 @@ public sealed partial class PantryGameplay
         GUI.Label(bounds, label, artworkText);
     }
 
-    private void DrawHomeIconPress(Rect target, string tooltip, bool trophy)
+    private static readonly Dictionary<string, HomeIconArtwork> HomeItemLayers = new();
+
+    private double homeAnimationStartedAt;
+    private float HomeAnimationTime => (float)(Time.unscaledTimeAsDouble - homeAnimationStartedAt);
+
+    // Compose in the game's 400x704 coordinate system, before screen scaling.
+    // GUIUtility.RotateAroundPivot treats the pivot as a screen-space point.
+    private static Matrix4x4 HomeItemRotation(Matrix4x4 parent, Vector2 pivot, float angle) =>
+        parent * Matrix4x4.TRS(pivot, Quaternion.Euler(0, 0, angle), Vector3.one) *
+        Matrix4x4.Translate(-pivot);
+
+    private static readonly Vector2[] HomeGiftLidSeam = {
+        new Vector2(44, 266), new Vector2(53, 268), new Vector2(96, 272),
+        new Vector2(106, 271), new Vector2(112, 267), new Vector2(121, 259)
+    };
+
+    private static float HomeGiftLidEdge(float x)
     {
+        for (var i = 1; i < HomeGiftLidSeam.Length; i++)
+            if (x <= HomeGiftLidSeam[i].x)
+                return Mathf.Lerp(HomeGiftLidSeam[i - 1].y, HomeGiftLidSeam[i].y,
+                    Mathf.InverseLerp(HomeGiftLidSeam[i - 1].x, HomeGiftLidSeam[i].x, x));
+        return HomeGiftLidSeam[HomeGiftLidSeam.Length - 1].y;
+    }
+
+    // Only the foreground illustration moves; the badge, caption and hit area stay fixed.
+    private static Rect AnimatedHomeItem(Rect bounds, float phase)
+    {
+        var wave = Mathf.Sin(Time.unscaledTime * 2.2f + phase);
+        var scale = 1f + .025f * wave;
+        return new Rect(bounds.center.x - bounds.width * scale * .5f,
+            bounds.center.y - bounds.height * scale * .5f + 1.5f * wave,
+            bounds.width * scale, bounds.height * scale);
+    }
+
+    private static HomeIconArtwork BuildAnimatedHomeArtwork(string key, Rect bounds)
+    {
+        var video = key == "video";
+        var source = Resources.Load<Texture2D>("PantryUI/" + (video ? "video" : "home"));
+        const int size = 144;
+        var backdrop = new Color32[size * size];
+        var item = new Color32[size * size];
+        var moving = key == "levels" ? null : new Color32[size * size];
+        var interior = key == "daily" ? new Color32[size * size] : null;
+        for (var y = 0; y < size; y++)
+        for (var x = 0; x < size; x++)
+        {
+            var u = (x + .5f) / size;
+            var v = (y + .5f) / size;
+            var point = new Vector2(bounds.x + u * bounds.width, bounds.y + (1f - v) * bounds.height);
+            var sourcePoint = video ? new Vector2(u * 187f, (1f - v) * 187f) :
+                new Vector2(point.x * 720f / 400f, point.y * 1280f / 704f);
+            var color = video ? source.GetPixelBilinear(u, v) : SampleHomeArtwork(source, point);
+            var radius = Vector2.Distance(new Vector2(u, v), new Vector2(.5f, .5f));
+            Color.RGBToHSV(color, out var hue, out var saturation, out _);
+            // Keep the cyan disc and label separate from the foreground illustration.
+            var foreground = radius < .435f && (video || point.y < 165f ||
+                (key == "levels" && point.y < 169f && saturation > .35f && hue < .17f)) &&
+                !(hue > .47f && hue < .64f && saturation > .25f);
+            if (foreground)
+            {
+                // Follow the actual lid silhouette and the clapper's hinge plate.
+                // video.png is square (187x187), including its transparent bottom area.
+                var hingePlate = sourcePoint.x < 73f && sourcePoint.y >=
+                    Mathf.Max(64f, 64f + .74f * (sourcePoint.x - 49f));
+                var movingPart = video
+                    ? sourcePoint.y < 104f - .44f * sourcePoint.x && !hingePlate
+                    : key == "daily" && sourcePoint.y < HomeGiftLidEdge(sourcePoint.x);
+                if (movingPart) moving[y * size + x] = color;
+                else item[y * size + x] = color;
+            }
+            if (interior != null && sourcePoint.x >= 51f && sourcePoint.x <= 116f)
+            {
+                var edge = HomeGiftLidEdge(sourcePoint.x);
+                if (sourcePoint.y >= edge - 7f && sourcePoint.y <= edge + 3f)
+                    interior[y * size + x] = Color.Lerp(new Color32(68, 13, 20, 255),
+                        new Color32(126, 24, 26, 255), Mathf.InverseLerp(edge - 7f, edge + 3f, sourcePoint.y));
+            }
+            if (radius < .435f)
+                color = Color.Lerp(new Color32(30, 163, 229, 255),
+                    new Color32(40, 184, 240, 255), v);
+            if (!video) color.a *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.475f, .5f, radius));
+            backdrop[y * size + x] = color;
+        }
+        return new HomeIconArtwork {
+            Backdrop = MakeUiTexture("Home " + key + " badge", size, size, backdrop),
+            Sprite = MakeUiTexture("Home " + key + " item", size, size, item),
+            MovingPart = moving == null ? null : MakeUiTexture("Home " + key + " moving part", size, size, moving),
+            Interior = interior == null ? null : MakeUiTexture("Home " + key + " interior", size, size, interior)
+        };
+    }
+
+    private static float HomeVideoClapAngle(float seconds)
+    {
+        var cycle = Mathf.Repeat(seconds, 3.6f);
+        if (cycle < 1f) return 0f;
+        if (cycle < 1.18f)
+        {
+            var close = (cycle - 1f) / .18f;
+            return 18f * close * close;
+        }
+        if (cycle < 1.42f) return 18f;
+        return Mathf.Lerp(18f, 0f, Mathf.SmoothStep(0f, 1f, (cycle - 1.42f) / .73f));
+    }
+
+    private static void HomeGiftMotion(float seconds, out float shake, out float tilt, out float lidLift)
+    {
+        var cycle = Mathf.Repeat(seconds, 4.4f);
+        var first = Mathf.Sin(Mathf.PI * Mathf.Clamp01((cycle - .8f) / .65f));
+        var second = Mathf.Sin(Mathf.PI * Mathf.Clamp01((cycle - 1.9f) / 1.15f));
+        var wiggle = Mathf.Sin(cycle * 42f) * (first + second);
+        shake = 1.1f * wiggle;
+        tilt = 3f * wiggle;
+        lidLift = 2.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((cycle - 2.05f) / 1f));
+    }
+
+    private static float HomeAircraftSpinAngle(float seconds)
+    {
+        // First roll after six seconds on Home, then once every six seconds.
+        if (seconds < 6f) return 0f;
+        var progress = Mathf.Clamp01(Mathf.Repeat(seconds - 6f, 6f) / .95f);
+        return 360f * Mathf.SmoothStep(0f, 1f, progress);
+    }
+
+    private void DrawAnimatedHomeItem(string key, Rect bounds, float phase)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        if (!HomeItemLayers.TryGetValue(key, out var layers))
+        {
+            layers = BuildAnimatedHomeArtwork(key, bounds);
+            HomeItemLayers.Add(key, layers);
+        }
+        GUI.DrawTexture(bounds, layers.Backdrop);
+        var matrix = GUI.matrix;
+        try
+        {
+            var seconds = HomeAnimationTime;
+            if (key == "video")
+            {
+                // The red body stays still. Only the striped upper bar pivots at its hinge.
+                var hinge = new Vector2(bounds.x + bounds.width * 48f / 187f,
+                    bounds.y + bounds.height * 71f / 187f);
+                GUI.matrix = HomeItemRotation(matrix, hinge, HomeVideoClapAngle(seconds));
+                GUI.DrawTexture(bounds, layers.MovingPart);
+                GUI.matrix = matrix;
+                GUI.DrawTexture(bounds, layers.Sprite);
+            }
+            else if (key == "daily")
+            {
+                HomeGiftMotion(seconds, out var shake, out var tilt, out var lift);
+                var gift = bounds;
+                gift.x += shake;
+                GUI.matrix = HomeItemRotation(matrix,
+                    new Vector2(gift.center.x, gift.y + gift.height * .76f), tilt);
+                if (lift > .01f) GUI.DrawTexture(gift, layers.Interior);
+                GUI.DrawTexture(gift, layers.Sprite);
+                gift.y -= lift;
+                GUI.DrawTexture(gift, layers.MovingPart);
+            }
+            else
+            {
+                // The trophy gently floats, without rotating or changing size.
+                var trophy = bounds;
+                trophy.y += 2.4f * Mathf.Sin(seconds * (2f * Mathf.PI / 3.4f) + phase);
+                GUI.DrawTexture(trophy, layers.Sprite);
+            }
+        }
+        finally { GUI.matrix = matrix; }
+    }
+
+    private void DrawHomeIconPress(Rect target, string tooltip, bool trophy, Rect avatarBounds = default)
+    {
+        if (trophy)
+        {
+            DrawAnimatedHomeItem("levels", new Rect(318, 113, 69, 69), 1.7f);
+            return;
+        }
         var art = trophy ? new Rect(312, 110, 80, 82) : HomeAvatarArtBounds;
-        var pressed = PressedButtonArt(target, tooltip, art);
+        var display = trophy ? art : avatarBounds;
+        var pressed = PressedButtonArt(target, tooltip, display);
         if (Event.current.type != EventType.Repaint || (trophy && pressed == art))
             return;
 
         var icon = trophy
             ? homeTrophyArt ??= BuildHomeIconArtwork(art, true)
             : homeAvatarArt ??= BuildHomeIconArtwork(art, false);
-        GUI.DrawTexture(art, icon.Backdrop);
+        if (trophy) GUI.DrawTexture(art, icon.Backdrop);
         if (trophy)
             GUI.DrawTexture(pressed, icon.Sprite);
         else
@@ -436,23 +666,8 @@ public sealed partial class PantryGameplay
         if (Event.current.type != EventType.Repaint)
             return;
 
-        // The baked icons stay aligned with their hit areas while the artwork above
-        // and below them extends to the physical screen edges.
-        const float iconsTop = 99f;
-        const float iconsBottom = 632f;
-        PaintHomeStrip(artBounds, screenBounds.yMin, iconsTop, artBounds.yMin, iconsTop);
-        PaintHomeStrip(artBounds, iconsTop, iconsBottom, iconsTop, iconsBottom);
-        PaintHomeStrip(artBounds, iconsBottom, screenBounds.yMax, iconsBottom, artBounds.yMax);
+        DrawHomeSpaceSky();
         DrawHomeIconShadows();
-    }
-
-    private void PaintHomeStrip(Rect artBounds, float top, float bottom, float sourceTop, float sourceBottom)
-    {
-        var bounds = new Rect(screenBounds.xMin, top, screenBounds.width, bottom - top);
-        var uv = new Rect((screenBounds.xMin - artBounds.xMin) / artBounds.width,
-            (artBounds.yMax - sourceBottom) / artBounds.height, screenBounds.width / artBounds.width,
-            (sourceBottom - sourceTop) / artBounds.height);
-        PaintArt(bounds, "home", uv: uv);
     }
 
     private static void DrawHomeIconShadows()
@@ -484,7 +699,7 @@ public sealed partial class PantryGameplay
         // These three illustrations are baked into the Home backdrop.
         GUI.DrawTexture(new Rect(13, 187, 68, 11), homeIconShadow);
         GUI.DrawTexture(new Rect(318, 187, 68, 11), homeIconShadow);
-        GUI.DrawTexture(new Rect(12, 617, 81, 14), homeIconShadow);
+
     }
 
     private void DimScreen()

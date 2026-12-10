@@ -115,6 +115,10 @@ internal static class PantryPixelCrateLayout
             Array.Fill(level.PixelOwners, -1);
         }
 
+        var ordinaryCount = 0;
+        foreach (var count in ordinaryCounts) ordinaryCount += count;
+        var visibleCells = PantryArtworkPhase.Order(number, profile, level,
+            available.GetRange(0, ordinaryCount), colorOrder, ordinaryCounts);
         var cursor = 0;
         foreach (var color in colorOrder)
         {
@@ -124,7 +128,7 @@ internal static class PantryPixelCrateLayout
                 throw new InvalidDataException("Pixel Crate HP budget mismatch in level " + number);
             for (var index = 0; index < count; index++)
             {
-                var cell = available[cursor++];
+                var cell = visibleCells[cursor++];
                 level.Pixels[cell] = color;
                 level.PixelPoints[cell] = hp / count + (index < hp % count ? 1 : 0);
             }
@@ -139,13 +143,25 @@ internal static class PantryPixelCrateLayout
             level.PixelPoints[shell] = specs[index].Hp;
             level.PixelOwners[shell] = shell;
             var stored = new List<(int Cell, int Color)>();
+            var payloadCounts = new int[colorOrder.Length];
+            int payloadCount = 0;
+            foreach (var item in specs[index].Payload)
+            {
+                var payloadColor = FindColor(profile, number, item.Color);
+                payloadCounts[payloadColor] += item.Count;
+                payloadCount += item.Count;
+            }
+            var payloadCells = PantryArtworkPhase.Order(number, profile, level,
+                available.GetRange(cursor, payloadCount), colorOrder, payloadCounts);
+            int payloadCursor = 0;
+            cursor += payloadCount;
             foreach (var payloadColor in colorOrder)
                 foreach (var item in specs[index].Payload)
                 {
                     if (profile.Colors[payloadColor].SourceColor != item.Color) continue;
                     for (var itemIndex = 0; itemIndex < item.Count; itemIndex++)
                     {
-                        var cell = available[cursor++];
+                        var cell = payloadCells[payloadCursor++];
                         level.Pixels[cell] = color;
                         level.PixelPoints[cell] = 0;
                         level.PixelOwners[cell] = shell;

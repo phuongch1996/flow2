@@ -97,12 +97,14 @@ public static class PantryMergeChecks
         Require(members.Count == 3 && members.Any(member => member.Lane == 2), "Level 295 did not add its third merge lane");
         var second = (Vector2)Call(game, "PendingAircraftPosition", 1, 0);
         var third = (Vector2)Call(game, "PendingAircraftPosition", 2, 0);
-        Require(third.x > second.x, "Level 295 third merge lane has no position");
+        Require(third.x != second.x, "Level 295 third merge lane overlaps its neighbor");
         Require((bool)Call(game, "CanSendBlock", 2, 0), "Level 295 third merge lane cannot launch");
         var before = Supply(game);
         Call(game, "SendBlock", 2, 0);
         Require(Groups(game).Count == 0 && ((IList)Get(game, "workerTrips")).Count == 1,
             "Level 295 did not launch a single merged aircraft from the added lane");
+        var trip = ((IList)Get(game, "workerTrips"))[0];
+        Require((Vector2)Get(trip, "QueueOrigin") == third, "Merged plane did not launch from the tapped column");
         Require(Supply(game, true).SequenceEqual(before), "Level 295 third-lane dispatch changed ammunition");
     }
 

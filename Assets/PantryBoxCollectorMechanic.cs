@@ -38,6 +38,8 @@ public sealed partial class PantryGameplay
                 if (collector.CollectedSlots[slot] || collector.CollectorColors[slot] != plane.Color) continue;
                 collector.CollectedSlots[slot] = true;
                 collector.CollectorRemaining--;
+                AddMechanicEffect(MechanicEffectKind.Collector, collector.Anchor, BlockColor(plane.Color),
+                    origin: new Vector2(200, TrayTop));
                 return collector.CollectorRemaining == 0;
             }
         }

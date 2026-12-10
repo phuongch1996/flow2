@@ -9,6 +9,8 @@ public sealed partial class PantryGameplay
     private const int HeartPrice = 100;
     private const int HeartInterval = 30 * 60;
     private const string HeartsKey = "Pantry.Hearts";
+    private const string HeartsInitializedKey = "Pantry.Hearts.Initialized";
+    private static bool HeartsUnlocked => HomeUnlocked;
     private const string HeartDueKey = "Pantry.HeartDue";
     private const string UnlimitedHeartsKey = "Pantry.UnlimitedHeartsUntil";
     private static Texture2D heartRewardIcon;
@@ -42,6 +44,18 @@ public sealed partial class PantryGameplay
 
     private void RefreshHearts(long now)
     {
+        if (!HeartsUnlocked)
+        {
+            nextHeartAt = 0;
+            return;
+        }
+        if (PlayerPrefs.GetInt(HeartsInitializedKey, 0) == 0)
+        {
+            hearts = MaxHearts;
+            nextHeartAt = 0;
+            PlayerPrefs.SetInt(HeartsInitializedKey, 1);
+            SaveHearts();
+        }
         if (hearts == MaxHearts)
             return;
         if (nextHeartAt == 0 || nextHeartAt > now + HeartInterval)
@@ -61,13 +75,13 @@ public sealed partial class PantryGameplay
 
     private void ChargeAttempt()
     {
-        if (!attemptActive || attemptCharged || levelCleared)
+        if (!HeartsUnlocked || !attemptActive || attemptCharged || levelCleared)
             return;
         attemptCharged = true;
         var now = HeartClock;
+        RefreshHearts(now);
         if (unlimitedHeartsUntil > now)
             return;
-        RefreshHearts(now);
         if (hearts == 0)
             return;
         if (hearts == MaxHearts)
@@ -78,6 +92,8 @@ public sealed partial class PantryGameplay
 
     private bool RequireHeart()
     {
+        if (!HeartsUnlocked)
+            return true;
         var now = HeartClock;
         RefreshHearts(now);
         if (unlimitedHeartsUntil > now || hearts > 0)
@@ -88,6 +104,8 @@ public sealed partial class PantryGameplay
 
     private void AddHeart(int price = 0)
     {
+        if (!HeartsUnlocked)
+            return;
         RefreshHearts(HeartClock);
         if (hearts == MaxHearts)
             return;
@@ -107,12 +125,16 @@ public sealed partial class PantryGameplay
 
     private void OpenHeartShop()
     {
+        if (!HeartsUnlocked)
+            return;
         heartShopStatus = "";
         heartShopOpen = true;
     }
 
     private void DrawHeartCounter(Rect bounds, bool interactive)
     {
+        if (!HeartsUnlocked)
+            return;
         const string tooltip = "Get hearts";
         var art = interactive ? PressedButtonArt(bounds, tooltip, bounds) : bounds;
         var heartWidth = art.height * .98f;
@@ -155,12 +177,19 @@ public sealed partial class PantryGameplay
 
     private string HeartRefillTime()
     {
+        if (!HeartsUnlocked)
+            return string.Empty;
         var remaining = Math.Max(0, nextHeartAt - HeartClock);
         return $"{remaining / 60:00}:{remaining % 60:00}";
     }
 
     private void DrawHeartShop()
     {
+        if (!HeartsUnlocked)
+        {
+            heartShopOpen = false;
+            return;
+        }
         DimScreen();
         var panel = new Rect(55, 148, 290, 354);
         DrawRaisedPopup(panel, "Get Hearts");
@@ -178,10 +207,10 @@ public sealed partial class PantryGameplay
 
         var enabled = GUI.enabled;
         GUI.enabled = enabled && hearts < MaxHearts;
-        if (DrawHeartOfferButton(new Rect(110, 318, 180, 58), "Buy one heart for " + HeartPrice + " gold",
+        if (DrawIconOfferButton(new Rect(110, 318, 180, 58), "Buy one heart for " + HeartPrice + " gold",
             "coinClean", HeartPrice.ToString(), 43f))
             AddHeart(HeartPrice);
-        if (DrawHeartOfferButton(new Rect(110, 382, 180, 58), "Watch an ad for one heart", "video", "Watch Ads", 114f))
+        if (DrawIconOfferButton(new Rect(110, 382, 180, 58), "Watch an ad for one heart", "video", "Watch Ads", 114f))
         {
             heartShopStatus = "";
             if (ads == null || !ads.TryShowReward(() => AddHeart()))
@@ -264,17 +293,19 @@ public sealed partial class PantryGameplay
         return Mathf.SmoothStep(0f, 1f, (redTint - .42f) / .37f);
     }
 
-    private bool DrawHeartOfferButton(Rect bounds, string tooltip, string icon, string label, float labelWidth)
+    private bool DrawIconOfferButton(Rect bounds, string tooltip, string icon, string label, float labelWidth)
     {
         var clicked = ArtButton(bounds, "play", tooltip);
-        const float iconSize = 28f;
-        const float gap = 6f;
+        var scale = Mathf.Min(1f, bounds.height / 48f);
+        var iconSize = 28f * scale;
+        var gap = 6f * scale;
+        labelWidth *= scale;
         var x = bounds.center.x - (iconSize + gap + labelWidth) * .5f;
         var image = new Rect(x, bounds.center.y - iconSize * .5f, iconSize, iconSize);
         var text = new Rect(image.xMax + gap, bounds.y, labelWidth, bounds.height);
         PaintArt(PressedButtonArt(bounds, tooltip, image), icon, GUI.enabled ? Color.white : new Color(.65f, .65f, .65f),
             scaleMode: ScaleMode.ScaleToFit, shadow: true);
-        ArtText(PressedButtonArt(bounds, tooltip, text), label, 22,
+        ArtText(PressedButtonArt(bounds, tooltip, text), label, Mathf.RoundToInt(22 * scale),
             GUI.enabled ? Color.white : new Color32(208, 213, 204, 255), new Color32(32, 66, 12, 255));
         return clicked;
     }

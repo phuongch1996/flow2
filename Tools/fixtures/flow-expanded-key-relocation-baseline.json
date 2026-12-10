@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 1,
+  "provenance": {
+    "description": "Required key code/source-color/HP multisets captured after the expanded art change and before generic wood-marker relocation. Covered-key allowances come independently from the pre-expansion runtime.",
+    "markerFields": "key code:source color:HP",
+    "currentAuditSHA256": "f42cbe2d842807ff9bb5b0cbcb32ae81472db768d906051eec2e6dcc17ff5df7",
+    "originalRuntimeAuditSHA256": "a9bd9a917bd88026a07b3c208428881e18dd7b96f2bb97ffb27b4b77ba8bfd4d",
+    "currentAudit": "/private/tmp/pantry-expanded-woodkeys-current/checks.log",
+    "originalRuntimeAudit": "/private/tmp/pantry-expanded-woodkeys-baseline/checks.log",
+    "preRelocationSnapshot": {
+      "path": "/private/tmp/pantry-expanded-woodkeys-current/required-keys.json",
+      "sha256": "4026fb303091c9b3bf8919d1c043f6d83b3c8409e0ab99e62b75c8a44af59176"
+    },
+    "originalRuntimeSnapshot": {
+      "path": "/private/tmp/pantry-expanded-woodkeys-baseline/required-keys.json",
+      "sha256": "ae4c3bf043759a6ff4493c7b1a1e48c675bded799ace1750b4d7b2cdd08cd3dd"
+    },
+    "original523WoodProtectionSnapshot": {
+      "path": "/private/tmp/pantry-expanded-woodhp-baseline/checks.log",
+      "sha256": "da98bdc8cf70a0df899001e39869df0d87b2bd7557fe61a1288cd52c5dd0b3ae",
+      "record": "WOOD_HP_CHECK|523|2:4,3:0,5:0,6:0,7:0,8:0,10:0,11:0,13:32,14:0,15:0",
+      "rule": "The replacement rectangle may not protect more target HP of any source color than the pre-expansion barrier."
+    }
+  },
+  "levels": [
+    {
+      "level": 61,
+      "markers": [
+        "15:5:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 97,
+      "markers": [
+        "15:11:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 105,
+      "markers": [
+        "15:4:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 113,
+      "markers": [
+        "14:13:1",
+        "15:13:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 151,
+      "markers": [
+        "12:14:1",
+        "14:14:1",
+        "14:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 158,
+      "markers": [
+        "6:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 164,
+      "markers": [
+        "15:5:1",
+        "6:5:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 224,
+      "markers": [
+        "6:5:1"
+      ],
+      "coveredCodes": [
+        6
+      ],
+      "coveredCounts": [
+        1
+      ]
+    },
+    {
+      "level": 237,
+      "markers": [
+        "15:8:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 266,
+      "markers": [
+        "6:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 382,
+      "markers": [
+        "15:5:1",
+        "1:5:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 469,
+      "markers": [
+        "15:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 485,
+      "markers": [
+        "1:3:1",
+        "3:3:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 509,
+      "markers": [
+        "1:2:1",
+        "3:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 521,
+      "markers": [
+        "15:13:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 523,
+      "markers": [
+        "12:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": [],
+      "protectedSources": [
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        13,
+        14,
+        15
+      ],
+      "protectedMaxHP": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        32,
+        0,
+        0
+      ],
+      "woodWidth": 6,
+      "woodHeight": 6,
+      "woodHP": 3,
+      "hammers": 3
+    },
+    {
+      "level": 530,
+      "markers": [
+        "15:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 603,
+      "markers": [
+        "15:8:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 605,
+      "markers": [
+        "15:15:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 608,
+      "markers": [
+        "15:14:1",
+        "15:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 609,
+      "markers": [
+        "12:12:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 628,
+      "markers": [
+        "12:1:1",
+        "12:1:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 654,
+      "markers": [
+        "12:5:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 691,
+      "markers": [
+        "3:4:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 766,
+      "markers": [
+        "6:13:1",
+        "6:13:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 767,
+      "markers": [
+        "15:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 771,
+      "markers": [
+        "6:14:1",
+        "6:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 781,
+      "markers": [
+        "15:10:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 835,
+      "markers": [
+        "12:12:1",
+        "15:2:1",
+        "3:2:1",
+        "6:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 837,
+      "markers": [
+        "1:7:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 853,
+      "markers": [
+        "1:4:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 882,
+      "markers": [
+        "1:5:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 920,
+      "markers": [
+        "12:1:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 953,
+      "markers": [
+        "1:2:1"
+      ],
+      "coveredCodes": [
+        1
+      ],
+      "coveredCounts": [
+        1
+      ]
+    },
+    {
+      "level": 957,
+      "markers": [
+        "1:3:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 968,
+      "markers": [
+        "15:6:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1004,
+      "markers": [
+        "15:13:1",
+        "15:13:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1047,
+      "markers": [
+        "12:2:1",
+        "6:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1128,
+      "markers": [
+        "6:8:1",
+        "6:8:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1212,
+      "markers": [
+        "15:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1302,
+      "markers": [
+        "6:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1439,
+      "markers": [
+        "1:13:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1497,
+      "markers": [
+        "7:7:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1515,
+      "markers": [
+        "15:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1558,
+      "markers": [
+        "3:6:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1569,
+      "markers": [
+        "12:2:1",
+        "12:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1732,
+      "markers": [
+        "12:3:1",
+        "15:2:1",
+        "6:3:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1770,
+      "markers": [
+        "15:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1796,
+      "markers": [
+        "12:2:1",
+        "15:2:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1895,
+      "markers": [
+        "12:8:1",
+        "12:8:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    },
+    {
+      "level": 1996,
+      "markers": [
+        "6:14:1",
+        "6:14:1"
+      ],
+      "coveredCodes": [],
+      "coveredCounts": []
+    }
+  ]
+}

@@ -23,6 +23,7 @@ public sealed partial class PantryGameplay
             if (IsHiddenKeyConcealed(cell) && board[cell] != Empty && IsExposed(cell) &&
                 !IsWoodCovered(cell) && !IsCaveCovered(cell) && !IsIceCovered(cell))
             {
+                AddMechanicEffect(MechanicEffectKind.Reveal, cell, BlockColor(board[cell]));
                 hiddenKeyRevealed[cell] = true;
                 boardTextureDirty = true;
             }

@@ -1,0 +1,263 @@
+{
+  "level": 55,
+  "size": 40,
+  "sourceColors": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    11,
+    12,
+    13,
+    14
+  ],
+  "palette": [
+    "3D3844",
+    "1889F9",
+    "23D7FA",
+    "00D94F",
+    "FF9A3A",
+    "B945FC",
+    "F94046",
+    "00727B",
+    "FFFFFF"
+  ],
+  "pixelsBase64": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAggIAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAggICAgCAgIGBgACAgICAgYGAAICAgIICAICAgICAgICAgICAgICAgICAgICAgIEBgYGAgICAgYGBAUAAgIICAgIAgICAgICAgIICAgCAgICAgICAgICBAYGBgQEBAQGBAAFAAICAgICAgICAgICCAgICAgICAgCAgICAgICAgQGBgYGBgYGBAAGBQACAgICAgICAgICAgICAgICAgICAgICAgICAgYEBgYGAAAABAAGBgUAAgICAgIICAICAgICAgICAgICAgICAgICAgYABAYGAAICBAACBgYFAAYCAgIICAgICAgCAgICAgICAgICAgICAgYAAgQGBgACBAACAgYGBQAABgICAgICAgICAgICAgICAggICAICAgYAAgIEBgYGBAAEBAQGBgUAAgAGAgICAgICAgICAgICAggICAgCAgYAAgICBAYGBAAGBgYGBgYFAAICAAYCAgICCAgICAICCAgICAMDAgYAAggIAgQGBAAGBgYGBgYGBQACAgIABgICCAgDAwMICAgIAwMDAwYAAggICAgEBAAGAAAAAAYGBgUACAICAgAGCAMDAwMDAwMIAwMDAwMACAgICAgIBgAGAAICAgIDBgYFAAMICAgIAAYDAwMDBwcHBwcHAwMDCAgICAgIBgAGBgAICAgDAwYGBQADAwMICAMABgYHBwcHBwcHBwcDAwgICAgIBgAEBgYGBAQEBAQGBgUABQcHAwMDAwYABgcHBwcHBwcHBwcDAwMDBgADBAYGBgYGBgYGBgYFAAcFBwcHBwcGAAAGBwcHBwcHBwcHBwcHBgAHBwQGBgYGBgYGBgYGBQAHBwUHBwcHBgAHAAYGBwcHBwcHBwEBBgYAAQEEBgYGBgYGBgYGBgUAAQEBBQEBAQYAAQEAAAYBAQEBAQEBBgAGAAEBBAYGBgAAAAAGBgYFAAEBAQUFAQEGAAEBAQEABgYBAQEBBgABBgABAQQGBgABAQEBAQYGBQABAQEFAQUFBgABAQEBAQAABgEBAQABAQYAAQEEBgYAAQEBAQEGBgUAAQEBBQEBAQYAAQEBAQEBAQAGBgEBAQEGAAICBAYGAAICAgICBgYFAAICAgUCAgIGAAUCAgICAgICAAAGAQECBgACAgQGBgYEBAQEBAYGBQACAgIFAgICBgACBQUCAgICAgICAAICAgYAAgIEBgYGBgYGBgYGBgUAAgICBQICAgYAAgICBQICAgICAgICAgIGAAICBAYGBgYGBgYGBgYFAAICAgUCAgIGAAICAgIFBQICAgIGAgICBgACAgQGBgYGBgYGBgYGBQACAgIFAgICBgACAgICAgIGBgYGBQICAgYAAgIEBgYGAAAAAAYGBgUAAgICBQICAgYAAgIGBgYGBQUFBQACAgIGAAICBAYGAAICAgICBgYFAAICAgUCAgIGAAYGBQUFBQAAAAAAAgICBgACAgQGBgACAgICAgYGBQACAgIGBgYGBgAFBQAAAAAAAAAABgICAgYAAgIEBgYAAgICAgIGBgUABgYGBQUFBQYAAAAAAAAABgYGBgUCAgIGAAICBAYGAAICAgIGBgYFAAUFBQAAAAAGAAAABgYGBgUFBQUAAgICBgACAgQGBgAGBgYGBQYGBQAAAAAAAAAABgYGBgUFBQUAAAAAAgICAgYAAgIGBgYGBQUFBQAGBgUAAAAABgYGBgUFBQUAAAAAAgICAgICAgIGBgYGBQUFBQAAAAAABgYFAAYGBgUFBQUAAAAAAgICAgICAgICBgYGBQUFBQAAAAAAAAAABgYGBQAFBQUAAAAAAgICAgICAgICAQEBAQUFBQAAAAAAAAAABgYGBgUGBgUAAAAAAgICAgICAgIBAQEBAQEBAQEAAAAAAAAABgYGBgUFBQUABgYFAAICAgICAgEBAQEBAQEBAQEBAQEBAAAABgYGBgUFBQUAAAAAAAYGBQABAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+  "queues": [
+    [
+      {
+        "sourceColor": 6,
+        "capacity": 10
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 42
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 38
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 32
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 20
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 11
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 31
+      },
+      {
+        "sourceColor": 11,
+        "capacity": 32
+      },
+      {
+        "sourceColor": 3,
+        "capacity": 35
+      },
+      {
+        "sourceColor": 11,
+        "capacity": 10
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 27
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 35
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 24
+      }
+    ],
+    [
+      {
+        "sourceColor": 5,
+        "capacity": 55
+      },
+      {
+        "sourceColor": 6,
+        "capacity": 26
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 40
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 19
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 10
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 47
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 21
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 29
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 40
+      },
+      {
+        "sourceColor": 11,
+        "capacity": 32
+      },
+      {
+        "sourceColor": 3,
+        "capacity": 35
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 39
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 50
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 22
+      }
+    ],
+    [
+      {
+        "sourceColor": 13,
+        "capacity": 10
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 21
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 45
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 8
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 48
+      },
+      {
+        "sourceColor": 11,
+        "capacity": 10
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 9
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 39
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 57
+      },
+      {
+        "sourceColor": 3,
+        "capacity": 39
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 48
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 39
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 20
+      }
+    ],
+    [
+      {
+        "sourceColor": 11,
+        "capacity": 20
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 67
+      },
+      {
+        "sourceColor": 8,
+        "capacity": 15
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 20
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 52
+      },
+      {
+        "sourceColor": 13,
+        "capacity": 10
+      },
+      {
+        "sourceColor": 5,
+        "capacity": 35
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 17
+      },
+      {
+        "sourceColor": 3,
+        "capacity": 20
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 25
+      },
+      {
+        "sourceColor": 12,
+        "capacity": 40
+      },
+      {
+        "sourceColor": 2,
+        "capacity": 36
+      },
+      {
+        "sourceColor": 14,
+        "capacity": 20
+      },
+      {
+        "sourceColor": 11,
+        "capacity": 18
+      }
+    ]
+  ],
+  "provenance": {
+    "xapk": "Food+Hunt_+Pixel+Puzzle_0.66_APKPure.xapk",
+    "xapkSha256": "09a06398a7aca973abf88234588ed02d5a09dcc2d0c8ba44f8de43992a524b25",
+    "dataSha256": "66e89275cf21c1f5d27f6558c0cd23f1daa53be54611b6f8cce48f12fdd07178",
+    "textAsset": "55",
+    "pathId": 1605,
+    "paletteAsset": "sharedassets2.assets:ColorPickerSO:2000",
+    "sourcePixelOrientation": "APK id=x+z*40; flipped z into top-down screen rows",
+    "nativeSourcePixelColorSha256": "2ed96149b4fcc9b039066013d8ac53ff80f22422d6a362c384d707db9aed6ff2"
+  }
+}

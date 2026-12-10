@@ -87,13 +87,26 @@ internal static class PantryBoxCollectorLayout
         if (storedCount > available.Count)
             throw new InvalidDataException("Not enough collector pixel slots in level " + number);
 
-        var storedCursor = available.Count - storedCount;
+        var firstStored = available.Count - storedCount;
+        var storedCursor = firstStored;
         level.BoxCollectors = new Collector[specs.Length];
         for (var index = 0; index < specs.Length; index++)
         {
             var spec = specs[index];
             var slotColors = Array.ConvertAll(spec.Colors, color => FindColor(profile, number, color));
             var payload = new List<int>();
+            var payloadCounts = new int[colorOrder.Length];
+            int payloadCount = 0;
+            foreach (var item in spec.Payload)
+            {
+                var color = FindColor(profile, number, item.Color);
+                payloadCounts[color] += item.Count;
+                payloadCount += item.Count;
+            }
+            var payloadCells = PantryArtworkPhase.Order(number, profile, level,
+                available.GetRange(storedCursor, payloadCount), colorOrder, payloadCounts);
+            int payloadCursor = 0;
+            storedCursor += payloadCount;
             foreach (var color in colorOrder)
                 foreach (var item in spec.Payload)
                 {
@@ -103,7 +116,7 @@ internal static class PantryBoxCollectorLayout
                     visibleHp[color] -= item.Count;
                     for (var slot = 0; slot < item.Count; slot++)
                     {
-                        var cell = available[storedCursor++];
+                        var cell = payloadCells[payloadCursor++];
                         level.Pixels[cell] = color;
                         level.PixelPoints[cell] = 1;
                         payload.Add(cell);
@@ -120,6 +133,8 @@ internal static class PantryBoxCollectorLayout
             if (!launchOrder.Contains(color)) launchOrder.Add(color);
         foreach (var color in colorOrder)
             if (!launchOrder.Contains(color)) launchOrder.Add(color);
+        var visibleCells = PantryArtworkPhase.Order(number, profile, level,
+            available.GetRange(0, firstStored), launchOrder.ToArray(), counts);
         var cursor = 0;
         foreach (var color in launchOrder)
         {
@@ -127,7 +142,7 @@ internal static class PantryBoxCollectorLayout
                 throw new InvalidDataException("Collector HP budget mismatch in level " + number);
             for (var index = 0; index < counts[color]; index++)
             {
-                var cell = available[cursor++];
+                var cell = visibleCells[cursor++];
                 level.Pixels[cell] = color;
                 level.PixelPoints[cell] = hp[color] / counts[color] + (index < hp[color] % counts[color] ? 1 : 0);
             }

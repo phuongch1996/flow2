@@ -11,6 +11,7 @@ public sealed partial class PantryGameplay
 
     private bool videoBarOpen;
     private bool videoAdUnavailable;
+    private bool videoRewardsViewed;
 
     private static string VideoProgressKey => "Pantry.VideoBar." + Today;
 
@@ -21,15 +22,21 @@ public sealed partial class PantryGameplay
     {
         const string tooltip = "Open Video Bar";
         var target = new Rect(12, 225, 69, 78);
-        PaintArt(PressedButtonArt(target, tooltip, new Rect(12, 225, 69, 69)), "video", shadow: true);
+        DrawAnimatedHomeItem("video", new Rect(12, 225, 69, 69), 3.4f);
         var caption = PressedButtonArt(target, tooltip, new Rect(12, 280, 69, 23));
         PaintArt(caption, "pill");
         ArtText(caption, $"{VideoProgress(VideoProgressKey)}/{VideoRewards.Length}", 16, Cocoa);
+        if (!videoRewardsViewed)
+            DrawHomeRewardDot(new Rect(66, 223, 18, 18));
         if (AudioButton(target, tooltip))
-        {
-            videoAdUnavailable = false;
-            videoBarOpen = true;
-        }
+            OpenVideoRewards();
+    }
+
+    private void OpenVideoRewards()
+    {
+        videoAdUnavailable = false;
+        videoBarOpen = true;
+        videoRewardsViewed = true;
     }
 
     private void DrawVideoBar()
@@ -49,7 +56,7 @@ public sealed partial class PantryGameplay
             DrawVideoReward(panel.center.x, 161 + (VideoRewards.Length - 1 - step) * 65, step, progress);
 
         if (progress < VideoRewards.Length &&
-            DrawHeartOfferButton(new Rect(100, 494, 200, 56), "Watch a video for the next reward",
+            DrawIconOfferButton(new Rect(100, 494, 200, 56), "Watch a video for the next reward",
                 "video", "Watch Video", 125f))
             videoAdUnavailable = ads == null || !ads.TryShowReward(() => ClaimVideoReward(key, progress));
 

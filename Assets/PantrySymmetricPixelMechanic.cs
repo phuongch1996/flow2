@@ -53,7 +53,11 @@ public sealed partial class PantryGameplay
             if (partner == Empty) continue;
             // DamagePixel has already cleared the triggering cell. A partner
             // breaking in turn therefore cannot trigger the same pair again.
-            if (board[partner] != Empty) DestroyPixelWithAmmo(partner);
+            if (board[partner] != Empty)
+            {
+                AddMechanicEffect(MechanicEffectKind.Symmetric, cell, BlockColor(board[partner]), target: MechanicCellCenter(partner));
+                DestroyPixelWithAmmo(partner);
+            }
             return;
         }
     }

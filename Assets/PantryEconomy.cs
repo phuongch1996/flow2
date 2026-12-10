@@ -3,6 +3,7 @@ using UnityEngine;
 public sealed partial class PantryGameplay
 {
     private const string GoldKey = "Pantry.Gold";
+    private const int StartingGold = 500;
     private const string BoosterKey = "Pantry.Booster.";
     private readonly int[] boosterInventory = new int[5];
     private static readonly int[] BoosterPrices = { 0, 1500, 1500, 1700, 1900 };
@@ -16,6 +17,14 @@ public sealed partial class PantryGameplay
     private const int WinAdMultiplier = 3;
 
     private int Gold => PlayerPrefs.GetInt(GoldKey, 0);
+
+    private void InitializeGold()
+    {
+        if (PlayerPrefs.HasKey(GoldKey))
+            return;
+        PlayerPrefs.SetInt(GoldKey, StartingGold);
+        SaveEconomy();
+    }
 
     private void LoadBoosterInventory()
     {
@@ -46,6 +55,7 @@ public sealed partial class PantryGameplay
         if (winRewardGranted || practice || IsMechanicPreview)
             return;
         winRewardGranted = true;
+        RecordBattlePassWin();
         PlayerPrefs.SetInt(GoldKey, Gold + WinGold);
         SaveEconomy();
     }
@@ -55,12 +65,17 @@ public sealed partial class PantryGameplay
         if (version != resultVersion || !winRewardGranted || boostedWin)
             return;
         boostedWin = true;
-        PlayerPrefs.SetInt(GoldKey, Gold + (WinAdMultiplier - 1) * WinGold);
+        var bonus = (WinAdMultiplier - 1) * WinGold;
+        PlayerPrefs.SetInt(GoldKey, Gold + bonus);
         SaveEconomy();
+        if (victoryPresentationStarted)
+            StartVictoryCoinFlight(bonus, Time.unscaledTime);
     }
 
     private void OpenBoosterPurchase(Booster option)
     {
+        if (!IsBoosterUnlocked(option))
+            return;
         purchaseBooster = option;
         boosterPurchaseOpenedAt = Time.unscaledTime;
         boosterPurchaseVersion++;
@@ -114,14 +129,19 @@ public sealed partial class PantryGameplay
         });
     }
 
-    private void DrawGold(Rect bounds, int? displayedGold = null)
+    private void DrawGold(Rect bounds, int? displayedGold = null, bool showShopButton = false)
     {
+        var plus = new Rect(bounds.xMax - 34, bounds.y + 3, 34, 34);
+        // Center the plus button on the right edge of the gold frame.
+        if (showShopButton) bounds.width -= 17;
         var coinSize = bounds.height;
         PaintArt(new Rect(bounds.x + coinSize * .35f, bounds.y + coinSize * .14f,
             bounds.width - coinSize * .35f, bounds.height * .74f), "goldPill", shadow: true);
         PaintCoin(new Rect(bounds.x, bounds.y, coinSize, coinSize));
-        ArtText(new Rect(bounds.x + coinSize, bounds.y, bounds.width - coinSize, bounds.height),
+        ArtText(new Rect(bounds.x + coinSize, bounds.y, bounds.width - coinSize - (showShopButton ? 17 : 0), bounds.height),
             (displayedGold ?? Gold).ToString(), 20, Cocoa);
+        if (showShopButton && ArtButton(plus, "green", "Open gold shop", "+", 27))
+            OpenGoldShop();
     }
 
     private void DrawBoosterPurchase(float headerTop)
