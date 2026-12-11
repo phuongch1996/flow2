@@ -154,7 +154,17 @@ public sealed partial class PantryGameplay : MonoBehaviour
         OpenSavedLevel();
         LoadSpeedState();
         StartSession();
+        InitializeLeaderboard();
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        gameObject.AddComponent<PantryReminders>();
+#endif
     }
+
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+    internal bool ReminderPlayActive => attemptActive && !atHome && !levelCleared && !lost &&
+        !waitingForEntryHeart && !DailyUnlockOpen && !AircraftUnlockOpen && !AttemptExitOpen &&
+        !settingsOpen && !heartShopOpen && purchaseBooster == Booster.None;
+#endif
 
     private void OpenLevel(int number)
     {
@@ -428,33 +438,43 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void UseOnBoard(int selected)
     {
-        if ((booster != Booster.Gun && booster != Booster.Ufo) || board[selected] == Empty ||
-            IsWoodCovered(selected) || IsCaveCovered(selected) || IsIceCovered(selected) || IsVineCovered(selected) ||
-            IsFortressLocked(PixelOwner(selected)))
+        if (!BoardBoosterSelected || selected < 0 || selected >= board.Length)
             return;
-        BeginBoardBoosterEffect(selected, booster);
+        var aim = selected;
+        var selectedOwner = PixelOwner(selected);
+        if (!pixelWorms.ContainsKey(selectedOwner) && pixelRules[selectedOwner] != PixelRule.Crate)
+            selected = selectedOwner;
+        if (board[selected] == Empty || IsWoodCovered(selected) || IsCaveCovered(selected) ||
+            IsIceCovered(selected) || IsVineCovered(selected) || IsFortressLocked(selectedOwner))
+            return;
+
+        var effect = BeginBoardBoosterEffect(aim, booster, BlockColor(board[selected]));
         CancelWaitingWorkers();
         var color = board[selected];
-        for (var cell = 0; cell < board.Length; cell++)
+        var matchColor = booster == Booster.Ufo;
+        var blastSize = Mathf.Min(4, Size);
+        var area = matchColor ? new RectInt(0, 0, Size, Size) :
+            new RectInt(Mathf.Clamp(selected % Size - 1, 0, Size - blastSize),
+                Mathf.Clamp(selected / Size - 1, 0, Size - blastSize), blastSize, blastSize);
+        for (var y = area.yMin; y < area.yMax; y++)
+        for (var x = area.xMin; x < area.xMax; x++)
         {
-            if (board[cell] == Empty || IsWoodCovered(cell) || IsCaveCovered(cell) ||
+            var cell = y * Size + x;
+            if (board[cell] == Empty || (matchColor && board[cell] != color) || IsWoodCovered(cell) || IsCaveCovered(cell) ||
                 IsIceCovered(cell) || IsVineCovered(cell))
-                continue;
-            var matches = booster == Booster.Ufo ? board[cell] == color :
-                Mathf.Abs(cell % Size - selected % Size) <= 1 &&
-                Mathf.Abs(cell / Size - selected / Size) <= 1;
-            if (!matches)
                 continue;
             var owner = PixelOwner(cell);
             if (IsFortressLocked(owner)) continue;
             if (pixelRules[owner] == PixelRule.Armor && !BreakArmorWithBooster(owner))
                 continue;
+            CaptureBoosterTarget(effect, cell, owner);
             while (pixelHp[owner] > 0)
             {
                 SpendMatchingCapacity(board[cell]);
                 DamagePixel(cell);
             }
         }
+        FinishBoardBoosterTargets(effect);
         ResolvePixelBombs();
         ConsumeBooster(booster);
         RefreshOutside();
@@ -514,7 +534,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
             return;
         TryOpenBoosterIntroduction();
         TryOpenSpeedTutorial();
-        if (atHome || homeExitOpen || settingsOpen || tutorialOpen || MechanicCinematicActive || BoosterIntroductionOpen || SpeedOverlayOpen || heartShopOpen || purchaseBooster != Booster.None)
+        if (atHome || AttemptExitOpen || settingsOpen || tutorialOpen || MechanicCinematicActive || BoosterIntroductionOpen || SpeedOverlayOpen || heartShopOpen || purchaseBooster != Booster.None)
             return;
         aircraftAnimationTime += Time.unscaledDeltaTime;
         pixelImpacts.RemoveAll(impact => aircraftAnimationTime - impact.StartedAt >=
@@ -578,10 +598,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
             return;
         var next = Mathf.Min(level + 1, LevelLimit);
         var saved = PlayerPrefs.GetInt(ProgressKey, 1);
-        if (next <= saved)
-            return;
-        PlayerPrefs.SetInt(ProgressKey, next);
-        PlayerPrefs.Save();
+        var rankingAdvanced = !practice && RecordRankedCompletion();
+        if (next > saved)
+            PlayerPrefs.SetInt(ProgressKey, next);
+        if (next > saved || rankingAdvanced)
+            PlayerPrefs.Save();
+        if (rankingAdvanced)
+            SyncLeaderboard();
     }
 
     private void CheckLevelClear()
@@ -740,8 +763,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
             {
                 // Unlock introductions advance through their guided buttons.
             }
-            else if (homeExitOpen)
-                CancelHomeExit();
+            else if (AttemptExitOpen)
+                CancelAttemptExit();
             else if (goldShopOpen)
                 goldShopOpen = false;
             else if (speedPopupOpen)
@@ -762,6 +785,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 videoBarOpen = false;
             else if (levelPickerOpen)
                 levelPickerOpen = false;
+            else if (leaderboardOpen)
+                CloseLeaderboard();
             else if (profileOpen)
                 BackFromPlayerInfo();
             else if (queuedHomePopup != HomeIconPopup.None)
@@ -774,6 +799,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 CloseTutorial();
             else if (ratingPromptOpen)
                 CloseRatingPrompt(false);
+            else if (BoosterTargeting)
+                SelectBooster(booster);
             else if (!atHome)
                 RequestReturnHome();
             Event.current.Use();
@@ -794,16 +821,19 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var showTutorial = tutorialOpen;
         var showPurchase = purchaseBooster != Booster.None;
         var showResult = CanShowVictory(Time.unscaledTime) || (lost && !reviewingLoss && !HasMechanicEffects);
-        GUI.enabled = previousEnabled && !homeExitOpen && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial && !showBoosterIntroduction && !MechanicCinematicActive && !DailyUnlockOpen && !AircraftUnlockOpen && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen && !waitingForEntryHeart && !(lost && HasMechanicEffects);
+        GUI.enabled = previousEnabled && !AttemptExitOpen && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial && !showBoosterIntroduction && !MechanicCinematicActive && !DailyUnlockOpen && !AircraftUnlockOpen && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen && !waitingForEntryHeart && !(lost && HasMechanicEffects);
 
         if (!showPurchase)
         {
+            var headerEnabled = GUI.enabled;
+            GUI.enabled = headerEnabled && !BoosterTargeting;
             if (ArtButton(new Rect(9, headerTop, 44, 44), "gear", "Settings"))
                 OpenSettings();
             DrawBoardPreview(new Rect(75, headerTop + 1, 42, 42));
             ArtText(new Rect(115, headerTop, 192, 25), "Level " + level, 22, Paper, Ink);
             ArtText(new Rect(115, headerTop + 25, 192, 19), missionArt.Name, 15, Paper, Ink);
             DrawSpeedButton(headerTop);
+            GUI.enabled = headerEnabled;
         }
         var contentBottom = (Screen.height - safe.yMin - origin.y) / scale;
         laneBoosterTop = contentBottom - BoosterButtonHeight - BoosterBottomPadding;
@@ -827,8 +857,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var nextLabel = HasNextPart ? "Next part" : IsMechanicPreview ? "Main board" :
             level < LevelLimit ? "Next level" : "Play again";
         GUI.enabled = previousEnabled;
-        if (homeExitOpen)
-            DrawHomeExit();
+        if (AttemptExitOpen)
+            DrawAttemptExit();
         else if (DailyUnlockOpen)
             DrawDailyUnlock();
         else if (AircraftUnlockOpen)
@@ -854,8 +884,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
             DrawSettings();
         else if (showResult)
             DrawResultPopup(nextLabel, headerTop);
-        if (!homeExitOpen && !showBoosterIntroduction && !showTutorial && !showPurchase && !showSettings && !showResult && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen)
+        if (!AttemptExitOpen && !DailyUnlockOpen && !AircraftUnlockOpen && !showBoosterIntroduction && !showTutorial &&
+            !showPurchase && !showSettings && !showResult && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen)
+        {
             DrawBoosterTutorialFeedback();
+            if (BoosterTargeting && !levelCleared)
+                DrawBoosterTargetFocus();
+        }
         GUI.matrix = previous;
     }
 
@@ -982,14 +1017,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
             DrawBoardTexture(area);
         }
 
-        if (!showReference && (booster == Booster.Gun || booster == Booster.Ufo) &&
+        if (!showReference && BoardBoosterSelected &&
             GUI.Button(area, GUIContent.none, GUIStyle.none))
         {
             var pointer = Event.current.mousePosition - area.position;
             var cell = BoardCellAt(pointer / CellPitch + boardView.position);
             if (cell == Empty) return;
-            var owner = PixelOwner(cell);
-            UseOnBoard(pixelWorms.ContainsKey(owner) || pixelRules[owner] == PixelRule.Crate ? cell : owner);
+            UseOnBoard(cell);
         }
     }
 
@@ -1057,26 +1091,50 @@ public sealed partial class PantryGameplay : MonoBehaviour
         }
     }
 
+    private float WorkerVisualTime => AttemptExitOpen ? attemptExitOpenedAt : settingsOpen ? settingsOpenedAt :
+        purchaseBooster != Booster.None ? boosterPurchaseOpenedAt :
+        BoosterIntroductionOpen ? boosterIntroductionOpenedAt :
+        SpeedOverlayOpen ? SpeedOverlayOpenedAt :
+        MechanicCinematicActive ? mechanicPauseStartedAt : Time.unscaledTime;
+
+    private Rect WorkerAircraftBounds(Vector2 point)
+    {
+        var scale = Mathf.Min((TraySlotPitch - 4f) / 28f, Mathf.Clamp(1.13f + CellPitch / 27f, 1.35f, 1.85f));
+        return new Rect(point.x - 14 * scale, point.y - 17 * scale, 28 * scale, 32 * scale);
+    }
+
+    private bool WorkerClearedSlot(WorkerTrip trip, Rect slot, float now)
+    {
+        if (now <= trip.Start)
+            return false;
+        if (now >= trip.Ready)
+            return true;
+
+        var point = WorkerFlightPosition(trip, now);
+        var bounds = WorkerAircraftBounds(point);
+        var rotation = Quaternion.Euler(0f, 0f, WorkerHeading(WorkerFlightDirection(trip, now)));
+        var center = point + (Vector2)(rotation * (bounds.center - point));
+        var horizontal = rotation * new Vector3(bounds.width * .5f, 0f, 0f);
+        var vertical = rotation * new Vector3(0f, bounds.height * .5f, 0f);
+        var extent = new Vector2(Mathf.Abs(horizontal.x) + Mathf.Abs(vertical.x),
+            Mathf.Abs(horizontal.y) + Mathf.Abs(vertical.y));
+        return !slot.Overlaps(new Rect(center - extent, extent * 2f));
+    }
+
     private void DrawWorkerTrips()
     {
         if (!hasTargets || Event.current.type != EventType.Repaint)
             return;
-        var now = settingsOpen ? settingsOpenedAt :
-            purchaseBooster != Booster.None ? boosterPurchaseOpenedAt :
-            BoosterIntroductionOpen ? boosterIntroductionOpenedAt :
-            SpeedOverlayOpen ? SpeedOverlayOpenedAt :
-            MechanicCinematicActive ? mechanicPauseStartedAt : Time.unscaledTime;
+        var now = WorkerVisualTime;
         foreach (var robot in workerTrips)
         {
             var exit = robot.Exiting ? Mathf.InverseLerp(robot.ExitStart, robot.ExitEnd, now) : 0f;
             var point = robot.Exiting ? WorkerExitPosition(robot, exit) : WorkerFlightPosition(robot, now);
             var direction = robot.Exiting
                 ? WorkerExitPosition(robot, exit + 0.06f) - WorkerExitPosition(robot, exit - 0.06f)
-                : WorkerFlightPosition(robot, now + 0.08f) - WorkerFlightPosition(robot, now - 0.08f);
-            var heading = direction.sqrMagnitude > 0.0001f
-                ? Mathf.Atan2(direction.x, -direction.y) * Mathf.Rad2Deg : 0f;
-            var scale = Mathf.Min((TraySlotPitch - 4f) / 28f, Mathf.Clamp(1.13f + CellPitch / 27f, 1.35f, 1.85f));
-            var bounds = new Rect(point.x - 14 * scale, point.y - 17 * scale, 28 * scale, 32 * scale);
+                : WorkerFlightDirection(robot, now);
+            var heading = WorkerHeading(direction);
+            var bounds = WorkerAircraftBounds(point);
             var previousMatrix = GUI.matrix;
             var pivot = new Vector3(point.x, point.y, 0f);
             GUI.matrix = previousMatrix * Matrix4x4.TRS(pivot, Quaternion.Euler(0f, 0f, heading), Vector3.one) *
@@ -1171,20 +1229,17 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private void DrawTrayCounters()
     {
         if (Event.current.type != EventType.Repaint) return;
+        var now = WorkerVisualTime;
         for (var bay = 0; bay < OpenBayCount; bay++)
         {
             var block = queue[bay];
             if (block.Remaining <= 0)
                 continue;
             var trip = workerTrips.Find(robot => robot.Bay == bay && !robot.Exiting);
-            var now = settingsOpen ? settingsOpenedAt :
-                purchaseBooster != Booster.None ? boosterPurchaseOpenedAt :
-                BoosterIntroductionOpen ? boosterIntroductionOpenedAt :
-                SpeedOverlayOpen ? SpeedOverlayOpenedAt :
-            MechanicCinematicActive ? mechanicPauseStartedAt : Time.unscaledTime;
-            if (trip == null || now < trip.Ready) continue;
-
             var slot = TraySlotBounds(bay);
+            if (trip == null || !WorkerClearedSlot(trip, slot, now))
+                continue;
+
             var side = Mathf.Min(slot.width, slot.height) * .80f;
             var depth = Mathf.Clamp(side * .12f, 3f, 6f);
             var stand = new Rect(slot.center.x - side * .5f, slot.center.y - (side + depth) * .5f,
@@ -1294,7 +1349,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 if (block.Rule == BlockRule.Clamp)
                 {
                     PaintMechanic(bounds, "10", fit: true);
-                    if (row == 0 && GUI.Button(target, GUIContent.none, GUIStyle.none))
+                    if (canPick && row == 0 && GUI.Button(target, GUIContent.none, GUIStyle.none))
                     {
                         SendBlock(lane, row);
                         break;
@@ -1332,10 +1387,10 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void DrawBoosters(float boosterTop)
     {
-        DrawBooster(boosterTop, 0, Booster.AddSlot, "Add Slot", true);
-        DrawBooster(boosterTop, 1, Booster.CherryPick, "Cherry Pick", HasPlayableBlock(true));
-        DrawBooster(boosterTop, 2, Booster.Gun, "Gun", true);
-        DrawBooster(boosterTop, 3, Booster.Ufo, "UFO", true);
+        DrawBooster(boosterTop, Booster.AddSlot, true);
+        DrawBooster(boosterTop, Booster.CherryPick, HasPlayableBlock(true));
+        DrawBooster(boosterTop, Booster.Gun, true);
+        DrawBooster(boosterTop, Booster.Ufo, true);
     }
 
     private Rect BoosterBounds(Booster option, float top)
@@ -1354,18 +1409,20 @@ public sealed partial class PantryGameplay : MonoBehaviour
         return new Rect((400f - groupWidth) * .5f + position * pitch, top, width, BoosterButtonHeight);
     }
 
-    private void DrawBooster(float boosterTop, int index, Booster option, string label, bool available)
+    private void DrawBooster(float boosterTop, Booster option, bool available)
     {
         if (!IsBoosterUnlocked(option))
             return;
         var bounds = BoosterBounds(option, boosterTop);
+        var index = (int)option;
+        var label = BoosterName(option);
         var used = option == Booster.AddSlot && boosterUsed[(int)option];
-        var count = boosterInventory[(int)option];
+        var count = boosterInventory[index];
         var enabled = !levelCleared && (count == 0 || (!used && available));
         var selected = booster == option;
         var previous = GUI.enabled;
-        GUI.enabled = previous && (enabled || selected);
-        if (ArtButton(bounds, "booster" + index, label))
+        GUI.enabled = previous && (selected || (!BoosterTargeting && enabled));
+        if (ArtButton(bounds, "booster" + (index - 1), label))
             SelectBooster(option);
         var badge = PressedButtonArt(bounds, label, new Rect(bounds.xMax - 22, bounds.yMax - 15, 23, 20));
         GUI.enabled = previous;

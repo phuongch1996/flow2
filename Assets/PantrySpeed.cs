@@ -46,7 +46,7 @@ public sealed partial class PantryGameplay
     }
 
     private float SpeedChangeAnchor(float now) => MechanicCinematicActive ? mechanicPauseStartedAt : speedPopupOpen ? speedPopupOpenedAt :
-        speedTutorialFocus ? speedTutorialOpenedAt : settingsOpen ? settingsOpenedAt :
+        speedTutorialFocus ? speedTutorialOpenedAt : AttemptExitOpen ? attemptExitOpenedAt : settingsOpen ? settingsOpenedAt :
         tutorialOpen ? tutorialOpenedAt : BoosterIntroductionOpen ? boosterIntroductionOpenedAt :
         purchaseBooster != Booster.None ? boosterPurchaseOpenedAt : now;
 
@@ -153,7 +153,7 @@ public sealed partial class PantryGameplay
 
     private void TryOpenSpeedTutorial()
     {
-        if (!pendingSpeedTutorial || atHome || DailyUnlockOpen || AircraftUnlockOpen || homeExitOpen || tutorialOpen || BoosterIntroductionOpen || settingsOpen ||
+        if (!pendingSpeedTutorial || atHome || DailyUnlockOpen || AircraftUnlockOpen || AttemptExitOpen || tutorialOpen || BoosterIntroductionOpen || settingsOpen ||
             heartShopOpen || purchaseBooster != Booster.None || levelCleared || lost || SpeedOverlayOpen)
             return;
         pendingSpeedTutorial = false;

@@ -192,6 +192,16 @@ public static class PantrySpeedChecks
             if ((bool)Call(game, "CanSendBlock", lane, 0)) { Call(game, "SendBlock", lane, 0); sent = Trips(game).Count > 0; }
         Require(sent, "Timer test needs a real dispatched aircraft");
         var trip = Trips(game)[0];
+        var slot = (Rect)Call(game, "TraySlotBounds", Get(trip, "Bay"));
+        var transferStart = (float)Get(trip, "TransferStart");
+        var takeoff = (float)Get(trip, "Start");
+        var ready = (float)Get(trip, "Ready");
+        Require(!(bool)Call(game, "WorkerClearedSlot", trip, slot, transferStart) &&
+            !(bool)Call(game, "WorkerClearedSlot", trip, slot, takeoff),
+            "The block must stay hidden while the aircraft enters or waits in the slot");
+        Require(Enumerable.Range(1, 99).Any(frame =>
+                (bool)Call(game, "WorkerClearedSlot", trip, slot, Mathf.Lerp(takeoff, ready, frame / 100f))),
+            "The block must appear during takeoff as soon as the aircraft clears the slot");
         var fields = new[] { "TransferStart", "TransferEnd", "Start", "Ready", "NextShot", "ShotAt", "Hit", "ExitStart", "ExitEnd" };
         for (var i = 0; i < fields.Length; i++) Set(trip, fields[i], anchor + 2f * (i + 1));
         Set(game, "speed2Until", clock + 900);

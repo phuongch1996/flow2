@@ -2,7 +2,7 @@
 """Run real Pantry battle-pass runtime checks in an isolated Unity project.
 
 Only the advertising adapter is stubbed; game scripts and level resources are
-copied unchanged. This avoids package resolution and leaves the working Unity
+copied unchanged. This project uses the Leaderboards SDK and leaves the working Unity
 project and its Library untouched. The checks are in Assets/Editor/PantryBattlePassChecks.cs.
 """
 
@@ -53,6 +53,7 @@ def main():
         "com.unity.modules.imgui": "1.0.0",
         "com.unity.modules.audio": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.services.leaderboards": "2.4.0",
     }}, indent=2) + "\n")
     shutil.copytree(source / "Assets/Resources/PantryUI/BattlePass", project / "Assets/Resources/PantryUI/BattlePass", dirs_exist_ok=True)
     (project / "ProjectSettings/ProjectSettings.asset").write_text("%YAML 1.1\n--- !u!129 &1\nPlayerSettings:\n  companyName: CodexIsolatedChecks\n  productName: BattlePassChecks\n")

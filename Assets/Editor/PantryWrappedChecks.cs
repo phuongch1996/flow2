@@ -175,9 +175,10 @@ public static class PantryWrappedChecks
         {
             Fixture(game); var knife = Knives(game).Single(); var board = (int[])Get(game, "board"); var hp = (int[])Get(game, "pixelHp");
             var expected = ((int[])Get(game, "counts")).ToArray();
+            var blast = new RectInt(Mathf.Clamp(knife % 9 - 1, 0, 5), Mathf.Clamp(knife / 9 - 1, 0, 5), 4, 4);
             for (var cell = 0; cell < board.Length; cell++)
                 if (board[cell] >= 0 && (booster == "Ufo" ? board[cell] == board[knife] :
-                    Math.Abs(cell % 9 - knife % 9) <= 1 && Math.Abs(cell / 9 - knife / 9) <= 1)) expected[board[cell]] -= hp[cell];
+                    blast.Contains(new Vector2Int(cell % 9, cell / 9)))) expected[board[cell]] -= hp[cell];
             Call(game, "SendBlock", 0, 0);
             var trip = Trips(game)[0]; Set(trip, "Ready", -1f); Set(trip, "NextShot", -1f); Call(game, "FindNextBites");
             Require((int)Get(trip, "Target") == knife, "Ready cutter did not aim at knife first");

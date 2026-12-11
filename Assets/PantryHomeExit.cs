@@ -2,55 +2,91 @@ using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
-    private bool homeExitOpen;
-    private float homeExitOpenedAt;
+    private enum AttemptExitAction { None, Home, Replay }
+    private AttemptExitAction pendingAttemptExit;
+    private float attemptExitOpenedAt;
+    private bool AttemptExitOpen => pendingAttemptExit != AttemptExitAction.None;
 
     private void RequestReturnHome()
     {
-        if (atHome || !HomeUnlocked || homeExitOpen) return;
+        if (HomeUnlocked)
+            RequestAttemptExit(AttemptExitAction.Home);
+    }
+
+    private void RequestReplay() => RequestAttemptExit(AttemptExitAction.Replay);
+
+    private void RequestAttemptExit(AttemptExitAction action)
+    {
+        if (atHome || AttemptExitOpen)
+            return;
         if (HeartsUnlocked && attemptActive && !attemptCharged && !levelCleared && !lost &&
             unlimitedHeartsUntil <= HeartClock && hearts > 0)
         {
-            homeExitOpen = true;
-            homeExitOpenedAt = Time.unscaledTime;
+            pendingAttemptExit = action;
+            attemptExitOpenedAt = Time.unscaledTime;
             return;
         }
-        ReturnHome();
+        PerformAttemptExit(action);
     }
 
-    private void CancelHomeExit()
+    private void CancelAttemptExit()
     {
-        if (!homeExitOpen) return;
-        homeExitOpen = false;
-        ShiftWorkerTimers(homeExitOpenedAt, 1f, Time.unscaledTime - homeExitOpenedAt);
+        if (!AttemptExitOpen) return;
+        pendingAttemptExit = AttemptExitAction.None;
+        ShiftWorkerTimers(attemptExitOpenedAt, 1f, Time.unscaledTime - attemptExitOpenedAt);
     }
 
-    private void ConfirmHomeExit()
+    private void ConfirmAttemptExit()
     {
-        if (!homeExitOpen) return;
-        CancelHomeExit();
-        ReturnHome(); // ChargeAttempt already prevents charging the same attempt twice.
+        if (!AttemptExitOpen) return;
+        var action = pendingAttemptExit;
+        CancelAttemptExit();
+        PerformAttemptExit(action);
     }
 
-    private void DrawHomeExit()
+    private void PerformAttemptExit(AttemptExitAction action)
+    {
+        if (action == AttemptExitAction.Home)
+        {
+            ReturnHome();
+            return;
+        }
+
+        ChargeAttempt();
+        if (RequireHeart())
+            Restart();
+        else if (HomeUnlocked)
+            ReturnHome();
+        else
+        {
+            waitingForEntryHeart = true;
+            restartAfterEntryHeart = true;
+        }
+    }
+
+    private void DrawAttemptExit()
     {
         DimScreen();
+        var replay = pendingAttemptExit == AttemptExitAction.Replay;
         var panel = new Rect(39, 174, 322, 362);
-        DrawRaisedPopup(panel, "Leave Level?", 28);
+        DrawRaisedPopup(panel, replay ? "Replay Level?" : "Leave Level?", 28);
         if (PopupCloseButton(panel, "Keep playing"))
         {
-            CancelHomeExit();
+            CancelAttemptExit();
             return;
         }
         PaintArt(new Rect(151, 230, 98, 96), "HomeExit/brokenHeart", scaleMode: ScaleMode.ScaleToFit);
         ArtText(new Rect(66, 332, 268, 42), "You will lose 1 heart!", 23, Cocoa);
-        ArtText(new Rect(66, 375, 268, 30), "Are you sure you want to leave?", 16, Cocoa);
+        var message = replay && hearts == 1 ? "You'll need a refill to play again." :
+            replay ? "Are you sure you want to replay?" : "Are you sure you want to leave?";
+        ArtText(new Rect(66, 375, 268, 30), message, 16, Cocoa);
         if (ArtButton(new Rect(65, 435, 132, 54), "green", "Keep playing", "Continue", 21))
         {
-            CancelHomeExit();
+            CancelAttemptExit();
             return;
         }
-        if (ArtButton(new Rect(207, 435, 128, 54), "orange", "Leave level and lose one heart", "Home", 21))
-            ConfirmHomeExit();
+        if (ArtButton(new Rect(207, 435, 128, 54), "orange",
+                replay ? "Replay level and lose one heart" : "Leave level and lose one heart", replay ? "Replay" : "Home", 21))
+            ConfirmAttemptExit();
     }
 }

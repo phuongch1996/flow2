@@ -112,6 +112,12 @@ public sealed partial class PantryGameplay
 
     private float FlightBetween(float min, float max) => Mathf.Lerp(min, max, (float)flightRandom.NextDouble());
 
+    private Vector2 WorkerFlightDirection(WorkerTrip trip, float now) =>
+        WorkerFlightPosition(trip, now + .08f) - WorkerFlightPosition(trip, now - .08f);
+
+    private static float WorkerHeading(Vector2 direction) => direction.sqrMagnitude > .0001f
+        ? Mathf.Atan2(direction.x, -direction.y) * Mathf.Rad2Deg : 0f;
+
     private Vector2 WorkerFlightPosition(WorkerTrip trip, float now)
     {
         if (now < trip.TransferEnd)

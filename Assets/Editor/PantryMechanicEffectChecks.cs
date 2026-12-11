@@ -63,6 +63,7 @@ public static class PantryMechanicEffectChecks
             CollectionAndSpecialHits(g);
             CoversAndProgression(g);
             BoardBoostersAndVictory(g);
+            StarBlasterArea(g);
             Check(seen.Count == Enum.GetValues(typeof(PantryGameplay).GetNestedType("MechanicEffectKind", Members)).Length,
                 "Mechanic animation coverage is incomplete: " + string.Join(",", seen));
             Debug.Log("MECHANIC_FX_CHECK PASS: " + assertions + " assertions; " + seen.Count + " effect families, >=1.5s unscaled, real transitions, pause and victory ordering.");
@@ -179,7 +180,13 @@ public static class PantryMechanicEffectChecks
             var cell = Find(g, "Normal"); var remaining = (int)Get(g, "remaining");
             Call(g, "SelectBooster", option); Call(g, "UseOnBoard", cell); var effect = Effect(g, kind);
             Check((int)Get(g, "remaining") < remaining && ((int[])Get(g, "boosterInventory"))[index] == 0, "Booster effect changed damage or inventory cost");
-            Check(((IList)Get(effect, "Pixels")).Count > 0 && (bool)Get(g, "MechanicCinematicActive"), "Booster did not capture affected colored pixels or pause");
+            var targets = ((IList)Get(effect, "Pixels")).Count;
+            Check(targets == remaining - (int)Get(g, "remaining") && (bool)Get(g, "MechanicCinematicActive"),
+                "Booster must schedule one shot per cleared target and pause aircraft until the animation ends");
+            var firstHit = (float)typeof(PantryGameplay).GetMethod("BoosterImpactTime", Members).Invoke(null, new[] { effect, (object)0 });
+            var lastHit = (float)typeof(PantryGameplay).GetMethod("BoosterImpactTime", Members).Invoke(null, new[] { effect, (object)(targets - 1) });
+            Check(firstHit > 0f && lastHit < 1f && (targets == 1 || firstHit < lastHit),
+                "Booster shots must hit in sequence after takeoff and before the aircraft exits");
             for (var target = 0; target < Board(g).Length; target++) Destroy(g, target);
             ((IList)Get(g, "workerTrips")).Clear(); Call(g, "CheckLevelClear");
             Set(g, "boardTextureDirty", false); Set(g, "victoryPopupAt", Time.unscaledTime - 1);
@@ -188,5 +195,42 @@ public static class PantryMechanicEffectChecks
             Check((bool)Call(g, "CanShowVictory", Time.unscaledTime), "Win popup remained blocked after animation");
         }
         Fixture(g, "None"); Check(Effects(g).Count == 0, "Mechanic animations leaked across level restart");
+    }
+
+    private static void StarBlasterArea(PantryGameplay g)
+    {
+        foreach (var target in new[] { "center", "top-left", "bottom-right" })
+        {
+            Fixture(g, "None");
+            var size = (int)Get(g, "Size");
+            var board = Board(g);
+            Array.Fill(board, 0);
+            Array.Fill(Hp(g), 1);
+            var counts = (int[])Get(g, "counts");
+            Array.Clear(counts, 0, counts.Length);
+            counts[0] = board.Length;
+            Set(g, "remaining", board.Length);
+            foreach (IList lane in Lanes(g))
+                lane.Clear();
+            var supply = Activator.CreateInstance(typeof(PantryGameplay).GetNestedType("AntBlock", Members),
+                Members, null, new[] { (object)0, board.Length, EnumValue("BlockRule", "Normal") }, null);
+            var firstLane = (IList)Lanes(g).GetValue(0);
+            firstLane.Add(supply);
+            Call(g, "RefreshOutside");
+
+            var selected = target == "center" ? size / 2 : target == "top-left" ? 0 : size - 1;
+            var start = target == "center" ? selected - 1 : target == "top-left" ? 0 : size - 4;
+            var blast = new RectInt(start, start, 4, 4);
+            ((int[])Get(g, "boosterInventory"))[3] = 1;
+            Call(g, "SelectBooster", EnumValue("Booster", "Gun"));
+            Call(g, "UseOnBoard", selected * size + selected);
+
+            Check(board.Select((color, cell) => (color == -1) == blast.Contains(new Vector2Int(cell % size, cell / size)))
+                .All(matches => matches), "Star Blaster did not clear exactly the 4x4 area at " + target);
+            Check(counts[0] == board.Length - 16 && (int)Get(firstLane[0], "Remaining") == counts[0],
+                "Star Blaster must deduct one unit of ammo per cleared pixel");
+            Check(((IList)Get(Effect(g, "Gun"), "Pixels")).Count == 16,
+                "Star Blaster must animate all 16 hits at " + target);
+        }
     }
 }

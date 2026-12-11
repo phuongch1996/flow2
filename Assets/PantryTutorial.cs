@@ -99,7 +99,7 @@ public sealed partial class PantryGameplay
             case 271:
             case 295:
                 tutorialTitle = "Merge three planes";
-                tutorialMessage = "Bring three same-color planes with the same M number to column heads. Tap any one to merge their ammo into one plane. Only one free tray slot is needed; Cherry Pick cannot skip this requirement.";
+                tutorialMessage = $"Bring three same-color planes with the same M number to column heads. Tap any one to merge their ammo into one plane. Only one free tray slot is needed; {BoosterName(Booster.CherryPick)} cannot skip this requirement.";
                 tutorialPreview = Lesson.MatchThree;
                 break;
             case 341:
@@ -111,20 +111,20 @@ public sealed partial class PantryGameplay
             case 381:
             case 551:
                 tutorialTitle = "Lake";
-                tutorialMessage = "Water blocks access but takes no shots. Clear a neighboring pixel on dry land to reach the pixel behind the lake. Gun and UFO can clear pixels, but water stays.";
+                tutorialMessage = $"Water blocks access but takes no shots. Clear a neighboring pixel on dry land to reach the pixel behind the lake. {BoosterName(Booster.Gun)} and {BoosterName(Booster.Ufo)} can clear pixels, but water stays.";
                 tutorialPreview = Lesson.Lake;
                 break;
             case 501:
                 tutorialTitle = "Hidden key";
-                tutorialMessage = "The ? hides a key and its color. Clear a path to reveal it, then shoot the key pixel to reduce the lock with the matching marker. Revealing it alone does not unlock the plane. Gun and UFO can collect it too.";
+                tutorialMessage = $"The ? hides a key and its color. Clear a path to reveal it, then shoot the key pixel to reduce the lock with the matching marker. Revealing it alone does not unlock the plane. {BoosterName(Booster.Gun)} and {BoosterName(Booster.Ufo)} can collect it too.";
                 tutorialPreview = Lesson.HiddenKey;
                 break;
             case 461:
             case 751:
                 tutorialTitle = "Wrapped plane";
-                tutorialMessage = "Wrapped planes cannot launch, even with Cherry Pick. Shoot the colored knife pixel to cut every wrap. The planes then follow normal column and tray rules. Keys and hammers do not cut wraps.";
+                tutorialMessage = $"Wrapped planes cannot launch, even with {BoosterName(Booster.CherryPick)}. Shoot the colored knife pixel to cut every wrap. The planes then follow normal column and tray rules. Keys and hammers do not cut wraps.";
                 if (level == 751)
-                    tutorialMessage = "Shoot the knife to cut wraps. A ? may hide a key: clear its path, then shoot it to open the matching lock. Keys do not cut wraps, and Cherry Pick cannot bypass either block.";
+                    tutorialMessage = $"Shoot the knife to cut wraps. A ? may hide a key: clear its path, then shoot it to open the matching lock. Keys do not cut wraps, and {BoosterName(Booster.CherryPick)} cannot bypass either block.";
                 tutorialPreview = Lesson.WrappedBox;
                 break;
             case 902:
@@ -201,7 +201,7 @@ public sealed partial class PantryGameplay
             case 421:
             case 651:
                 tutorialTitle = "Fire plane and ice wall";
-                tutorialMessage = "Only fire planes shoot the blue ice walls. Each shot removes one HP. Break a wall segment to open a route to the colored pixels behind it. Gun and UFO can also clear ice using fire ammo.";
+                tutorialMessage = $"Only fire planes shoot the blue ice walls. Each shot removes one HP. Break a wall segment to open a route to the colored pixels behind it. {BoosterName(Booster.Gun)} and {BoosterName(Booster.Ufo)} can also clear ice using fire ammo.";
                 tutorialPreview = Lesson.FireAnts;
                 break;
             default:

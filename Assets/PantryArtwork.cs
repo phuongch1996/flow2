@@ -706,4 +706,12 @@ public sealed partial class PantryGameplay
     {
         Fill(screenBounds, new Color(0, 0, 0, OverlayOpacity));
     }
+
+    private void DimOutside(Rect focus, Color shade)
+    {
+        Fill(Rect.MinMaxRect(screenBounds.xMin, screenBounds.yMin, screenBounds.xMax, focus.yMin), shade);
+        Fill(Rect.MinMaxRect(screenBounds.xMin, focus.yMax, screenBounds.xMax, screenBounds.yMax), shade);
+        Fill(Rect.MinMaxRect(screenBounds.xMin, focus.yMin, focus.xMin, focus.yMax), shade);
+        Fill(Rect.MinMaxRect(focus.xMax, focus.yMin, screenBounds.xMax, focus.yMax), shade);
+    }
 }

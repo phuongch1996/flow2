@@ -50,10 +50,13 @@ public sealed partial class PantryGameplay
 
     private bool previewDirty;
 
+    private static Rect BoardFrameBounds(Rect bounds) =>
+        new Rect(bounds.x - 6, bounds.y - 6, bounds.width + 12, bounds.height + 12);
+
     private void DrawBoardFrame(Rect bounds, bool shadow = false)
     {
         if (Event.current.type != EventType.Repaint) return;
-        var frame = new Rect(bounds.x - 6, bounds.y - 6, bounds.width + 12, bounds.height + 12);
+        var frame = BoardFrameBounds(bounds);
         if (shadow)
             DrawArtShadow(frame, Texture2D.whiteTexture, ScaleMode.StretchToFill, 7f, 1.5f);
         PaintPopupLayer(frame, new Color32(88, 105, 156, 255), 7f);

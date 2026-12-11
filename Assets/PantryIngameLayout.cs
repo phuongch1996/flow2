@@ -49,8 +49,7 @@ public sealed partial class PantryGameplay
         var showTest = !atHome && showHomeTestTools;
         var testHeight = showTest ? 57 + (homeTestToolsOpen ? 143 : 0) : 0;
         var extraRows = (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
-        var gameplayRowHeight = atHome ? 0 : 57;
-        var panel = new Rect(57, 106, 286, 188 + (showRateUs ? 57 : 0) + gameplayRowHeight + extraRows * 40 + testHeight);
+        var panel = new Rect(57, 106, 286, 245 + (showRateUs ? 57 : 0) + extraRows * 40 + testHeight);
         DrawRaisedPopup(panel, "Setting");
         if (PopupCloseButton(panel, "Close settings"))
         {
@@ -80,16 +79,8 @@ public sealed partial class PantryGameplay
             if (ArtButton(new Rect(HomeUnlocked ? 86 : 147, y, 106, 48), "orange", "Replay", "Replay", 19))
             {
                 CloseSettings();
-                ChargeAttempt();
-                if (RequireHeart())
-                    Restart();
-                else if (HomeUnlocked)
-                    ReturnHome();
-                else
-                {
-                    waitingForEntryHeart = true;
-                    restartAfterEntryHeart = true;
-                }
+                RequestReplay();
+                return;
             }
             if (HomeUnlocked && ArtButton(new Rect(208, y, 106, 48), "green", "Home", "Home", 19))
             {
@@ -97,7 +88,13 @@ public sealed partial class PantryGameplay
                 RequestReturnHome();
             }
         }
-        y += gameplayRowHeight;
+        else if (ArtButton(new Rect(132, y, 136, 48), "green", "Choose level", "Levels", 19))
+        {
+            CloseSettings();
+            levelPickerOpen = true;
+            return;
+        }
+        y += 57;
         if (showResults)
         {
             if (ArtButton(new Rect(148, y, 104, 30), "green", "Results", "Results", 14))
@@ -267,6 +264,9 @@ public sealed partial class PantryGameplay
         clearingLocalData = true;
         if (ads != null)
             ads.enabled = false;
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        GetComponent<PantryReminders>()?.ClearSchedule();
+#endif
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
         SceneManager.LoadScene(gameObject.scene.buildIndex);

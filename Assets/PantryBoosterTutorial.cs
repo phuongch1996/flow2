@@ -20,19 +20,19 @@ public sealed partial class PantryGameplay
 
     private static string BoosterName(Booster option) => option switch
     {
-        Booster.AddSlot => "Add Slot",
-        Booster.CherryPick => "Cherry Pick",
-        Booster.Gun => "Gun Blaster",
-        Booster.Ufo => "UFO",
+        Booster.AddSlot => "Extra Bay",
+        Booster.CherryPick => "Priority Launch",
+        Booster.Gun => "Star Blaster",
+        Booster.Ufo => "Saucer Beam",
         _ => string.Empty
     };
 
     private static string BoosterDescription(Booster option) => option switch
     {
-        Booster.AddSlot => "Unlock 1 extra slot to gain more space",
-        Booster.CherryPick => "Pick any plane, even before the front row",
-        Booster.Gun => "Blast a portion of the pixels",
-        Booster.Ufo => "Pick a color to clear all matching pixels",
+        Booster.AddSlot => "Open one extra hangar slot.",
+        Booster.CherryPick => "Launch an available plane from any row.",
+        Booster.Gun => "Blast up to 16 pixels in a 4×4 area.",
+        Booster.Ufo => "Clear pixels of the selected color.",
         _ => string.Empty
     };
 
@@ -53,7 +53,7 @@ public sealed partial class PantryGameplay
 
     private void TryOpenBoosterIntroduction()
     {
-        if (pendingBoosterIntroduction == Booster.None || atHome || DailyUnlockOpen || AircraftUnlockOpen || homeExitOpen || tutorialOpen || settingsOpen ||
+        if (pendingBoosterIntroduction == Booster.None || atHome || DailyUnlockOpen || AircraftUnlockOpen || AttemptExitOpen || tutorialOpen || settingsOpen ||
             heartShopOpen || purchaseBooster != Booster.None || levelCleared || lost || BoosterIntroductionOpen || SpeedOverlayOpen)
             return;
         boosterIntroduction = pendingBoosterIntroduction;
@@ -110,11 +110,7 @@ public sealed partial class PantryGameplay
         var focusOption = boosterIntroductionFocus;
         var bounds = BoosterBounds(focusOption, laneBoosterTop);
         var hole = new Rect(bounds.x - 5, bounds.y - 5, bounds.width + 10, bounds.height + 10);
-        var shade = new Color(0, 0, 0, .7f);
-        Fill(Rect.MinMaxRect(screenBounds.xMin, screenBounds.yMin, screenBounds.xMax, hole.yMin), shade);
-        Fill(Rect.MinMaxRect(screenBounds.xMin, hole.yMax, screenBounds.xMax, screenBounds.yMax), shade);
-        Fill(Rect.MinMaxRect(screenBounds.xMin, hole.yMin, hole.xMin, hole.yMax), shade);
-        Fill(Rect.MinMaxRect(hole.xMax, hole.yMin, screenBounds.xMax, hole.yMax), shade);
+        DimOutside(hole, new Color(0, 0, 0, .7f));
         PaintArt(bounds, "booster" + ((int)focusOption - 1), shadow: true);
         var message = new Rect(45, bounds.y - 111, 310, 63);
         PaintPopupLayer(message, Color.white, 10f);

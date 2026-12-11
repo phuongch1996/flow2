@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed partial class PantryGameplay
 {
     private const float MechanicEffectDuration = 1.65f;
+    private const float GunFlyoverTime = .70f;
     private enum MechanicEffectKind { Hammer, Key, Knife, FireIce, Spider, Cave, Vine, Bomb, Crate, Armor,
         Gate, Collector, Fortress, Worm, Symmetric, Reveal, Big, Lake, SuperCave, IceCover, Piercing, Gun, Ufo }
     private sealed class MechanicEffect
@@ -17,6 +18,7 @@ public sealed partial class PantryGameplay
         public Color Color;
         public float StartedAt;
         public float EndAt;
+        public int ShotsPlayed;
         public readonly List<(Rect Bounds, Color Color)> Pixels = new List<(Rect, Color)>();
     }
     private readonly List<MechanicEffect> mechanicEffects = new List<MechanicEffect>();
@@ -75,23 +77,69 @@ public sealed partial class PantryGameplay
         return existing;
     }
 
-    private void BeginBoardBoosterEffect(int selected, Booster mode)
+    private bool BoardBoosterSelected => booster == Booster.Gun || booster == Booster.Ufo;
+    private bool BoosterTargeting => booster == Booster.CherryPick || BoardBoosterSelected;
+
+    private void DrawBoosterTargetFocus()
     {
-        var effect = AddMechanicEffect(mode == Booster.Ufo ? MechanicEffectKind.Ufo : MechanicEffectKind.Gun,
-            selected, BlockColor(board[selected]), cinematic: true);
-        if (effect == null) return;
-        for (var cell = 0; cell < board.Length; cell++)
+        if (Event.current.type != EventType.Repaint)
+            return;
+        var focus = BoardBoosterSelected ? BoardFrameBounds(MapArea) : PendingLaneArea(out _);
+        DimOutside(focus, new Color(0, 0, 0, .76f));
+    }
+
+    private MechanicEffect BeginBoardBoosterEffect(int selected, Booster mode, Color color)
+    {
+        var kind = mode == Booster.Ufo ? MechanicEffectKind.Ufo : MechanicEffectKind.Gun;
+        return AddMechanicEffect(kind, selected, color, origin: BoosterBounds(mode, laneBoosterTop).center, cinematic: true);
+    }
+
+    private void CaptureBoosterTarget(MechanicEffect effect, int cell, int owner)
+    {
+        if (effect == null || pixelHp[owner] <= 0)
+            return;
+        var area = MechanicCellArea(cell);
+        if (bigWidths != null && bigWidths[owner] > 0)
+            area = MechanicCellArea(owner, bigWidths[owner], bigHeights[owner]);
+        else if (owner == bigPixel)
+            area = MechanicCellArea(owner, 2, 2);
+        effect.Pixels.Add((area, GetPixelColor(owner, board[cell])));
+    }
+
+    private void FinishBoardBoosterTargets(MechanicEffect effect)
+    {
+        if (effect == null)
+            return;
+        if (effect.Kind == MechanicEffectKind.Ufo)
         {
-            if (board[cell] == Empty || IsWoodCovered(cell) || IsCaveCovered(cell) || IsIceCovered(cell) ||
-                IsVineCovered(cell) || IsFortressLocked(PixelOwner(cell))) continue;
-            var affected = mode == Booster.Ufo ? board[cell] == board[selected] :
-                Mathf.Abs(cell % Size - selected % Size) <= 1 && Mathf.Abs(cell / Size - selected / Size) <= 1;
-            if (affected) effect.Pixels.Add((MechanicCellArea(cell), GetPixelColor(PixelOwner(cell), board[cell])));
+            effect.Pixels.Sort((a, b) => (a.Bounds.center - effect.Target).sqrMagnitude
+                .CompareTo((b.Bounds.center - effect.Target).sqrMagnitude));
+            var duration = Mathf.Clamp(1.5f + effect.Pixels.Count * .025f, MechanicEffectDuration, 4.2f);
+            effect.EndAt = effect.StartedAt + duration;
+            mechanicPauseUntil = Mathf.Max(mechanicPauseUntil, effect.EndAt);
+        }
+        else
+        {
+            var heading = GunFlyoverHeading(effect);
+            effect.Pixels.Sort((a, b) => Vector2.Dot(a.Bounds.center, heading)
+                .CompareTo(Vector2.Dot(b.Bounds.center, heading)));
         }
     }
 
     private void UpdateMechanicEffects(float now)
     {
+        foreach (var effect in mechanicEffects)
+        {
+            if (effect.Kind != MechanicEffectKind.Gun && effect.Kind != MechanicEffectKind.Ufo)
+                continue;
+            var progress = (now - effect.StartedAt) / (effect.EndAt - effect.StartedAt);
+            while (effect.ShotsPlayed < effect.Pixels.Count &&
+                progress >= BoosterImpactTime(effect, effect.ShotsPlayed) - .045f)
+            {
+                effect.ShotsPlayed++;
+                PlaySound(SoundCue.Shot);
+            }
+        }
         mechanicEffects.RemoveAll(effect => now >= effect.EndAt);
         if (!float.IsNaN(mechanicPauseStartedAt) && now >= mechanicPauseUntil)
         {
@@ -216,7 +264,7 @@ public sealed partial class PantryGameplay
             GUI.color = new Color(1, 1, 1, fade);
             if (effect.Kind == MechanicEffectKind.Hammer) DrawHammerEffect(effect, progress, fade);
             else if (effect.Kind == MechanicEffectKind.Gun || effect.Kind == MechanicEffectKind.Ufo)
-                DrawBoardBoosterEffect(effect, progress, fade);
+                DrawBoardBoosterEffect(effect, age / (effect.EndAt - effect.StartedAt), fade);
             else if (effect.Kind == MechanicEffectKind.Key || effect.Kind == MechanicEffectKind.Knife)
                 DrawCollectionEffect(effect, progress, fade);
             else DrawPixelMechanicEffect(effect, progress, fade);
@@ -270,23 +318,111 @@ public sealed partial class PantryGameplay
         if (progress > .65f) DrawEffectBurst(effect.Target, effect.Color, (progress - .65f) / .35f, fade, 48);
     }
 
+    private static float BoosterImpactTime(MechanicEffect effect, int index)
+    {
+        var ufo = effect.Kind == MechanicEffectKind.Ufo;
+        var fraction = effect.Pixels.Count == 1 ? .5f : index / (float)(effect.Pixels.Count - 1);
+        if (ufo)
+            return Mathf.Lerp(.29f, .83f, fraction);
+        return Mathf.Lerp(GunFlyoverTime - .17f, GunFlyoverTime + .12f, fraction);
+    }
+
+    private static Vector2 GunFlyoverHeading(MechanicEffect effect)
+    {
+        var delta = effect.Target - effect.Origin;
+        var side = delta.x < 0f ? -1f : 1f;
+        return new Vector2(side * Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y) * .5f), delta.y).normalized;
+    }
+
+    private static Vector2 GunFlightPoint(MechanicEffect effect, Vector2 heading, float progress)
+    {
+        if (progress >= GunFlyoverTime)
+            return effect.Target + heading * (140f * Mathf.InverseLerp(GunFlyoverTime, 1f, progress));
+        var control = effect.Target - heading * (Vector2.Distance(effect.Origin, effect.Target) * .43f);
+        var travel = Mathf.Clamp01(progress / GunFlyoverTime);
+        return Vector2.Lerp(Vector2.Lerp(effect.Origin, control, travel), Vector2.Lerp(control, effect.Target, travel), travel);
+    }
+
     private void DrawBoardBoosterEffect(MechanicEffect effect, float progress, float fade)
     {
         var ufo = effect.Kind == MechanicEffectKind.Ufo;
-        DrawEffectRing(effect.Target, new Color(effect.Color.r, effect.Color.g, effect.Color.b, fade * .65f),
-            18 + Mathf.Sin(progress * 12) * 4, 2);
-        var start = ufo ? new Vector2(effect.Target.x, MapArea.yMin - 22) : new Vector2(MapArea.xMin - 12, MapArea.yMin + 36);
-        var actor = Vector2.Lerp(start + Vector2.up * 160, start, Mathf.SmoothStep(0, 1, progress / .3f));
-        PaintArt(new Rect(actor.x - 48, actor.y - 36, 96, 72), ufo ? "booster3" : "booster2", shadow: true);
-        if (progress < .45f)
-            foreach (var pixel in effect.Pixels) DrawBrickEffect(pixel.Bounds, pixel.Color);
-        if (progress > .2f)
+        var heading = ufo ? Vector2.zero : GunFlyoverHeading(effect);
+        var hover = new Vector2(Mathf.Clamp(effect.Target.x, MapArea.xMin + 50f, MapArea.xMax - 50f),
+            Mathf.Max(MapArea.yMin + 14f, effect.Target.y - 72f));
+        var actor = ufo
+            ? Vector2.Lerp(Vector2.Lerp(effect.Origin, hover, Mathf.SmoothStep(0f, 1f, progress / .23f)),
+                new Vector2(hover.x + 70f, screenBounds.yMin - 60f), Mathf.SmoothStep(0f, 1f, (progress - .85f) / .15f))
+            : GunFlightPoint(effect, heading, progress);
+        if (ufo)
+            actor.y += Mathf.Sin(progress * Mathf.PI * 8f) * 4f;
+
+        for (var index = 0; index < effect.Pixels.Count; index++)
         {
-            var pulse = .6f + .4f * Mathf.Sin(progress * 35);
-            DrawEffectBeam(actor + new Vector2(0, 24), effect.Target, new Color(effect.Color.r, effect.Color.g, effect.Color.b, fade * pulse), ufo ? 16 : 6);
-            DrawEffectRing(effect.Target, new Color(effect.Color.r, effect.Color.g, effect.Color.b, fade), 16 + progress * 54, 3);
-            DrawEffectBurst(effect.Target, effect.Color, progress, fade, ufo ? 66 : 44);
+            if (progress >= BoosterImpactTime(effect, index))
+                continue;
+            var pixel = effect.Pixels[index];
+            DrawBrickEffect(pixel.Bounds, pixel.Color);
         }
+
+        var size = Mathf.SmoothStep(22f, 108f, progress / .22f);
+        if (ufo)
+            DrawBoosterUfo(actor, size, fade);
+        else
+        {
+            var matrix = GUI.matrix;
+            var tangent = progress < GunFlyoverTime
+                ? GunFlightPoint(effect, heading, progress + .005f) - actor : heading;
+            var angle = Mathf.Atan2(tangent.x, -tangent.y) * Mathf.Rad2Deg;
+            GUI.matrix = HomeItemRotation(matrix, actor, angle);
+            DrawAircraft(new Rect(actor.x - size * .5f, actor.y - size * .5f, size, size), effect.Color, 0, shadow: true);
+            GUI.matrix = matrix;
+        }
+
+        const float shotFlightTime = .075f;
+        var duration = effect.EndAt - effect.StartedAt;
+        var shotDuration = shotFlightTime / duration;
+        for (var index = 0; index < effect.Pixels.Count; index++)
+        {
+            var pixel = effect.Pixels[index];
+            var hitAt = BoosterImpactTime(effect, index);
+            var age = (progress - hitAt) * duration;
+            var target = pixel.Bounds.center;
+            if (age >= -shotFlightTime && age < .04f)
+            {
+                var launch = hitAt - shotDuration;
+                var from = ufo ? actor + new Vector2(0, 16f) : GunFlightPoint(effect, heading, launch) + heading * 25f;
+                var travel = Mathf.InverseLerp(-shotFlightTime, 0f, age);
+                var head = Vector2.Lerp(from, target, travel);
+                var tail = ufo ? from : Vector2.Lerp(from, target, Mathf.Max(0f, travel - .25f));
+                var glow = ufo ? new Color(.36f, .83f, 1f, .72f) : new Color(1f, .64f, .19f, .85f);
+                DrawEffectBeam(tail, head, glow, ufo ? 7f : 5f);
+                DrawEffectBeam(tail, head, Color.white, 2f);
+            }
+            if (age >= 0f && age < .16f)
+            {
+                var impact = age / .16f;
+                var flash = Color.Lerp(pixel.Color, Color.white, .72f);
+                flash.a = 1f - impact;
+                PaintPopupLayer(new Rect(target.x - 4f, target.y - 4f, 8f, 8f), flash, 4f);
+                DrawEffectBurst(target, pixel.Color, impact, flash.a, Mathf.Min(18f, pixel.Bounds.width));
+            }
+        }
+
+    }
+
+    private static void DrawBoosterUfo(Vector2 point, float size, float fade)
+    {
+        var scale = size / 100f;
+        var matrix = GUI.matrix;
+        GUI.matrix = matrix * Matrix4x4.TRS(point, Quaternion.identity, new Vector3(scale, scale, 1));
+        PaintPopupLayer(new Rect(-20, -36, 40, 45), new Color(.16f, .48f, .22f, fade), 20);
+        PaintPopupLayer(new Rect(-17, -33, 34, 37), new Color(.38f, .84f, .29f, fade), 17);
+        PaintPopupLayer(new Rect(-11, -28, 6, 14), new Color(.82f, .99f, .69f, fade), 3);
+        PaintPopupLayer(new Rect(-49, -11, 98, 32), new Color(.22f, .2f, .42f, fade), 16);
+        PaintPopupLayer(new Rect(-46, -11, 92, 21), new Color(.61f, .67f, .9f, fade), 10);
+        PaintPopupLayer(new Rect(-39, 5, 78, 5), new Color(.63f, .94f, .4f, fade), 2);
+        PaintPopupLayer(new Rect(-12, 13, 24, 10), new Color(.54f, .95f, 1f, fade), 5);
+        GUI.matrix = matrix;
     }
 
     private void DrawPixelMechanicEffect(MechanicEffect effect, float progress, float fade)
@@ -359,7 +495,7 @@ public sealed partial class PantryGameplay
     {
         var matrix = GUI.matrix;
         var delta = to - from;
-        GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, from);
+        GUI.matrix = HomeItemRotation(matrix, from, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
         Fill(new Rect(from.x, from.y - width * .5f, delta.magnitude, width), color);
         GUI.matrix = matrix;
     }

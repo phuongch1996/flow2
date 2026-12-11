@@ -129,18 +129,27 @@ public sealed partial class PantryGameplay
         });
     }
 
-    private void DrawGold(Rect bounds, int? displayedGold = null, bool showShopButton = false)
+    private void DrawGold(Rect bounds, int? displayedGold = null)
     {
-        var plus = new Rect(bounds.xMax - 34, bounds.y + 3, 34, 34);
-        // Center the plus button on the right edge of the gold frame.
-        if (showShopButton) bounds.width -= 17;
         var coinSize = bounds.height;
         PaintArt(new Rect(bounds.x + coinSize * .35f, bounds.y + coinSize * .14f,
             bounds.width - coinSize * .35f, bounds.height * .74f), "goldPill", shadow: true);
         PaintCoin(new Rect(bounds.x, bounds.y, coinSize, coinSize));
-        ArtText(new Rect(bounds.x + coinSize, bounds.y, bounds.width - coinSize - (showShopButton ? 17 : 0), bounds.height),
+        ArtText(new Rect(bounds.x + coinSize, bounds.y, bounds.width - coinSize, bounds.height),
             (displayedGold ?? Gold).ToString(), 20, Cocoa);
-        if (showShopButton && ArtButton(plus, "green", "Open gold shop", "+", 27))
+    }
+
+    private void DrawHomeGoldCounter(Rect bounds, int amount, bool interactive)
+    {
+        const string tooltip = "Open gold shop";
+        var art = interactive ? PressedButtonArt(bounds, tooltip, bounds) : bounds;
+        var coin = new Rect(art.x, art.y, art.height * .98f, art.height * .88f);
+        var plate = DrawCounterPlate(art, coin.width);
+        PaintCoin(coin);
+        ArtText(Rect.MinMaxRect(coin.xMax + 3f, plate.y, plate.xMax - 4f, plate.yMax - 1f),
+            amount.ToString(), 18, CoolInk);
+        DrawCounterPlus(art, coin.xMax);
+        if (interactive && AudioButton(bounds, tooltip))
             OpenGoldShop();
     }
 
@@ -148,20 +157,8 @@ public sealed partial class PantryGameplay
     {
         var option = purchaseBooster;
         var index = (int)option;
-        var name = option switch
-        {
-            Booster.AddSlot => "Add Slot",
-            Booster.CherryPick => "Cherry Pick",
-            Booster.Gun => "Gun",
-            _ => "UFO"
-        };
-        var description = option switch
-        {
-            Booster.AddSlot => "Add one slot to the waiting tray",
-            Booster.CherryPick => "Pick any available plane in the queue",
-            Booster.Gun => "Shoot a group of pixels on the board",
-            _ => "Remove pixels of a chosen color"
-        };
+        var name = BoosterName(option);
+        var description = BoosterDescription(option);
         DimScreen();
         DrawHeartCounter(new Rect(163, headerTop + 2, 105, 40), false);
         DrawGold(new Rect(275, headerTop + 2, 110, 40));

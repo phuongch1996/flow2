@@ -159,6 +159,7 @@ public sealed partial class PantryGameplay
         PlayerPrefs.SetString(ProfileNameKey, name);
         PlayerPrefs.SetInt(ProfileAvatarKey, profileAvatarDraft);
         PlayerPrefs.Save();
+        SyncLeaderboard();
         return true;
     }
 

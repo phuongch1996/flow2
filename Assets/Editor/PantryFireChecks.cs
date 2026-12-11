@@ -166,9 +166,10 @@ public static class PantryFireChecks
             Require((int)Get(fire, "Target") == 40, "Booster fixture has no in-flight fire shot");
             var board = (int[])Get(game, "board"); var hp = (int[])Get(game, "pixelHp");
             var expected = ((int[])Get(game, "counts")).ToArray();
+            var blast = new RectInt(3, 3, 4, 4);
             for (var cell = 0; cell < board.Length; cell++)
                 if (board[cell] >= 0 && (booster == "Ufo" ? board[cell] == 1 :
-                    Math.Abs(cell % 9 - 4) <= 1 && Math.Abs(cell / 9 - 4) <= 1)) expected[board[cell]] -= hp[cell];
+                    blast.Contains(new Vector2Int(cell % 9, cell / 9)))) expected[board[cell]] -= hp[cell];
             Set(game, "booster", EnumValue("Booster", booster)); Call(game, "UseOnBoard", 40);
             Require(((int[])Get(game, "counts")).SequenceEqual(expected) && Supply(game).SequenceEqual(expected),
                 booster + " did not charge exact ice/normal ammo after canceling fire shot");

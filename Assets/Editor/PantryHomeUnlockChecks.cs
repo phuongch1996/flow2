@@ -11,6 +11,7 @@ public static class PantryHomeUnlockChecks
 {
     private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     private const string Campaign = "Pantry.Campaign.CurrentLevel";
+    private const string RankedCampaign = "Pantry.Campaign.HighestRankedLevel";
     private const string UnlockSeen = "Pantry.DailyUnlockSeen";
     private static int assertions;
     private static object Get(object target, string name) => target.GetType().GetField(name, Members)?.GetValue(target)
@@ -21,7 +22,7 @@ public static class PantryHomeUnlockChecks
 
     public static void Run()
     {
-        var intKeys = new[] { Campaign, "Pantry.Mechanics.CurrentLevel", UnlockSeen, "Pantry.DailyUnlockClaimPending", "Pantry.DailyBox", "Pantry.DailyAmount", "Pantry.Gold", "Pantry.Hearts", "Pantry.Booster.Introduction.1", "Pantry.Hearts.Initialized" };
+        var intKeys = new[] { Campaign, RankedCampaign, "Pantry.Mechanics.CurrentLevel", UnlockSeen, "Pantry.DailyUnlockClaimPending", "Pantry.DailyBox", "Pantry.DailyAmount", "Pantry.Gold", "Pantry.Hearts", "Pantry.Booster.Introduction.1", "Pantry.Hearts.Initialized" };
         var stringKeys = new[] { "Pantry.DailyClaim", "Pantry.DailyShown", "Pantry.HeartDue", "Pantry.UnlimitedHeartsUntil" };
         var integers = intKeys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null);
         var strings = stringKeys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null);
@@ -46,9 +47,13 @@ public static class PantryHomeUnlockChecks
             }
 
             Fixture(game, 5);
+            PlayerPrefs.DeleteKey(RankedCampaign);
+            Call(game, "InitializeLeaderboard");
+            Require(PlayerPrefs.GetInt(RankedCampaign) == 4, "Legacy saves must rank the last cleared level");
             Require(!(bool)Get(game, "HomeUnlocked"), "Entering level5 must not unlock Home");
             ClearBoardAndWin(game);
             Require(PlayerPrefs.GetInt(Campaign) == 6 && (bool)Get(game, "HomeUnlocked"), "Winning level5 must persist level6/Home unlock");
+            Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "Campaign win must rank the cleared level");
             var gold = PlayerPrefs.GetInt("Pantry.Gold");
             Set(game, "hearts", 0);
             Call(game, "BeginVictoryPresentation", Time.unscaledTime);
@@ -141,6 +146,13 @@ public static class PantryHomeUnlockChecks
             Set(game, "practice", true); Call(game, "OpenLevel", 5);
             ClearBoardAndWin(game);
             Require(!(bool)Get(game, "HomeUnlocked") && PlayerPrefs.GetInt(Campaign) == 1, "Practice win unlocked campaign Home");
+            Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "Practice must not increase Campaign rank");
+            Fixture(game, 6);
+            Call(game, "OpenLevel", 8);
+            ClearBoardAndWin(game);
+            Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "A test jump over unfinished levels must not increase Campaign rank");
+            Call(game, "InitializeLeaderboard");
+            Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "Reload must preserve ranked progress after a test jump");
             Debug.Log("HOME_UNLOCK_CHECK PASS: " + assertions + " assertions; direct startup1-5, win5 unlock, persistence, forced Go To/claim, daily sequencing, hearts and practice.");
         }
         catch (Exception error) { code = 1; Debug.LogError("HOME_UNLOCK_CHECK FAIL: " + error); }

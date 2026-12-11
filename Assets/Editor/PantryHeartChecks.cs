@@ -24,7 +24,7 @@ public static class PantryHeartChecks
 
     public static void Run()
     {
-        var intKeys = new[] { Campaign, "Pantry.Mechanics.CurrentLevel", "Pantry.Gold", "Pantry.Hearts", Initialized };
+        var intKeys = new[] { Campaign, "Pantry.Mechanics.CurrentLevel", "Pantry.Gold", "Pantry.Hearts", Initialized, "Pantry.DailyUnlockSeen" };
         var stringKeys = new[] { "Pantry.HeartDue", "Pantry.UnlimitedHeartsUntil" };
         var integers = intKeys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null);
         var strings = stringKeys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null);
@@ -35,7 +35,8 @@ public static class PantryHeartChecks
             LockedLevelsHaveUnlimitedAttempts(game);
             FirstUnlockAndRestart(game);
             ChargesAndRecovery(game);
-            Debug.Log("HEART_CHECK PASS: " + assertions + " assertions; free levels1-5, hidden shop/timer, one-time full hearts at Home unlock, charges, recovery and restart persistence.");
+            ConfirmReplayAndHome(game);
+            Debug.Log("HEART_CHECK PASS: " + assertions + " assertions; free levels 1-5, heart recovery, and Replay/Home confirmations.");
         }
         catch (Exception error) { code = 1; Debug.LogError("HEART_CHECK FAIL: " + error); }
         finally
@@ -128,5 +129,54 @@ public static class PantryHeartChecks
         Set(game, "unlimitedHeartsUntil", 0L); Set(game, "attemptCharged", false); Set(game, "attemptActive", false);
         Call(game, "ChargeAttempt");
         Require((int)Get(game, "hearts") == 5, "Inactive attempt spent a heart");
+    }
+
+    private static void ConfirmReplayAndHome(PantryGameplay game)
+    {
+        PlayerPrefs.SetInt(Campaign, 7);
+        PlayerPrefs.SetInt("Pantry.DailyUnlockSeen", 1);
+        Set(game, "atHome", false);
+        Set(game, "attemptActive", true);
+        Call(game, "OpenSavedLevel");
+        var version = (int)Get(game, "resultVersion");
+
+        Call(game, "RequestReplay");
+        Require((bool)Get(game, "AttemptExitOpen") && Get(game, "pendingAttemptExit").ToString() == "Replay" &&
+            (int)Get(game, "hearts") == 5 && (int)Get(game, "resultVersion") == version,
+            "Replay spent a heart or restarted before confirmation");
+        Call(game, "CancelAttemptExit");
+        Require(!(bool)Get(game, "AttemptExitOpen") && (int)Get(game, "hearts") == 5 &&
+            (int)Get(game, "resultVersion") == version, "Cancel must keep the current attempt and its heart");
+
+        Call(game, "RequestReturnHome");
+        Require(Get(game, "pendingAttemptExit").ToString() == "Home" && (int)Get(game, "hearts") == 5,
+            "Home must still ask before charging a heart");
+        Call(game, "CancelAttemptExit");
+        Call(game, "RequestReplay");
+        Call(game, "ConfirmAttemptExit");
+        Call(game, "ConfirmAttemptExit");
+        Require(!(bool)Get(game, "AttemptExitOpen") && !(bool)Get(game, "atHome") && (int)Get(game, "hearts") == 4 &&
+            (int)Get(game, "resultVersion") == version + 1 && (int)Get(game, "level") == 7,
+            "Confirmed Replay must spend exactly one heart and restart the same level once");
+
+        Set(game, "lost", true);
+        Call(game, "ChargeAttempt");
+        Call(game, "RequestReplay");
+        Require(!(bool)Get(game, "AttemptExitOpen") && (int)Get(game, "hearts") == 3 &&
+            (int)Get(game, "resultVersion") == version + 2, "Replay must not charge an already lost attempt again");
+
+        Set(game, "unlimitedHeartsUntil", DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600);
+        Call(game, "RequestReplay");
+        Require(!(bool)Get(game, "AttemptExitOpen") && (int)Get(game, "hearts") == 3 &&
+            (int)Get(game, "resultVersion") == version + 3, "Unlimited hearts must allow immediate Replay");
+
+        Set(game, "unlimitedHeartsUntil", 0L);
+        Set(game, "hearts", 1);
+        Call(game, "RequestReplay");
+        Require((bool)Get(game, "AttemptExitOpen") && (int)Get(game, "hearts") == 1,
+            "Replay must warn before spending the last heart");
+        Call(game, "ConfirmAttemptExit");
+        Require((int)Get(game, "hearts") == 0 && (bool)Get(game, "atHome") && (bool)Get(game, "heartShopOpen") &&
+            (int)Get(game, "resultVersion") == version + 3, "Last-heart Replay must keep the refill flow");
     }
 }

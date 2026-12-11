@@ -2,7 +2,7 @@
 """Run real Pantry cave runtime checks in an isolated Unity project.
 
 Only the advertising adapter is stubbed; game scripts and level resources are
-copied unchanged. This avoids package resolution and leaves the working Unity
+copied unchanged. This project uses the Leaderboards SDK and leaves the working Unity
 project and its Library untouched. The checks are in Assets/Editor/PantryCaveChecks.cs.
 """
 
@@ -52,6 +52,7 @@ def main():
     (project / "Packages/manifest.json").write_text(json.dumps({"dependencies": {
         "com.unity.modules.imgui": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.services.leaderboards": "2.4.0",
     }}, indent=2) + "\n")
     log = project / "cave-checks.log"
     print(f"Isolated Unity project: {project}", flush=True)

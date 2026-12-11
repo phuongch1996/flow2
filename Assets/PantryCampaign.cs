@@ -1168,7 +1168,8 @@ public sealed partial class PantryGameplay
         }
         GUI.EndScrollView();
         var note = addedBlocks > 0 ? "Campaign adds the missing ammunition." :
-            data.HasShortfall ? "Stored shortfall: use Gun or UFO." : "Numbers applied in the opening board.";
+            data.HasShortfall ? $"Stored shortfall: use {BoosterName(Booster.Gun)} or {BoosterName(Booster.Ufo)}." :
+            "Numbers applied in the opening board.";
         GUI.Label(new Rect(42, 369, 310, 20), note, statusStyle);
     }
 

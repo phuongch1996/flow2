@@ -138,15 +138,7 @@ public sealed partial class PantryGameplay
         const string tooltip = "Get hearts";
         var art = interactive ? PressedButtonArt(bounds, tooltip, bounds) : bounds;
         var heartWidth = art.height * .98f;
-        var plate = new Rect(art.x + heartWidth * .61f, art.y + art.height * .16f,
-            art.width - heartWidth * .61f, art.height * .64f);
-        if (Event.current.type == EventType.Repaint)
-        {
-            DrawArtShadow(plate, Texture2D.whiteTexture, ScaleMode.StretchToFill, 8f);
-            PaintPopupLayer(plate, new Color32(133, 93, 72, 255), 8f);
-            var inset = Rect.MinMaxRect(plate.x + 2, plate.y + 2, plate.xMax - 2, plate.yMax - 3);
-            PaintPopupLayer(inset, new Color32(249, 230, 181, 255), 6f);
-        }
+        var plate = DrawCounterPlate(art, heartWidth);
         var heart = new Rect(art.x, art.y, heartWidth, art.height * .88f);
         PaintArt(heart, "heart", scaleMode: ScaleMode.ScaleToFit, shadow: true);
         var unlimitedSeconds = unlimitedHeartsUntil - HeartClock;
@@ -161,8 +153,29 @@ public sealed partial class PantryGameplay
         if (!interactive)
             return;
 
+        DrawCounterPlus(art, heart.xMax);
+        if (AudioButton(bounds, tooltip))
+            OpenHeartShop();
+    }
+
+    private static Rect DrawCounterPlate(Rect art, float iconWidth)
+    {
+        var plate = new Rect(art.x + iconWidth * .61f, art.y + art.height * .16f,
+            art.width - iconWidth * .61f, art.height * .64f);
+        if (Event.current.type == EventType.Repaint)
+        {
+            DrawArtShadow(plate, Texture2D.whiteTexture, ScaleMode.StretchToFill, 8f);
+            PaintPopupLayer(plate, new Color32(133, 93, 72, 255), 8f);
+            var inset = Rect.MinMaxRect(plate.x + 2, plate.y + 2, plate.xMax - 2, plate.yMax - 3);
+            PaintPopupLayer(inset, new Color32(249, 230, 181, 255), 6f);
+        }
+        return plate;
+    }
+
+    private void DrawCounterPlus(Rect art, float iconRight)
+    {
         var badgeSize = art.height * .45f;
-        var badge = new Rect(heart.xMax - badgeSize * .64f, art.yMax - badgeSize, badgeSize, badgeSize);
+        var badge = new Rect(iconRight - badgeSize * .64f, art.yMax - badgeSize, badgeSize, badgeSize);
         if (Event.current.type == EventType.Repaint)
         {
             DrawArtShadow(badge, Texture2D.whiteTexture, ScaleMode.StretchToFill, badgeSize * .5f);
@@ -171,8 +184,6 @@ public sealed partial class PantryGameplay
             PaintPopupLayer(face, new Color32(70, 190, 30, 255), face.height * .5f);
         }
         ArtText(badge, "+", 19, new Color32(255, 250, 206, 255), new Color32(42, 104, 19, 255));
-        if (AudioButton(bounds, tooltip))
-            OpenHeartShop();
     }
 
     private string HeartRefillTime()
