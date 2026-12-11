@@ -141,99 +141,99 @@
     },
     "ads_aoa_id_admob": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/9257395921"
+        "value": "ca-app-pub-2266966365312947/4255905664"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/5575463023"
+          "value": "ca-app-pub-2266966365312947/6568701673"
         }
       },
       "valueType": "STRING"
     },
     "ads_inter_id_admob": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/1033173712"
+        "value": "ca-app-pub-2266966365312947/9739011686"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/4411468910"
+          "value": "ca-app-pub-2266966365312947/9505856208"
         }
       },
       "valueType": "STRING"
     },
     "ads_inter_ad_break_id_admob": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/1033173712"
+        "value": "ca-app-pub-2266966365312947/9739011686"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/4411468910"
+          "value": "ca-app-pub-2266966365312947/9505856208"
         }
       },
       "valueType": "STRING"
     },
     "ads_banner_id_admob": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/6300978111"
+        "value": "ca-app-pub-2266966365312947/2082661755"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/2934735716"
+          "value": "ca-app-pub-2266966365312947/5896290398"
         }
       },
       "valueType": "STRING"
     },
     "ads_banner_fixed_id_admob": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/6300978111"
+        "value": "ca-app-pub-2266966365312947/2082661755"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/2934735716"
+          "value": "ca-app-pub-2266966365312947/5896290398"
         }
       },
       "valueType": "STRING"
     },
     "ads_reward_id_admob": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/5224354917"
+        "value": "ca-app-pub-2266966365312947/3046765776"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/1712485313"
+          "value": "ca-app-pub-2266966365312947/5830335079"
         }
       },
       "valueType": "STRING"
     },
     "ads_mrec_id": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/6300978111"
+        "value": ""
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/2934735716"
+          "value": ""
         }
       },
       "valueType": "STRING"
     },
     "ads_native_id": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/2247696110"
+        "value": ""
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/3986624511"
+          "value": ""
         }
       },
       "valueType": "STRING"
     },
     "ads_collapse_id": {
       "defaultValue": {
-        "value": "ca-app-pub-3940256099942544/9214589741"
+        "value": "ca-app-pub-2266966365312947/1629742327"
       },
       "conditionalValues": {
         "iOS": {
-          "value": "ca-app-pub-3940256099942544/2435281174"
+          "value": "ca-app-pub-2266966365312947/1873284902"
         }
       },
       "valueType": "STRING"

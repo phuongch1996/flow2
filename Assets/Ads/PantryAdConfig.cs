@@ -14,7 +14,7 @@ internal sealed class PantryAdConfig
 
     internal PantryAdConfig()
     {
-        var template = Resources.Load<TextAsset>("AdMobTestRemoteConfig");
+        var template = Resources.Load<TextAsset>("AdMobRemoteConfig");
         if (template == null)
             return;
 
