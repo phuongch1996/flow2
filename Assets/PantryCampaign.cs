@@ -92,6 +92,10 @@ public sealed partial class PantryGameplay
 
     private void AdvanceLevel()
     {
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        if (!HasNextPart && !IsMechanicPreview && levelCleared)
+            ads?.LevelTransition(level);
+#endif
         if (HasNextPart)
         {
             part++;

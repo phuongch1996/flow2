@@ -138,8 +138,18 @@ public sealed partial class PantryGameplay : MonoBehaviour
         (revived ? ReviveBays : 0);
     private int OpenBayCount => DisplayedBayCount - lockedClampBays;
 
+    internal int AdsLevel => level;
+    internal bool AdsAtHome => atHome && !AdsPopup;
+    internal bool AdsPopup => settingsOpen || leaderboardOpen || profileOpen || dailyOpen ||
+        goldShopOpen || heartShopOpen || levelPickerOpen || aircraftGalleryOpen || battlePassOpen ||
+        clearDataConfirmationOpen || (!atHome &&
+        (VictoryNextButtonReady(Time.unscaledTime) || (lost && reviewingLoss && !HasMechanicEffects)));
+
     private void Awake()
     {
+#if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS
+        gameObject.AddComponent<PantryFrameRate>();
+#endif
         ads = gameObject.AddComponent<PantryAds>();
         InitializeGold();
         LoadBoosterInventory();
@@ -743,6 +753,17 @@ public sealed partial class PantryGameplay : MonoBehaviour
         const float width = 400;
         const float height = 704;
         var safe = PantryAds.ContentArea(Screen.safeArea, Screen.height);
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        if (ads != null)
+        {
+            if (ads.WaitingForOpenAd)
+            {
+                GUI.Box(new Rect(0, 0, Screen.width, Screen.height), "Loading…");
+                return;
+            }
+            safe = ads.ReservePopupAdSpace(safe);
+        }
+#endif
         var scale = Mathf.Min(safe.width / width, safe.height / height);
         if (scale <= 0)
             return;

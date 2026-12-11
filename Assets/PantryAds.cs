@@ -3,18 +3,10 @@ using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
 
-public sealed class PantryAds : MonoBehaviour
+public sealed partial class PantryAds : MonoBehaviour
 {
     internal const float BottomFraction = 0.11f;
-#if UNITY_IOS
-    private const string AdaptiveId = "ca-app-pub-3940256099942544/2435281174";
-    private const string FixedId = "ca-app-pub-3940256099942544/2934735716";
-    private const string RewardId = "ca-app-pub-3940256099942544/1712485313";
-#else
-    private const string AdaptiveId = "ca-app-pub-3940256099942544/9214589741";
-    private const string FixedId = "ca-app-pub-3940256099942544/6300978111";
-    private const string RewardId = "ca-app-pub-3940256099942544/5224354917";
-#endif
+    private PantryAdConfig config;
 
     private BannerView banner;
     private RewardedAd reward;
@@ -24,6 +16,8 @@ public sealed class PantryAds : MonoBehaviour
     private float nextReward;
     private Vector2Int bannerScreen;
     private Rect bannerSafeArea;
+    private float collapseExpires;
+    private float bannerHeight;
 
     internal static Rect ContentArea(Rect safeArea, int screenHeight)
     {
@@ -35,6 +29,9 @@ public sealed class PantryAds : MonoBehaviour
     {
         if (!Application.isMobilePlatform)
             return;
+        config = new PantryAdConfig();
+        RecordLaunch();
+        _ = config.LoadAsync(() => { if (this != null) RefreshPlacements(); });
         MobileAdsEventExecutor.Initialize();
         ConsentInformation.Update(new ConsentRequestParameters(), error => OnMain(() =>
         {
@@ -93,6 +90,7 @@ public sealed class PantryAds : MonoBehaviour
     internal void ShowPrivacyOptions()
     {
         banner?.Hide();
+        ClearPopupAd();
         ConsentForm.ShowPrivacyOptionsForm(_ => OnMain(() =>
         {
             if (this == null)
@@ -107,14 +105,23 @@ public sealed class PantryAds : MonoBehaviour
 
     private void Update()
     {
-        if (!initialized || showingReward)
+        if (!initialized || showingReward || showingFullscreen)
             return;
-        if (!ConsentInformation.CanRequestAds())
+        if (!Online || !ConsentInformation.CanRequestAds())
         {
             DestroyBanner();
+            ClearPopupAd();
             return;
         }
 
+        UpdatePlacements();
+        if (showingFullscreen)
+            return;
+        if (collapseExpires > 0 && Time.unscaledTime >= collapseExpires)
+        {
+            DestroyBanner();
+            nextBanner = 0;
+        }
         var screen = new Vector2Int(Screen.width, Screen.height);
         if (screen != bannerScreen || Screen.safeArea != bannerSafeArea)
         {
@@ -123,9 +130,10 @@ public sealed class PantryAds : MonoBehaviour
             bannerSafeArea = Screen.safeArea;
             nextBanner = 0;
         }
-        if (banner == null && Time.unscaledTime >= nextBanner)
+        if (banner == null && Time.unscaledTime >= nextBanner &&
+            (collapsePending || (config.AdMob("banner") && config.Flag("banner_show"))))
             LoadBanner();
-        if (reward == null && Time.unscaledTime >= nextReward)
+        if (reward == null && config.AdMob("reward") && Time.unscaledTime >= nextReward)
             LoadReward();
     }
 
@@ -137,20 +145,36 @@ public sealed class PantryAds : MonoBehaviour
             return;
         var scale = Mathf.Max(1, MobileAds.Utils.GetDeviceScale());
         var available = ContentArea(Screen.safeArea, Screen.height).yMin - Screen.safeArea.yMin;
-        var size = AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(width);
-        var adaptive = size != null && size.Height > 0 && size.Height * scale <= available;
-        if (!adaptive)
-            size = AdSize.Banner;
-        if (size.Height * scale > available)
+        bool collapse = collapsePending;
+        collapsePending = false;
+        if (collapse)
+            lastCollapse = Time.unscaledTime;
+        bool large = !collapse && config.Number("banner_admob_type") == 2;
+        var size = large ? AdSize.LargeBanner : AdSize.Banner;
+        if (collapse)
+        {
+            var adaptive = AdSize.GetCurrentOrientationAnchoredAdaptiveBannerAdSizeWithWidth(width);
+            if (adaptive != null && adaptive.Height > 0 && adaptive.Height * scale <= available)
+                size = adaptive;
+        }
+        if (size.Height * scale > Mathf.Max(available, Screen.safeArea.height * .2f))
             return;
 
-        var ad = new BannerView(adaptive ? AdaptiveId : FixedId, size, AdPosition.Bottom);
+        string unit = config.Unit(collapse ? "collapse_id" : large ? "banner_id_admob" : "banner_fixed_id_admob");
+        if (unit.Length == 0)
+            return;
+        var ad = new BannerView(unit, size, AdPosition.Bottom);
         banner = ad;
+        bannerHeight = size.Height * scale;
         ad.Hide();
         ad.OnBannerAdLoaded += () => OnMain(() =>
         {
             if (this != null && banner == ad && !showingReward && ConsentInformation.CanRequestAds())
+            {
+                if (collapse)
+                    collapseExpires = Time.unscaledTime + 20f;
                 ad.Show();
+            }
         });
         ad.OnBannerAdLoadFailed += error => OnMain(() =>
         {
@@ -159,15 +183,22 @@ public sealed class PantryAds : MonoBehaviour
             Debug.LogWarning("AdMob test banner: " + error);
             DestroyBanner();
         });
-        ad.LoadAd(new AdRequest());
+        var request = new AdRequest();
+        if (collapse)
+            request.Extras.Add("collapsible", "bottom");
+        ad.LoadAd(request);
     }
 
     private void LoadReward()
     {
         nextReward = Time.unscaledTime + 30f;
-        RewardedAd.Load(RewardId, new AdRequest(), (ad, error) => OnMain(() =>
+        string unit = config.Unit("reward_id_admob");
+        if (unit.Length == 0)
+            return;
+        RewardedAd.Load(unit, new AdRequest(), (ad, error) => OnMain(() =>
         {
-            if (this == null || !ConsentInformation.CanRequestAds())
+            if (this == null || !ConsentInformation.CanRequestAds() || !config.AdMob("reward") ||
+                config.Unit("reward_id_admob") != unit)
             {
                 ad?.Destroy();
                 return;
@@ -188,12 +219,13 @@ public sealed class PantryAds : MonoBehaviour
             earned();
             return true;
         }
-        if (showingReward || !ConsentInformation.CanRequestAds() || reward?.CanShowAd() != true)
+        if (showingReward || showingFullscreen || !ConsentInformation.CanRequestAds() || reward?.CanShowAd() != true)
             return false;
         var ad = reward;
         reward = null;
         showingReward = true;
         banner?.Hide();
+        ClearPopupAd();
         void Finish()
         {
             ad.Destroy();
@@ -218,11 +250,14 @@ public sealed class PantryAds : MonoBehaviour
     {
         banner?.Destroy();
         banner = null;
+        collapseExpires = 0;
+        bannerHeight = 0;
     }
 
     private void OnDestroy()
     {
         DestroyBanner();
         reward?.Destroy();
+        DisposePlacements();
     }
 }
