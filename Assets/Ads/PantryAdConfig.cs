@@ -21,7 +21,7 @@ internal sealed class PantryAdConfig
         foreach (var entry in (JObject)JObject.Parse(template.text)["parameters"])
         {
             var parameter = entry.Value;
-            var value = (string)parameter["defaultValue"]["value"];
+            var value = (string)parameter["defaultValue"]["value"] ?? "";
 #if UNITY_IOS
             value = (string)parameter["conditionalValues"]?["iOS"]?["value"] ?? value;
 #endif

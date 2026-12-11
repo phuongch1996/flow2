@@ -2,7 +2,8 @@
   "conditions": [
     {
       "name": "iOS",
-      "expression": "device.os == 'ios'"
+      "expression": "device.os == 'ios'",
+      "tagColor": "BLUE"
     }
   ],
   "parameters": {
@@ -207,23 +208,13 @@
     },
     "ads_mrec_id": {
       "defaultValue": {
-        "value": ""
-      },
-      "conditionalValues": {
-        "iOS": {
-          "value": ""
-        }
+        "useInAppDefault": true
       },
       "valueType": "STRING"
     },
     "ads_native_id": {
       "defaultValue": {
-        "value": ""
-      },
-      "conditionalValues": {
-        "iOS": {
-          "value": ""
-        }
+        "useInAppDefault": true
       },
       "valueType": "STRING"
     },
