@@ -18,7 +18,7 @@
       }
     },
     "com.unity.mobile.notifications": {
-      "version": "2.4.3",
+      "version": "2.5.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {

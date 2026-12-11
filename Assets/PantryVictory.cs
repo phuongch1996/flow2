@@ -47,7 +47,8 @@ public sealed partial class PantryGameplay
 
     private bool VictoryNextButtonReady(float now) => VictoryButtonProgress(winRewardGranted && !boostedWin ? 1 : 0, now) >= 1f;
 
-    private bool DrawVictoryButton(Rect bounds, string art, string tooltip, string label, int order, float now)
+    private bool DrawVictoryButton(Rect bounds, string art, string tooltip, string label, int order, float now,
+        int fontSize = 20)
     {
         var progress = VictoryButtonProgress(order, now);
         if (progress <= 0f)
@@ -63,7 +64,7 @@ public sealed partial class PantryGameplay
         GUI.color = new Color(previousColor.r, previousColor.g, previousColor.b, previousColor.a * progress);
         GUI.enabled = previousEnabled && progress >= 1f;
         // fitLabel=false preserves the requested orange artwork for Next Level.
-        var clicked = ArtButton(animated, art, tooltip, label, 20, fitLabel: false);
+        var clicked = ArtButton(animated, art, tooltip, label, fontSize, fitLabel: false);
         GUI.color = previousColor;
         GUI.enabled = previousEnabled;
         return clicked;
@@ -134,8 +135,8 @@ public sealed partial class PantryGameplay
         }
 
         var showRewardAd = winRewardGranted && !boostedWin;
-        if (showRewardAd && DrawVictoryButton(new Rect(117, 426, 166, 46), "play", "Watch an ad to triple coins",
-                $"▶ ×{WinAdMultiplier} Coins", 0, now))
+        if (showRewardAd && DrawVictoryButton(new Rect(117, 426, 166, 50.6f), "play", "Watch an ad to triple coins",
+                $"▶ ×{WinAdMultiplier} Coins", 0, now, fontSize: 22))
         {
             var version = resultVersion;
             rewardUnavailable = ads == null || !ads.TryShowReward(() => AwardWinAdBonus(version));
@@ -144,9 +145,9 @@ public sealed partial class PantryGameplay
                 return;
         }
         if (showRewardAd && rewardUnavailable)
-            ArtText(new Rect(85, 472, 230, 16), "Reward ad unavailable", 14, Color.white, Cocoa);
+            ArtText(new Rect(85, 477, 230, 16), "Reward ad unavailable", 14, Color.white, Cocoa);
         var actionLabel = nextLabel == "Next level" ? "Next Level" : nextLabel;
-        var actionY = showRewardAd ? 488f : 437f;
+        var actionY = showRewardAd ? 493f : 437f;
         if (DrawVictoryButton(new Rect(126, actionY, 148, 46), "orange", actionLabel, actionLabel,
                 showRewardAd ? 1 : 0, now))
             ContinueAfterVictory();

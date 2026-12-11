@@ -283,9 +283,34 @@ public sealed partial class PantryGameplay
 
     private static void VibrateIfEnabled()
     {
-#if UNITY_ANDROID || UNITY_IOS
-        if (Application.isMobilePlatform && PlayerPrefs.GetInt(VibrationKey, 0) != 0)
-            Handheld.Vibrate();
+#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+        if (PlayerPrefs.GetInt(VibrationKey, 0) == 0)
+            return;
+
+#if UNITY_ANDROID
+        using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+        using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
+        using var vibrator = activity?.Call<AndroidJavaObject>("getSystemService", "vibrator");
+        if (vibrator == null || !vibrator.Call<bool>("hasVibrator"))
+            return;
+
+        using var version = new AndroidJavaClass("android.os.Build$VERSION");
+        if (version.GetStatic<int>("SDK_INT") >= 26 && vibrator.Call<bool>("hasAmplitudeControl"))
+        {
+            using var effects = new AndroidJavaClass("android.os.VibrationEffect");
+            using var effect = effects.CallStatic<AndroidJavaObject>("createOneShot", 40L, 128);
+            vibrator.Call("vibrate", effect);
+        }
+        else
+            vibrator.Call("vibrate", 20L);
+#else
+        OrbitHuntLightImpact();
+#endif
 #endif
     }
+
+#if UNITY_IOS && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    private static extern void OrbitHuntLightImpact();
+#endif
 }

@@ -758,7 +758,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         {
             if (ads.WaitingForOpenAd)
             {
-                GUI.Box(new Rect(0, 0, Screen.width, Screen.height), "Loading…");
+                PantryLoading.Draw(0, Time.unscaledTime, indeterminate: true);
                 return;
             }
             safe = ads.ReservePopupAdSpace(safe);
