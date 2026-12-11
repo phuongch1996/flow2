@@ -53,6 +53,8 @@ def main():
         "com.unity.modules.imgui": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.services.leaderboards": "2.4.0",
+        "com.unity.purchasing": "5.6.2",
+        "com.unity.nuget.newtonsoft-json": "3.2.2",
     }}, indent=2) + "\n")
     log = project / "auto-checks.log"
     print(f"Isolated Unity project: {project}", flush=True)

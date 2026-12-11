@@ -33,7 +33,7 @@ def main():
     for resource in (source/'Assets/Resources').glob('*.txt'):
         if not resource.name.startswith('._'):shutil.copy2(resource,project/'Assets/Resources'/resource.name)
     shutil.copy2(source/'ProjectSettings/ProjectVersion.txt',project/'ProjectSettings/ProjectVersion.txt')
-    (project/'Packages/manifest.json').write_text(json.dumps({'dependencies':{'com.unity.modules.imgui':'1.0.0','com.unity.modules.audio':'1.0.0','com.unity.modules.jsonserialize':'1.0.0','com.unity.services.leaderboards':'2.4.0'}},indent=2)+'\n')
+    (project/'Packages/manifest.json').write_text(json.dumps({'dependencies':{'com.unity.modules.imgui':'1.0.0','com.unity.modules.audio':'1.0.0','com.unity.modules.jsonserialize':'1.0.0','com.unity.services.leaderboards':'2.4.0','com.unity.purchasing':'5.6.2','com.unity.nuget.newtonsoft-json':'3.2.2'}},indent=2)+'\n')
     marker=project/'legacy-export'
     if args.legacy_map_art:marker.touch()
     elif marker.exists():marker.unlink()

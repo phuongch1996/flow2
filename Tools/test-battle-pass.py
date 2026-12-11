@@ -54,6 +54,8 @@ def main():
         "com.unity.modules.audio": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.services.leaderboards": "2.4.0",
+        "com.unity.purchasing": "5.6.2",
+        "com.unity.nuget.newtonsoft-json": "3.2.2",
     }}, indent=2) + "\n")
     shutil.copytree(source / "Assets/Resources/PantryUI/BattlePass", project / "Assets/Resources/PantryUI/BattlePass", dirs_exist_ok=True)
     (project / "ProjectSettings/ProjectSettings.asset").write_text("%YAML 1.1\n--- !u!129 &1\nPlayerSettings:\n  companyName: CodexIsolatedChecks\n  productName: BattlePassChecks\n")

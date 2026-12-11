@@ -3,19 +3,18 @@ using UnityEngine;
 public sealed partial class PantryGameplay
 {
     private bool goldShopOpen;
-    private string shopMessage;
 
     private void OpenGoldShop()
     {
         GUI.FocusControl(null);
-        shopMessage = null;
+        PantryIap.EnsureInitialized();
         goldShopOpen = true;
     }
 
     private void DrawGoldShop()
     {
         DimScreen();
-        var panel = new Rect(24, 110, 352, 492);
+        var panel = new Rect(24, 110, 352, 528);
         DrawPopupSurface(panel);
         PaintArt(new Rect(106, 91, 188, 64), "Shop/title", scaleMode: ScaleMode.ScaleToFit);
         if (PopupCloseButton(panel, "Close shop"))
@@ -26,8 +25,18 @@ public sealed partial class PantryGameplay
         DrawGold(new Rect(141, 163, 118, 40));
         DrawShopOffer(new Rect(44, 220, 312, 145), true);
         DrawShopOffer(new Rect(44, 383, 312, 145), false);
-        if (!string.IsNullOrEmpty(shopMessage))
-            ArtText(new Rect(43, 544, 314, 40), shopMessage, 14, Cocoa);
+        var store = PantryIap.Instance;
+        var retry = store != null && store.CanRetry;
+        var wasEnabled = GUI.enabled;
+        GUI.enabled = wasEnabled && store != null && store.Ready && !store.Busy;
+        var restoreBounds = retry ? new Rect(44, 539, 190, 36) : new Rect(95, 539, 210, 36);
+        if (ArtButton(restoreBounds, "green", "Restore previous purchases", "Restore", 16))
+            store.RestorePurchases();
+        GUI.enabled = wasEnabled && retry && !store.Busy;
+        if (retry && ArtButton(new Rect(241, 539, 115, 36), "orange", "Reconnect to store", "Try Again", 16))
+            store.RetryConnection();
+        GUI.enabled = wasEnabled;
+        ArtText(new Rect(43, 581, 314, 43), store?.Message ?? "Connecting to store...", 14, Cocoa);
     }
 
     private void DrawShopOffer(Rect card, bool noAds)
@@ -42,9 +51,16 @@ public sealed partial class PantryGameplay
             noAds ? "Shop/noAds" : "Shop/gold1000", scaleMode: ScaleMode.ScaleToFit);
         ArtText(new Rect(card.x + 117, card.y + 9, 183, 30), noAds ? "No Ads" : "1,000 Gold", 25, Cocoa);
         ArtText(new Rect(card.x + 117, card.y + 43, 183, 38),
-            noAds ? "Remove banner ads\nReward videos stay optional" : "Add 1,000 gold", 14, Cocoa);
+            noAds ? "Remove automatic ads\nReward videos stay optional" : "Add 1,000 gold", 14, Cocoa);
+        var store = PantryIap.Instance;
+        var id = noAds ? PantryIap.NoAdsId : PantryIap.Gold1000Id;
+        var owned = noAds && PantryIap.NoAds;
+        var label = owned ? "Owned" : store?.PriceLabel(id) ?? "Loading...";
+        var wasEnabled = GUI.enabled;
+        GUI.enabled = wasEnabled && !owned && store != null && store.CanBuy(id);
         if (ArtButton(new Rect(card.x + 127, card.y + 88, 163, 45), "green",
-            noAds ? "Buy No Ads" : "Buy 1000 gold", "Coming soon", 19))
-            shopMessage = "Purchases are not available yet.";
+            noAds ? "Buy No Ads" : "Buy 1000 gold", label, 19))
+            store.Buy(id);
+        GUI.enabled = wasEnabled;
     }
 }

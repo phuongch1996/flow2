@@ -17,8 +17,8 @@ public sealed partial class PantryAds
     private bool showingFullscreen, launchPending, resumePending, suppressResume, collapsePending, popupAttempted;
     private bool popupVisible;
     private bool Online => Application.internetReachability != NetworkReachability.NotReachable;
-    private bool Ready => initialized && Online && !showingFullscreen && !showingReward && ConsentInformation.CanRequestAds();
-    internal bool WaitingForOpenAd => config != null && Online && launchPending &&
+    private bool Ready => !AutomaticAdsBlocked && initialized && Online && !showingFullscreen && !showingReward && ConsentInformation.CanRequestAds();
+    internal bool WaitingForOpenAd => !AutomaticAdsBlocked && config != null && Online && launchPending &&
         config.AdMob("aoa") && config.Flag("aoa_show") && OpenEligible && Time.unscaledTime < openDeadline;
     private bool OpenEligible => launches >= config.Number("aoa_open_count") &&
         game.AdsLevel >= config.Number("aoa_start_level");
@@ -41,9 +41,9 @@ public sealed partial class PantryAds
         if (paused)
         {
             appPausedAt = Time.unscaledTime;
-            suppressResume = showingReward || showingFullscreen || WaitingForOpenAd;
+            suppressResume = AutomaticAdsBlocked || showingReward || showingFullscreen || WaitingForOpenAd;
         }
-        else if (appPausedAt > 0 && !suppressResume)
+        else if (appPausedAt > 0 && !suppressResume && !AutomaticAdsBlocked)
         {
             resumePending = true;
             openDeadline = Time.unscaledTime + 2f;
@@ -101,7 +101,7 @@ public sealed partial class PantryAds
 
     internal void LevelTransition(int level)
     {
-        if (config == null) return;
+        if (config == null || AutomaticAdsBlocked) return;
         QueueCollapse();
         int start = config.Number("inter_start_level");
         if (!Ready || !config.AdMob("inter") || level < start) return;
@@ -113,7 +113,7 @@ public sealed partial class PantryAds
 
     private void QueueCollapse()
     {
-        if (!config.Flag("collapse_show") || game.AdsLevel < config.Number("collapse_start_level") ||
+        if (AutomaticAdsBlocked || !config.Flag("collapse_show") || game.AdsLevel < config.Number("collapse_start_level") ||
             Time.unscaledTime - lastCollapse < config.Number("collapse_duration")) return;
         collapsePending = true;
         nextBanner = 0;
@@ -122,13 +122,14 @@ public sealed partial class PantryAds
 
     private void LoadOpen()
     {
+        if (AutomaticAdsBlocked) return;
         nextOpen = Time.unscaledTime + 30;
         string unit = config.Unit("aoa_id_admob");
         if (unit.Length == 0) return;
         int version = generation;
         AppOpenAd.Load(unit, new AdRequest(), (ad, error) => OnMain(() =>
         {
-            if (this == null || version != generation || error != null) { ad?.Destroy(); return; }
+            if (this == null || AutomaticAdsBlocked || version != generation || error != null) { ad?.Destroy(); return; }
             openAd = ad;
             openLoaded = Time.unscaledTime;
         }));
@@ -136,6 +137,7 @@ public sealed partial class PantryAds
 
     private void LoadInter(bool adBreak)
     {
+        if (AutomaticAdsBlocked) return;
         if (adBreak) nextBreak = Time.unscaledTime + 30;
         else nextLevel = Time.unscaledTime + 30;
         string unit = config.Unit(adBreak ? "inter_ad_break_id_admob" : "inter_id_admob");
@@ -143,7 +145,7 @@ public sealed partial class PantryAds
         int version = generation;
         InterstitialAd.Load(unit, new AdRequest(), (ad, error) => OnMain(() =>
         {
-            if (this == null || version != generation || error != null) { ad?.Destroy(); return; }
+            if (this == null || AutomaticAdsBlocked || version != generation || error != null) { ad?.Destroy(); return; }
             if (adBreak) breakAd = ad;
             else levelAd = ad;
         }));
@@ -151,6 +153,7 @@ public sealed partial class PantryAds
 
     private bool ShowInter(bool adBreak)
     {
+        if (!Ready) return false;
         float now = Time.unscaledTime;
         var ad = adBreak ? breakAd : levelAd;
         if (now - started < config.Number("inter_first_show") ||
@@ -169,6 +172,11 @@ public sealed partial class PantryAds
 
     private void ShowFullscreen(Action destroy, Action<Action> show)
     {
+        if (AutomaticAdsBlocked)
+        {
+            destroy();
+            return;
+        }
         showingFullscreen = true;
         banner?.Hide();
         ClearPopupAd();
@@ -189,6 +197,7 @@ public sealed partial class PantryAds
 
     internal Rect ReservePopupAdSpace(Rect area)
     {
+        if (AutomaticAdsBlocked) return area;
         float bottom = Mathf.Max(area.yMin, Screen.safeArea.yMin + bannerHeight);
         area.yMin = Mathf.Min(area.yMax, bottom);
         if (!popupVisible || (mrec == null && native == null)) return area;
@@ -197,6 +206,7 @@ public sealed partial class PantryAds
 
     private void LoadPopup()
     {
+        if (!Ready) return;
         popupAttempted = true;
         if (MobileAds.Utils.GetDeviceSafeWidth() < 320 || Screen.safeArea.height - PopupHeight < Screen.height * .55f)
             return;
@@ -225,6 +235,7 @@ public sealed partial class PantryAds
 
     private void LoadNative()
     {
+        if (!Ready) return;
         string unit = config.Unit("native_id");
         if (!config.Flag("native_show") || unit.Length == 0) return;
         int version = popupGeneration;

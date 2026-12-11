@@ -18,6 +18,7 @@ public sealed partial class PantryGameplay
     private bool clearDataConfirmationOpen;
     private bool clearingLocalData;
     private float settingsOpenedAt;
+    private bool settingsPurchaseStatus;
 
     private void OpenSettings()
     {
@@ -29,6 +30,7 @@ public sealed partial class PantryGameplay
         }
         settingsOpen = true;
         settingsOpenedAt = Time.unscaledTime;
+        settingsPurchaseStatus = false;
     }
 
     private void CloseSettings()
@@ -48,8 +50,23 @@ public sealed partial class PantryGameplay
         var showRateUs = ShowRateUs;
         var showTest = !atHome && showHomeTestTools;
         var testHeight = showTest ? 57 + (homeTestToolsOpen ? 143 : 0) : 0;
-        var extraRows = (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
-        var panel = new Rect(57, 106, 286, 245 + (showRateUs ? 57 : 0) + extraRows * 40 + testHeight);
+        var extraRows = 1 + (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
+        var panel = new Rect(57, 106, 286, 245 + (showRateUs ? 57 : 0) + extraRows * 40 + testHeight +
+            (settingsPurchaseStatus ? 42 : 0));
+        var previousMatrix = GUI.matrix;
+        GUI.matrix = previousMatrix * Matrix4x4.Translate(new Vector3(0, Mathf.Min(0, 688 - panel.yMax), 0));
+        try
+        {
+            DrawSettingsContent(panel, showResults, showPrivacy, showRateUs, showTest);
+        }
+        finally
+        {
+            GUI.matrix = previousMatrix;
+        }
+    }
+
+    private void DrawSettingsContent(Rect panel, bool showResults, bool showPrivacy, bool showRateUs, bool showTest)
+    {
         DrawRaisedPopup(panel, "Setting");
         if (PopupCloseButton(panel, "Close settings"))
         {
@@ -95,6 +112,27 @@ public sealed partial class PantryGameplay
             return;
         }
         y += 57;
+        var store = PantryIap.Instance;
+        var retryStore = store != null && !store.Ready && store.CanRetry;
+        var wasEnabled = GUI.enabled;
+        GUI.enabled = wasEnabled && store != null && !store.Busy && (store.Ready || retryStore);
+        if (ArtButton(new Rect(101, y, 198, 30), "green",
+            retryStore ? "Reconnect to store" : "Restore previous purchases",
+            retryStore ? "Reconnect Store" : "Restore Purchases", 15))
+        {
+            settingsPurchaseStatus = true;
+            if (retryStore)
+                store.RetryConnection();
+            else
+                store.RestorePurchases();
+        }
+        GUI.enabled = wasEnabled;
+        y += 40;
+        if (settingsPurchaseStatus)
+        {
+            ArtText(new Rect(73, y, 254, 38), store?.Message ?? "Store unavailable.", 13, Cocoa);
+            y += 42;
+        }
         if (showResults)
         {
             if (ArtButton(new Rect(148, y, 104, 30), "green", "Results", "Results", 14))
@@ -249,16 +287,20 @@ public sealed partial class PantryGameplay
             return;
         }
 
-        ArtText(new Rect(65, 257, 270, 62), "Erase all saved game data?\nThe game will start over.", 18, Cocoa);
+        ArtText(new Rect(65, 257, 270, 62), PantryIap.StoreBusy ? "Please finish your purchase\nbefore resetting the game." :
+            "Gold and progress will reset.\nNo Ads stays unlocked.", 18, Cocoa);
         if (ArtButton(new Rect(72, 329, 119, 44), "green", "Cancel clear data", "Cancel", 19))
             clearDataConfirmationOpen = false;
+        var wasEnabled = GUI.enabled;
+        GUI.enabled = wasEnabled && !PantryIap.StoreBusy;
         if (ArtButton(new Rect(209, 329, 119, 44), "orange", "Confirm clear data", "Clear Data", 19))
             ClearLocalData();
+        GUI.enabled = wasEnabled;
     }
 
     private void ClearLocalData()
     {
-        if (!clearDataConfirmationOpen || clearingLocalData)
+        if (!clearDataConfirmationOpen || clearingLocalData || PantryIap.StoreBusy)
             return;
 
         clearingLocalData = true;
@@ -267,8 +309,7 @@ public sealed partial class PantryGameplay
 #if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
         GetComponent<PantryReminders>()?.ClearSchedule();
 #endif
-        PlayerPrefs.DeleteAll();
-        PlayerPrefs.Save();
+        PantryIap.PreservePurchasesAndClearProgress();
         SceneManager.LoadScene(gameObject.scene.buildIndex);
     }
 

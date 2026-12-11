@@ -152,6 +152,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
 #endif
         ads = gameObject.AddComponent<PantryAds>();
         InitializeGold();
+        PantryIap.EnsureInitialized();
         LoadBoosterInventory();
         LoadHearts();
         InitializeAudio();

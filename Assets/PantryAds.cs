@@ -18,9 +18,13 @@ public sealed partial class PantryAds : MonoBehaviour
     private Rect bannerSafeArea;
     private float collapseExpires;
     private float bannerHeight;
+    private bool automaticAdsSuppressed;
+    private static bool AutomaticAdsBlocked => PantryIap.NoAds || PantryIap.StoreBusy;
 
     internal static Rect ContentArea(Rect safeArea, int screenHeight)
     {
+        if (PantryIap.NoAds)
+            return safeArea;
         var bottom = Mathf.Max(safeArea.yMin, Mathf.Ceil(screenHeight * BottomFraction));
         return Rect.MinMaxRect(safeArea.xMin, Mathf.Min(bottom, safeArea.yMax), safeArea.xMax, safeArea.yMax);
     }
@@ -105,6 +109,7 @@ public sealed partial class PantryAds : MonoBehaviour
 
     private void Update()
     {
+        UpdatePurchaseSuppression();
         if (!initialized || showingReward || showingFullscreen)
             return;
         if (!Online || !ConsentInformation.CanRequestAds())
@@ -130,7 +135,7 @@ public sealed partial class PantryAds : MonoBehaviour
             bannerSafeArea = Screen.safeArea;
             nextBanner = 0;
         }
-        if (banner == null && Time.unscaledTime >= nextBanner &&
+        if (!AutomaticAdsBlocked && banner == null && Time.unscaledTime >= nextBanner &&
             (collapsePending || (config.AdMob("banner") && config.Flag("banner_show"))))
             LoadBanner();
         if (reward == null && config.AdMob("reward") && Time.unscaledTime >= nextReward)
@@ -139,6 +144,8 @@ public sealed partial class PantryAds : MonoBehaviour
 
     private void LoadBanner()
     {
+        if (AutomaticAdsBlocked)
+            return;
         nextBanner = Time.unscaledTime + 30f;
         var width = MobileAds.Utils.GetDeviceSafeWidth();
         if (width < 320)
@@ -169,7 +176,7 @@ public sealed partial class PantryAds : MonoBehaviour
         ad.Hide();
         ad.OnBannerAdLoaded += () => OnMain(() =>
         {
-            if (this != null && banner == ad && !showingReward && ConsentInformation.CanRequestAds())
+            if (this != null && banner == ad && Ready)
             {
                 if (collapse)
                     collapseExpires = Time.unscaledTime + 20f;
@@ -214,6 +221,8 @@ public sealed partial class PantryAds : MonoBehaviour
 
     internal bool TryShowReward(System.Action earned)
     {
+        if (PantryIap.StoreBusy)
+            return false;
         if (!Application.isMobilePlatform)
         {
             earned();
@@ -244,6 +253,20 @@ public sealed partial class PantryAds : MonoBehaviour
     private static void OnMain(System.Action action)
     {
         MobileAdsEventExecutor.ExecuteInUpdate(action);
+    }
+
+    private void UpdatePurchaseSuppression()
+    {
+        bool blocked = AutomaticAdsBlocked;
+        if (automaticAdsSuppressed == blocked)
+            return;
+        automaticAdsSuppressed = blocked;
+        DestroyBanner();
+        DisposePlacements();
+        launchPending = resumePending = collapsePending = popupVisible = false;
+        // Returning from checkout must not immediately trigger an automatic ad.
+        lastInter = lastOpen = Time.unscaledTime;
+        nextBanner = nextOpen = nextLevel = nextBreak = 0;
     }
 
     private void DestroyBanner()
