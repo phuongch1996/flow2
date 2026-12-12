@@ -147,14 +147,14 @@ public sealed partial class PantryGameplay
 
             await LeaderboardRequests.WaitAsync(cancellation);
             entered = true;
-            if (!this || clearingLocalData)
+            if (!this || ClearingLocalData)
                 return;
             if (UnityServices.State != ServicesInitializationState.Initialized)
                 await AwaitLeaderboardRequest(UnityServices.InitializeAsync(), cancellation);
             cancellation.ThrowIfCancellationRequested();
             if (!AuthenticationService.Instance.IsSignedIn)
                 await AwaitLeaderboardRequest(AuthenticationService.Instance.SignInAnonymouslyAsync(), cancellation);
-            if (!this || clearingLocalData)
+            if (!this || ClearingLocalData)
                 return;
 
             var playerId = AuthenticationService.Instance.PlayerId;
@@ -170,7 +170,7 @@ public sealed partial class PantryGameplay
                 }
             }
 
-            if (!offset.HasValue || !this || clearingLocalData)
+            if (!offset.HasValue || !this || ClearingLocalData)
                 return;
 
             var page = await FetchRankingPageAsync(offset.Value, cancellation);
@@ -195,7 +195,7 @@ public sealed partial class PantryGameplay
                 }
             }
 
-            if (!this || clearingLocalData)
+            if (!this || ClearingLocalData)
                 return;
             ApplyRankingPage(page, playerId, playerEntry, replace: offset.Value == 0);
         }

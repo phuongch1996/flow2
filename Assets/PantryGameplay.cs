@@ -90,7 +90,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private int[] counts;
     private int Size { get; set; }
     private int level = 1;
+#if UNITY_EDITOR
     private string levelEntry = "1";
+#endif
 
     private GUIStyle titleStyle;
     private GUIStyle leftStyle;
@@ -141,8 +143,8 @@ public sealed partial class PantryGameplay : MonoBehaviour
     internal int AdsLevel => level;
     internal bool AdsAtHome => atHome && !AdsPopup;
     internal bool AdsPopup => settingsOpen || leaderboardOpen || profileOpen || dailyOpen ||
-        goldShopOpen || heartShopOpen || levelPickerOpen || aircraftGalleryOpen || battlePassOpen ||
-        clearDataConfirmationOpen || (!atHome &&
+        goldShopOpen || heartShopOpen || LevelPickerOpen || aircraftGalleryOpen || battlePassOpen ||
+        ClearDataConfirmationOpen || (!atHome &&
         (VictoryNextButtonReady(Time.unscaledTime) || (lost && reviewingLoss && !HasMechanicEffects)));
 
     private void Awake()
@@ -180,7 +182,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
     private void OpenLevel(int number)
     {
         level = number;
+#if UNITY_EDITOR
         levelEntry = number.ToString();
+#endif
         part = 0;
         showReference = false;
         ConfigureLevelParts();
@@ -256,7 +260,9 @@ public sealed partial class PantryGameplay : MonoBehaviour
         remaining = total;
         levelCleared = false;
         victoryPopupAt = float.PositiveInfinity;
+#if !UNITY_IOS
         ratingPromptOpen = false;
+#endif
         ResetWorkerTrips();
         autoSpeedActive = false;
         endgameSpeedHandled = false;
@@ -735,7 +741,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void OnGUI()
     {
-        if (clearingLocalData)
+        if (ClearingLocalData)
             return;
 
         UpdateButtonPress();
@@ -797,16 +803,20 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 CloseBoosterPurchase();
             else if (reviveOfferOpen)
                 reviveOfferOpen = false;
+#if UNITY_EDITOR
             else if (clearDataConfirmationOpen)
                 clearDataConfirmationOpen = false;
+#endif
             else if (settingsOpen)
                 CloseSettings();
             else if (dailyOpen)
                 dailyOpen = false;
             else if (videoBarOpen)
                 videoBarOpen = false;
+#if UNITY_EDITOR
             else if (levelPickerOpen)
                 levelPickerOpen = false;
+#endif
             else if (leaderboardOpen)
                 CloseLeaderboard();
             else if (profileOpen)
@@ -819,8 +829,10 @@ public sealed partial class PantryGameplay : MonoBehaviour
                 aircraftGalleryOpen = false;
             else if (tutorialOpen)
                 CloseTutorial();
+#if !UNITY_IOS
             else if (ratingPromptOpen)
                 CloseRatingPrompt(false);
+#endif
             else if (BoosterTargeting)
                 SelectBooster(booster);
             else if (!atHome)
@@ -843,7 +855,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         var showTutorial = tutorialOpen;
         var showPurchase = purchaseBooster != Booster.None;
         var showResult = CanShowVictory(Time.unscaledTime) || (lost && !reviewingLoss && !HasMechanicEffects);
-        GUI.enabled = previousEnabled && !AttemptExitOpen && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial && !showBoosterIntroduction && !MechanicCinematicActive && !DailyUnlockOpen && !AircraftUnlockOpen && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen && !waitingForEntryHeart && !(lost && HasMechanicEffects);
+        GUI.enabled = previousEnabled && !AttemptExitOpen && !levelCleared && !showResult && !showSettings && !showPurchase && !showTutorial && !showBoosterIntroduction && !MechanicCinematicActive && !DailyUnlockOpen && !AircraftUnlockOpen && !SpeedOverlayOpen && !heartShopOpen && !ClearDataConfirmationOpen && !waitingForEntryHeart && !(lost && HasMechanicEffects);
 
         if (!showPurchase)
         {
@@ -891,11 +903,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
             DrawSpeedPopup(headerTop);
         else if (showBoosterIntroduction)
             DrawBoosterIntroduction();
+#if UNITY_EDITOR
         else if (clearDataConfirmationOpen)
         {
             DimScreen();
             DrawClearDataConfirmation();
         }
+#endif
         else if (heartShopOpen)
             DrawHeartShop();
         else if (showTutorial)
@@ -907,7 +921,7 @@ public sealed partial class PantryGameplay : MonoBehaviour
         else if (showResult)
             DrawResultPopup(nextLabel, headerTop);
         if (!AttemptExitOpen && !DailyUnlockOpen && !AircraftUnlockOpen && !showBoosterIntroduction && !showTutorial &&
-            !showPurchase && !showSettings && !showResult && !SpeedOverlayOpen && !heartShopOpen && !clearDataConfirmationOpen)
+            !showPurchase && !showSettings && !showResult && !SpeedOverlayOpen && !heartShopOpen && !ClearDataConfirmationOpen)
         {
             DrawBoosterTutorialFeedback();
             if (BoosterTargeting && !levelCleared)
@@ -953,11 +967,13 @@ public sealed partial class PantryGameplay : MonoBehaviour
 
     private void DrawResultPopup(string nextLabel, float headerTop)
     {
+#if !UNITY_IOS
         if (levelCleared && (ratingPromptOpen || TryOpenRatingPrompt()))
         {
             DrawRatingPrompt();
             return;
         }
+#endif
 
         DimScreen();
         if (levelCleared)

@@ -1,9 +1,12 @@
 using UnityEngine;
+#if UNITY_EDITOR
 using UnityEngine.SceneManagement;
+#endif
 
 public sealed partial class PantryGameplay
 {
     private const string VibrationKey = "Pantry.Vibration";
+#if !UNITY_IOS
     private const string RateUsPromptSeenKey = "Pantry.RateUsPromptSeen";
     private const string RateUsClickedKey = "Pantry.RateUsClicked";
     private const string RateUsDismissedKey = "Pantry.RateUsDismissed";
@@ -14,19 +17,36 @@ public sealed partial class PantryGameplay
     private static bool ShowRateUs => PlayerPrefs.GetInt(RateUsDismissedKey, 0) != 0 &&
         PlayerPrefs.GetInt(RateUsClickedKey, 0) == 0;
     private static Texture2D ratingStar;
+#else
+    private static bool ShowRateUs => false;
+#endif
     private bool settingsOpen;
+#if UNITY_EDITOR
     private bool clearDataConfirmationOpen;
     private bool clearingLocalData;
+    private bool ClearDataConfirmationOpen => clearDataConfirmationOpen;
+    private bool ClearingLocalData => clearingLocalData;
+#else
+    private bool ClearDataConfirmationOpen => false;
+    private bool ClearingLocalData => false;
+#endif
     private float settingsOpenedAt;
     private bool settingsPurchaseStatus;
+#if UNITY_EDITOR
+    private bool SettingsHasNavigationRow => true;
+#else
+    private bool SettingsHasNavigationRow => !atHome;
+#endif
 
     private void OpenSettings()
     {
         if (!atHome)
         {
             homePractice = practice;
+#if UNITY_EDITOR
             levelEntry = level.ToString();
             levelEntryInvalid = false;
+#endif
         }
         settingsOpen = true;
         settingsOpenedAt = Time.unscaledTime;
@@ -48,16 +68,19 @@ public sealed partial class PantryGameplay
         var showResults = !atHome && lost && reviewingLoss;
         var showPrivacy = ads != null && ads.NeedsPrivacyOptions;
         var showRateUs = ShowRateUs;
-        var showTest = !atHome && showHomeTestTools;
-        var testHeight = showTest ? 57 + (homeTestToolsOpen ? 143 : 0) : 0;
+        var testHeight = 0;
+#if UNITY_EDITOR
+        if (!atHome && showHomeTestTools)
+            testHeight = 57 + (homeTestToolsOpen ? 143 : 0);
+#endif
         var extraRows = 1 + (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
-        var panel = new Rect(57, 106, 286, 245 + (showRateUs ? 57 : 0) + extraRows * 40 + testHeight +
+        var panel = new Rect(57, 106, 286, 188 + (SettingsHasNavigationRow ? 57 : 0) + (showRateUs ? 57 : 0) + extraRows * 40 + testHeight +
             (settingsPurchaseStatus ? 42 : 0));
         var previousMatrix = GUI.matrix;
         GUI.matrix = previousMatrix * Matrix4x4.Translate(new Vector3(0, Mathf.Min(0, 688 - panel.yMax), 0));
         try
         {
-            DrawSettingsContent(panel, showResults, showPrivacy, showRateUs, showTest);
+            DrawSettingsContent(panel, showResults, showPrivacy, showRateUs);
         }
         finally
         {
@@ -65,7 +88,7 @@ public sealed partial class PantryGameplay
         }
     }
 
-    private void DrawSettingsContent(Rect panel, bool showResults, bool showPrivacy, bool showRateUs, bool showTest)
+    private void DrawSettingsContent(Rect panel, bool showResults, bool showPrivacy, bool showRateUs)
     {
         DrawRaisedPopup(panel, "Setting");
         if (PopupCloseButton(panel, "Close settings"))
@@ -105,13 +128,16 @@ public sealed partial class PantryGameplay
                 RequestReturnHome();
             }
         }
+#if UNITY_EDITOR
         else if (ArtButton(new Rect(132, y, 136, 48), "green", "Choose level", "Levels", 19))
         {
             CloseSettings();
             levelPickerOpen = true;
             return;
         }
-        y += 57;
+#endif
+        if (SettingsHasNavigationRow)
+            y += 57;
         var store = PantryIap.Instance;
         var retryStore = store != null && !store.Ready && store.CanRetry;
         var wasEnabled = GUI.enabled;
@@ -148,13 +174,16 @@ public sealed partial class PantryGameplay
                 ads.ShowPrivacyOptions();
             y += 40;
         }
+#if !UNITY_IOS
         if (showRateUs)
         {
             if (ArtButton(new Rect(139, y + 8, 122, 42), "green", "Rate Pixel Pantry", "Rate Us", 18, fitLabel: false))
                 OpenRatingPage();
             y += 57;
         }
-        if (showTest)
+#endif
+#if UNITY_EDITOR
+        if (!atHome && showHomeTestTools)
         {
             if (ArtButton(new Rect(143, y + 8, 114, 41), "orange", "Toggle test tools",
                     homeTestToolsOpen ? "Close Test" : "Test", 17))
@@ -165,8 +194,10 @@ public sealed partial class PantryGameplay
             if (homeTestToolsOpen)
                 DrawTestToolsPanel(new Rect(101, y + 57, 198, 143));
         }
+#endif
     }
 
+#if !UNITY_IOS
     private static bool MarkRateUsClicked()
     {
         if (PlayerPrefs.GetInt(RateUsClickedKey, 0) != 0)
@@ -277,6 +308,9 @@ public sealed partial class PantryGameplay
         return MakeUiTexture("Rating star", size, size, pixels);
     }
 
+#endif
+
+#if UNITY_EDITOR
     private void DrawClearDataConfirmation()
     {
         var panel = new Rect(45, 202, 310, 213);
@@ -306,12 +340,10 @@ public sealed partial class PantryGameplay
         clearingLocalData = true;
         if (ads != null)
             ads.enabled = false;
-#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
-        GetComponent<PantryReminders>()?.ClearSchedule();
-#endif
         PantryIap.PreservePurchasesAndClearProgress();
         SceneManager.LoadScene(gameObject.scene.buildIndex);
     }
+#endif
 
     private Rect DrawSettingsOption(float center, string sprite, string label, bool active)
     {

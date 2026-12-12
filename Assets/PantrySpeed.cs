@@ -111,7 +111,7 @@ public sealed partial class PantryGameplay
 
     private bool GrantDoubleSpeed(long clock, float now)
     {
-        if (!SpeedUnlocked || clearingLocalData || SpeedTutorialPurchaseRequired || speedTutorialFocus)
+        if (!SpeedUnlocked || ClearingLocalData || SpeedTutorialPurchaseRequired || speedTutorialFocus)
             return false;
         speed2Until = clock + SpeedDuration;
         SelectSpeedTier(2, clock, now);
@@ -134,7 +134,7 @@ public sealed partial class PantryGameplay
         speedStatus = string.Empty;
         var accepted = ads != null && ads.TryShowReward(() =>
         {
-            if (delivered || this == null || clearingLocalData)
+            if (delivered || this == null || ClearingLocalData)
                 return;
             delivered = true;
             GrantDoubleSpeed(SpeedClock, Time.unscaledTime);
