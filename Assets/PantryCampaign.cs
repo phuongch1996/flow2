@@ -23,8 +23,10 @@ public sealed partial class PantryGameplay
     private Lesson[] parts;
     private string[] referenceTags;
     private PantryReferenceStats.Profile referenceProfile;
+#if UNITY_EDITOR
     private bool showNumbers;
     private Vector2 referenceScroll;
+#endif
     private int LevelLimit => practice ? PantryLevelCatalog.PracticeCount : PantryLevelCatalog.CampaignCount;
     private string ProgressKey => practice ? PracticeProgressKey : CampaignProgressKey;
     private bool IsMechanicPreview => !practice && part > 0;
@@ -38,8 +40,10 @@ public sealed partial class PantryGameplay
 
     private void ConfigureLevelParts()
     {
+#if UNITY_EDITOR
         showNumbers = false;
         referenceScroll = Vector2.zero;
+#endif
         if (practice)
         {
             referenceProfile = null;
@@ -1083,6 +1087,7 @@ public sealed partial class PantryGameplay
         }
     }
 
+#if UNITY_EDITOR
     private void DrawReferenceRules()
     {
         Fill(new Rect(29, 120, 342, 277), Paper);
@@ -1184,4 +1189,5 @@ public sealed partial class PantryGameplay
                 tag = tag.Insert(index, " ");
         return tag;
     }
+#endif
 }

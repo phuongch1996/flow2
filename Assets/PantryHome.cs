@@ -24,13 +24,11 @@ public sealed partial class PantryGameplay
     private bool atHome;
     private bool waitingForEntryHeart;
     private bool restartAfterEntryHeart;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    [SerializeField, Tooltip("Show Test tools in the Editor and development builds only.")]
+#if UNITY_EDITOR
+    [SerializeField, Tooltip("Show Test tools in the Unity Editor only. Never included in player builds.")]
     private bool showHomeTestTools = true;
-#else
-    private static bool showHomeTestTools => false;
-#endif
     private bool homeTestToolsOpen;
+#endif
     private bool homePractice;
     private bool dailyOpen;
     private const float DailyGiftOpenDuration = .56f;
@@ -42,16 +40,21 @@ public sealed partial class PantryGameplay
         DailyGiftOpenTime < DailyCoinDelay + VictoryCoinDuration + (VictoryCoinCount - 1) * VictoryCoinStagger;
     private double dailyGiftOpenedAt = double.NegativeInfinity;
     private float DailyGiftOpenTime => (float)(Time.unscaledTimeAsDouble - dailyGiftOpenedAt);
+#if UNITY_EDITOR
     private bool levelPickerOpen;
+    private bool LevelPickerOpen => levelPickerOpen;
     private bool levelEntryInvalid;
     private GUIStyle homeInputStyle;
-    private GUIStyle homeNameStyle;
     private GUIStyle HomeInputStyle => homeInputStyle ??= new GUIStyle(GUI.skin.textField)
     {
         font = PantryFont ?? GUI.skin.font,
         fontSize = 16,
         fontStyle = FontStyle.Normal
     };
+#else
+    private bool LevelPickerOpen => false;
+#endif
+    private GUIStyle homeNameStyle;
     private bool aircraftGalleryOpen;
     private int aircraftInfoIndex = -1;
     private bool aircraftAdUnavailable;
@@ -118,8 +121,10 @@ public sealed partial class PantryGameplay
         homeAnimationStartedAt = Time.unscaledTimeAsDouble;
         atHome = true;
         homePractice = practice;
+#if UNITY_EDITOR
         levelEntry = level.ToString();
         levelEntryInvalid = false;
+#endif
     }
 
     private void ResumeFromHome()
@@ -154,8 +159,8 @@ public sealed partial class PantryGameplay
         }
         if (!DailyRewardUnlocked || DailyUnlockOpen ||
             PlayerPrefs.GetString(DailyClaimKey) == day || PlayerPrefs.GetString(DailyShownKey) == day ||
-            goldShopOpen || (BattlePassEnabled && battlePassOpen) || settingsOpen || levelPickerOpen || leaderboardOpen || heartShopOpen || profileOpen || aircraftGalleryOpen ||
-            dailyOpen || videoBarOpen || clearDataConfirmationOpen || queuedHomePopup != HomeIconPopup.None)
+            goldShopOpen || (BattlePassEnabled && battlePassOpen) || settingsOpen || LevelPickerOpen || leaderboardOpen || heartShopOpen || profileOpen || aircraftGalleryOpen ||
+            dailyOpen || videoBarOpen || ClearDataConfirmationOpen || queuedHomePopup != HomeIconPopup.None)
             return;
 
         dailyOpen = true;
@@ -187,8 +192,8 @@ public sealed partial class PantryGameplay
             Event.current.Use();
 
         var interactive = GUI.enabled;
-        GUI.enabled = interactive && !goldShopOpen && !DailyUnlockOpen && !settingsOpen && !levelPickerOpen && !leaderboardOpen && !heartShopOpen && !profileOpen &&
-            !aircraftGalleryOpen && !dailyOpen && !videoBarOpen && !(BattlePassEnabled && battlePassOpen) && !clearDataConfirmationOpen;
+        GUI.enabled = interactive && !goldShopOpen && !DailyUnlockOpen && !settingsOpen && !LevelPickerOpen && !leaderboardOpen && !heartShopOpen && !profileOpen &&
+            !aircraftGalleryOpen && !dailyOpen && !videoBarOpen && !(BattlePassEnabled && battlePassOpen) && !ClearDataConfirmationOpen;
         if (ArtButton(new Rect(9, headerTop, 44, 44), "gear", "Settings"))
             OpenSettings();
         DrawHeartCounter(HomeCounterBounds(87, headerTop), true);
@@ -237,25 +242,31 @@ public sealed partial class PantryGameplay
                 fitLabel: false))
             ResumeFromHome();
 
+#if UNITY_EDITOR
         if (showHomeTestTools)
             DrawHomeTestTools();
+#endif
 
         GUI.enabled = interactive;
         if (DailyClaimRequired)
             DrawDailyReward();
+#if UNITY_EDITOR
         else if (clearDataConfirmationOpen)
         {
             DimScreen();
             DrawClearDataConfirmation();
         }
+#endif
         else if (goldShopOpen)
             DrawGoldShop();
         else if (heartShopOpen)
             DrawHeartShop();
         else if (settingsOpen)
             DrawSettings();
+#if UNITY_EDITOR
         else if (levelPickerOpen)
             DrawLevelPicker();
+#endif
         else if (leaderboardOpen)
             DrawLeaderboard();
         else if (profileOpen)
@@ -297,6 +308,7 @@ public sealed partial class PantryGameplay
             CompleteDailyUnlock();
     }
 
+#if UNITY_EDITOR
     private void DrawHomeTestTools()
     {
         if (ArtButton(new Rect(143, 500, 114, 41), "orange", "Toggle test tools",
@@ -327,6 +339,8 @@ public sealed partial class PantryGameplay
             clearDataConfirmationOpen = true;
         }
     }
+
+#endif
 
     private void QueueHomeIconPopup(HomeIconPopup popup)
     {
@@ -457,7 +471,7 @@ public sealed partial class PantryGameplay
 
     private void UnlockAircraft(int design)
     {
-        if (this == null || clearingLocalData || !AircraftUnlocked || OwnsAircraft(design))
+        if (this == null || ClearingLocalData || !AircraftUnlocked || OwnsAircraft(design))
             return;
         PlayerPrefs.SetInt(AircraftOwnedKey + AircraftDesigns[design].Name, 1);
         SaveEconomy();
@@ -465,6 +479,7 @@ public sealed partial class PantryGameplay
             aircraftInfoIndex = -1;
     }
 
+#if UNITY_EDITOR
     private void DrawLevelPicker()
     {
         DimScreen();
@@ -481,17 +496,8 @@ public sealed partial class PantryGameplay
             SelectHomeMode(true);
 
         ArtText(new Rect(71, 304, 258, 31), "Saved level " + SavedLevel(homePractice), 18, Cocoa);
-        if (showHomeTestTools)
-        {
-            DrawLevelEntry(new Rect(77, 353, 142, 38), new Rect(231, 347, 92, 49));
-            DrawLevelRange(new Rect(71, 397, 258, 19));
-        }
-        else if (ArtButton(new Rect(132, 347, 136, 49), "green", "Continue saved level", "Continue", 19))
-        {
-            ResumeFromHome();
-            if (!atHome)
-                levelPickerOpen = false;
-        }
+        DrawLevelEntry(new Rect(77, 353, 142, 38), new Rect(231, 347, 92, 49));
+        DrawLevelRange(new Rect(71, 397, 258, 19));
     }
 
     private int HomeLevelLimit => homePractice ? PantryLevelCatalog.PracticeCount : PantryLevelCatalog.CampaignCount;
@@ -523,6 +529,7 @@ public sealed partial class PantryGameplay
         ArtText(bounds, levelEntryInvalid ? "Enter 1 to " + HomeLevelLimit : "1 to " + HomeLevelLimit,
             12, levelEntryInvalid ? new Color32(164, 36, 24, 255) : Cocoa);
     }
+#endif
 
     private static readonly Color32[] DailyGiftColors =
     {
@@ -804,6 +811,7 @@ public sealed partial class PantryGameplay
             1, usePractice ? PantryLevelCatalog.PracticeCount : PantryLevelCatalog.CampaignCount);
     }
 
+#if UNITY_EDITOR
     private void SelectHomeMode(bool usePractice)
     {
         if (homePractice == usePractice)
@@ -813,4 +821,5 @@ public sealed partial class PantryGameplay
         levelEntry = (practice == usePractice ? level : SavedLevel(usePractice)).ToString();
         GUI.FocusControl(null);
     }
+#endif
 }

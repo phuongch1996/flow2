@@ -1,8 +1,8 @@
 # Orbit Hunt — cấu hình IAP Android và iOS
 
-Cập nhật ngày 11/12/2026. Project dùng Unity `6000.3.30f1` và Unity IAP `5.6.2`.
+Cập nhật ngày 12/12/2026. Project dùng Unity `6000.3.30f1` và Unity IAP `5.6.2`.
 
-Code đã khai báo hai sản phẩm dưới đây. **Sản phẩm chưa được tạo trên Google Play Console và App Store Connect; cần tạo thủ công trước khi kiểm thử thanh toán trên thiết bị.** Tài liệu này không xác nhận đã kiểm thử sandbox hay đã phát hành IAP.
+Code đã khai báo hai sản phẩm dưới đây. **Chưa xác minh trạng thái hiện tại của sản phẩm trên Google Play Console và App Store Connect; cần tạo hoặc đối chiếu cấu hình trước khi kiểm thử thanh toán trên thiết bị.** Tài liệu này không xác nhận đã kiểm thử sandbox hay đã phát hành IAP. Thông tin có thể sao chép vào App Store Connect và các mục còn phải hoàn tất nằm trong [AppStore-IAP-Checklist.md](AppStore-IAP-Checklist.md).
 
 ## Danh mục cần tạo trên cả hai store
 
@@ -46,6 +46,9 @@ Chọn giá, quốc gia bán, tên và mô tả trong từng store. Code không 
 - Lịch sử giao dịch đã cấp hàng và Gold được lưu cục bộ trước khi xác nhận với store. Một callback giao dịch bị gửi lại không được cộng Gold lần thứ hai trên cùng dữ liệu lưu.
 - Restore khôi phục No Ads và tiếp tục xử lý giao dịch chưa hoàn tất. Nó **không khôi phục số dư Gold đã tiêu thụ, không đồng bộ Gold giữa các thiết bị**. Clear Data giữ quyền No Ads và lịch sử giao dịch, nhưng xóa Gold và tiến trình chơi.
 - Khi mua hoặc restore, quảng cáo bị chặn để không che màn hình thanh toán. No Ads chỉ được cập nhật theo kết quả lấy quyền sở hữu thành công; lỗi mạng không tự xóa quyền đang lưu.
+- Công cụ Test, Levels (chọn Campaign/Practice, nhập level/Go), Clear Data và bảng debug Mechanics/Numbers/Try rules chỉ được biên dịch trong Unity Editor. Tất cả player build Android/iOS, bao gồm TestFlight và Development Build trên thiết bị, đều loại bỏ các nút, popup và handler này. Settings tại Home tự thu gọn hàng Levels; Restore Purchases vẫn có trước khi Home mở ở level 6.
+- Rate Us bị loại khỏi iOS theo cấu hình riêng; Android giữ chức năng này. Nút Try mechanic thuộc hướng dẫn gameplay của màn hiện tại, không phải công cụ chọn level tùy ý. FPS chỉ hiện trong Editor/Development Build, không có trong release submit.
+- `Assets/Editor/PantrySubmitBuildChecks.cs` tự kiểm tra assembly Android/iOS ngay sau khi Unity biên dịch script và dừng build nếu phát hiện các member công cụ test đã liệt kê. Khi bổ sung công cụ test mới, tiếp tục đặt trong `UNITY_EDITOR` và cập nhật danh sách kiểm tra.
 - Chưa có backend xác minh, sổ giao dịch dùng chung hay xử lý hoàn tiền Gold phía server. Receipt được kiểm tra cục bộ không thay thế việc bảo vệ số dư trên server. Nếu bổ sung tài khoản/ví dùng chung, cần chuyển xác minh và cấp Gold sang backend; xem [khuyến nghị Play Billing về xác minh giao dịch](https://developer.android.com/google/play/billing/security).
 
 Luồng mã nguồn nằm ở `Assets/PantryIap.cs`, `Assets/PantryIapLedger.cs`, `Assets/PantryShop.cs` và các file `PantryAds`. Package được khóa trong `Packages/manifest.json`. Tham khảo [thiết lập Unity IAP](https://docs.unity.com/en-us/iap/set-up-in-app-purchasing) khi thay đổi package hoặc thêm sản phẩm.
@@ -70,7 +73,7 @@ Editor Fake Store chỉ dùng để kiểm tra giao diện và callback trong Ed
 
 ## Kiểm tra tự động đã chạy
 
-Ngày 11/12/2026: toàn bộ mã C# của project biên dịch thành công trong một bản sao riêng bằng Unity `6000.3.30f1`. Bộ kiểm tra IAP đạt **88 assertions**, dùng mã IAP/ledger/quảng cáo thật và package IAP `5.6.2`; phần gameplay/config quảng cáo được thay thế trong project kiểm tra riêng. Không kết nối store và không phát sinh giao dịch.
+Ngày 12/12/2026: chạy lại bộ kiểm tra IAP bằng Unity `6000.3.30f1`, đạt **88 assertions**, dùng mã IAP/ledger/quảng cáo thật và package IAP `5.6.2`; phần gameplay/config quảng cáo được thay thế trong project kiểm tra riêng. Không kết nối store và không phát sinh giao dịch.
 
 Chạy lại bộ kiểm tra bằng:
 
@@ -78,4 +81,10 @@ Chạy lại bộ kiểm tra bằng:
 python3 Tools/test-iap.py
 ```
 
-Các ca bao gồm cấp Gold một lần, callback trùng, giao dịch không hợp lệ, tràn số, restore, thu hồi No Ads, reset tiến trình, dữ liệu lịch sử bị lỗi và chặn quảng cáo khi checkout. Máy kiểm tra hiện chỉ có Mac Build Support cho Unity `6000.3.30f1`; chưa thực hiện build Android/iOS hoặc kiểm thử sandbox trên thiết bị.
+Các ca bao gồm cấp Gold một lần, callback trùng, giao dịch không hợp lệ, tràn số, restore, thu hồi No Ads, reset tiến trình, dữ liệu lịch sử bị lỗi và chặn quảng cáo khi checkout. Log lưu tại `/private/tmp/orbit-hunt-iap-c85ffmyk/iap-checks.log` trong lần chạy này.
+
+Ngày 12/12/2026: biên dịch toàn bộ C# release cho **Android và iOS** thành công trong bản sao riêng bằng Unity `6000.3.30f1`. `PantrySubmitBuildChecks.ValidateAssembly` xác nhận `Assembly-CSharp.dll` không còn các field/method Test, chọn level, Clear Data và bảng debug cũ; bản iOS cũng không còn Rate Us. Cùng bộ kiểm tra từ chối đúng assembly Editor còn chứa công cụ test trên cả hai nền tảng. Các hàm Settings, Shop, Restore, tutorial và tiếp tục chơi vẫn có trong assembly.
+
+Log trong lần chạy này: `/private/tmp/orbit-hunt-release-check/android-submit-check.log` và `/private/tmp/orbit-hunt-release-check/ios-submit-check.log`. Đây là kiểm tra biên dịch script và bộ kiểm tra assembly, chưa chạy toàn bộ quy trình đóng gói APK/AAB/archive iOS mới, upload hay kiểm thử giao diện trên thiết bị.
+
+Artifact đã có trong `Builds/TestFlight/1.0-3`: log xác nhận archive và upload build 3 thành công ngày 11/12/2026, có biên dịch plugin StoreKit 2. Đây là build trước khi bỏ công cụ Test; không phải bằng chứng giao dịch sandbox đã thành công. Bản sửa nút Test cần build/upload mới để xuất hiện trên TestFlight.
