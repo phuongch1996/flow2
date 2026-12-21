@@ -187,7 +187,7 @@ public sealed partial class PantryAds : MonoBehaviour
         {
             if (this == null || banner != ad)
                 return;
-            Debug.LogWarning("AdMob test banner: " + error);
+            Debug.LogWarning("AdMob banner: " + error);
             DestroyBanner();
         });
         var request = new AdRequest();
@@ -212,7 +212,7 @@ public sealed partial class PantryAds : MonoBehaviour
             }
             if (error != null || ad == null)
             {
-                Debug.LogWarning("AdMob test reward: " + error);
+                Debug.LogWarning("AdMob reward: " + error);
                 return;
             }
             reward = ad;

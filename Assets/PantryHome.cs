@@ -24,8 +24,12 @@ public sealed partial class PantryGameplay
     private bool atHome;
     private bool waitingForEntryHeart;
     private bool restartAfterEntryHeart;
-    [SerializeField, Tooltip("Show Test tools on Home and in-game Settings. Disable for submission builds.")]
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    [SerializeField, Tooltip("Show Test tools in the Editor and development builds only.")]
     private bool showHomeTestTools = true;
+#else
+    private static bool showHomeTestTools => false;
+#endif
     private bool homeTestToolsOpen;
     private bool homePractice;
     private bool dailyOpen;
@@ -477,8 +481,17 @@ public sealed partial class PantryGameplay
             SelectHomeMode(true);
 
         ArtText(new Rect(71, 304, 258, 31), "Saved level " + SavedLevel(homePractice), 18, Cocoa);
-        DrawLevelEntry(new Rect(77, 353, 142, 38), new Rect(231, 347, 92, 49));
-        DrawLevelRange(new Rect(71, 397, 258, 19));
+        if (showHomeTestTools)
+        {
+            DrawLevelEntry(new Rect(77, 353, 142, 38), new Rect(231, 347, 92, 49));
+            DrawLevelRange(new Rect(71, 397, 258, 19));
+        }
+        else if (ArtButton(new Rect(132, 347, 136, 49), "green", "Continue saved level", "Continue", 19))
+        {
+            ResumeFromHome();
+            if (!atHome)
+                levelPickerOpen = false;
+        }
     }
 
     private int HomeLevelLimit => homePractice ? PantryLevelCatalog.PracticeCount : PantryLevelCatalog.CampaignCount;
