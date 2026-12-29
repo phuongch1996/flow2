@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,8 +14,8 @@ public sealed partial class PantryGameplay
     private const string CampaignLeaderboardId = "pixel-pantry-campaign-all-time";
     private const string RankedCampaignLevelKey = "Pantry.Campaign.HighestRankedLevel";
     private const int RankingPageSize = 50;
-    private const float RankingRowPitch = 47f;
-    private const float RankingRowHeight = 42f;
+    private const float RankingRowPitch = 59f;
+    private const float RankingRowHeight = 54f;
     private static readonly SemaphoreSlim LeaderboardRequests = new SemaphoreSlim(1);
     private static readonly (Color32 Rim, Color32 Face, Color32 Medal, Color32 Ribbon)[] RankingMedals =
     {
@@ -240,7 +240,7 @@ public sealed partial class PantryGameplay
     private async Task SubmitCampaignScoreAsync(string playerId, CancellationToken cancellation)
     {
         var snapshot = (playerId, level: RankedCampaignLevel,
-            name: PlayerPrefs.GetString(ProfileNameKey, DefaultProfileName), avatar: SavedProfileAvatar);
+            name: SavedProfileName, avatar: SavedProfileAvatar);
         if (snapshot.level <= 0 || snapshot == lastLeaderboardSubmission)
             return;
         cancellation.ThrowIfCancellationRequested();
@@ -277,46 +277,69 @@ public sealed partial class PantryGameplay
         return await request;
     }
 
+    private static readonly Color RankInk = new Color32(29, 40, 99, 255);
+
     private void DrawLeaderboard()
     {
         DimScreen();
-        var panel = new Rect(25, 91, 350, 530);
-        DrawRaisedPopup(panel, "Leaderboard", 32);
+        var panel = new Rect(14, 49, 372, 610);
+        if (Event.current.type == EventType.Repaint)
+        {
+            DrawArtShadow(panel, Texture2D.whiteTexture, ScaleMode.StretchToFill, 25);
+            DrawPassGradient(panel, new Color32(169, 239, 255, 255), new Color32(76, 108, 224, 255), 25);
+            PaintPopupLayer(new Rect(18, 53, 364, 601), new Color32(21, 26, 88, 255), 21);
+            PaintArt(new Rect(20, 85, 360, 198), "homeSpace", uv: new Rect(0, .725f, 1, .275f));
+            if (driftingStars == null) driftingStars = CreateDriftingStars();
+            GUI.DrawTextureWithTexCoords(new Rect(20, 94, 360, 185), driftingStars, new Rect(0, 0, 1.5f, .77f));
+            DrawPassGradient(new Rect(18, 53, 364, 50), new Color32(78, 161, 255, 255),
+                new Color32(57, 63, 197, 255), 19);
+            ArtText(new Rect(43, 56, 314, 43), "Leaderboard", 30, Color.white, RankInk);
+            DrawRankingSparkle(new Vector2(61, 77), 6, PassGold);
+            DrawRankingSparkle(new Vector2(339, 77), 6, PassGold);
+            Fill(new Rect(20, 279, 360, 4), PassRim);
+        }
         if (PopupCloseButton(panel, "Close leaderboard"))
         {
             CloseLeaderboard();
             return;
         }
 
-        PaintPopupLayer(new Rect(50, 139, 300, 37), new Color32(250, 218, 156, 255), 10);
-        var myRank = leaderboardPlayerRank.HasValue ? "#" + leaderboardPlayerRank.Value : "—";
-        ArtText(new Rect(52, 141, 144, 32), "Your rank  " + myRank, 16, Cocoa);
-        ArtText(new Rect(198, 141, 148, 32), "Level cleared  " + RankedCampaignLevel, 16, Cocoa);
-
-        ArtText(new Rect(51, 182, 57, 22), "Rank", 14, Cocoa);
-        ArtText(new Rect(112, 182, 66, 22), "Player", 14, Cocoa);
-        ArtText(new Rect(292, 182, 51, 22), "Level", 14, Cocoa);
-
         if (leaderboardRows.Count == 0)
         {
-            var status = leaderboardLoading ? "Loading rankings…" : leaderboardError ?? "No scores yet.";
-            ArtText(new Rect(47, 345, 306, 36), status, 15, Cocoa);
+            var status = leaderboardLoading ? "Loading rankings..." : leaderboardError ?? "No scores yet.";
+            ArtText(new Rect(28, 335, 344, 42), status, 15, Color.white);
         }
         else
-            DrawLeaderboardList(new Rect(50, 207, 300, 339));
+        {
+            int podium = 0;
+            while (podium < leaderboardRows.Count && leaderboardRows[podium].Rank is >= 1 and <= 3)
+            {
+                DrawPodiumPilot(leaderboardRows[podium]);
+                podium++;
+            }
+            DrawLeaderboardList(new Rect(26, 304, 348, 278), podium);
+        }
 
+        DrawPassGradient(new Rect(25, 590, 350, 56), new Color32(65, 93, 190, 255), RankInk, 15);
+        var myRank = leaderboardPlayerRank.HasValue ? "#" + leaderboardPlayerRank.Value : "-";
+        DrawProfileAvatar(new Rect(31, 595, 46, 46), SavedProfileAvatar);
+        ArtText(new Rect(80, 592, 90, 22), "Your rank", 14, new Color32(233, 240, 255, 255));
+        ArtText(new Rect(80, 611, 90, 30), myRank, 19, PassGold);
+        ArtText(new Rect(171, 592, 88, 22), "Level", 14, new Color32(233, 240, 255, 255));
+        ArtText(new Rect(171, 611, 88, 30), RankedCampaignLevel.ToString(), 19, Color.white);
         var interactive = GUI.enabled;
         GUI.enabled = interactive && !leaderboardLoading;
         var retry = leaderboardError != null;
-        if (ArtButton(new Rect(146, 553, 108, 40), "green", "Refresh rankings", retry ? "Retry" : "Refresh", 16))
+        if (ArtButton(new Rect(264, 597, 104, 42), "green", "Refresh rankings", retry ? "Retry" : "Refresh", 16))
             _ = UpdateLeaderboardAsync(retry ? leaderboardRetryOffset : 0);
         GUI.enabled = interactive;
     }
 
-    private void DrawLeaderboardList(Rect viewport)
+    private void DrawLeaderboardList(Rect viewport, int podium)
     {
         var hasMore = leaderboardNextOffset < leaderboardTotal;
-        var rowsHeight = leaderboardRows.Count * RankingRowPitch;
+        var count = leaderboardRows.Count - podium;
+        var rowsHeight = count * RankingRowPitch;
         var contentHeight = rowsHeight + (hasMore ? 30f : 0f);
         var maxScroll = Mathf.Max(0f, contentHeight - viewport.height);
         var input = Event.current;
@@ -348,75 +371,110 @@ public sealed partial class PantryGameplay
         if (input.type != EventType.Repaint)
             return;
         var first = Mathf.FloorToInt(leaderboardScroll / RankingRowPitch);
-        var last = Mathf.Min(leaderboardRows.Count, Mathf.CeilToInt((leaderboardScroll + viewport.height) / RankingRowPitch));
+        var last = Mathf.Min(count, Mathf.CeilToInt((leaderboardScroll + viewport.height) / RankingRowPitch));
         GUI.BeginGroup(viewport);
         for (var index = first; index < last; index++)
-            DrawRankedPilot(leaderboardRows[index], new Rect(0, 2f + index * RankingRowPitch - leaderboardScroll,
-                viewport.width - 8f, RankingRowHeight));
+            DrawRankedPilot(leaderboardRows[index + podium], new Rect(0, 2f + index * RankingRowPitch - leaderboardScroll,
+                viewport.width - (maxScroll > 0 ? 8f : 0f), RankingRowHeight));
         if (hasMore && (leaderboardLoading || leaderboardError != null))
             ArtText(new Rect(0, rowsHeight - leaderboardScroll, viewport.width - 8f, 28f),
-                leaderboardError == null ? "Loading more…" : "Could not load more ranks.", 14, Cocoa);
+                leaderboardError == null ? "Loading more..." : "Could not load more ranks.", 14, Color.white);
         GUI.EndGroup();
 
         if (maxScroll > 0f)
         {
             var thumbHeight = Mathf.Clamp(viewport.height * viewport.height / contentHeight, 24f, viewport.height);
             var thumbTop = viewport.y + (viewport.height - thumbHeight) * (leaderboardScroll / maxScroll);
-            PaintPopupLayer(new Rect(viewport.xMax - 4, viewport.y, 4, viewport.height), new Color32(147, 99, 65, 75), 2);
-            PaintPopupLayer(new Rect(viewport.xMax - 4, thumbTop, 4, thumbHeight), new Color32(147, 99, 65, 230), 2);
+            PaintPopupLayer(new Rect(viewport.xMax - 4, viewport.y, 4, viewport.height), RankInk, 2);
+            PaintPopupLayer(new Rect(viewport.xMax - 4, thumbTop, 4, thumbHeight), new Color32(135, 218, 255, 255), 2);
         }
 
-        if (hasMore && last >= leaderboardRows.Count - 3 && !leaderboardLoading && leaderboardError == null)
+        if (hasMore && last >= count - 3 && !leaderboardLoading && leaderboardError == null)
             _ = UpdateLeaderboardAsync(leaderboardNextOffset);
+    }
+
+    private void DrawPilotName(RankedPilot pilot, Rect bounds, int size, TextAnchor alignment)
+    {
+        rankedPilotNameStyle ??= MakeStyle(size, RankInk, alignment);
+        rankedPilotNameStyle.alignment = alignment;
+        rankedPilotNameStyle.clipping = TextClipping.Clip;
+        rankedPilotNameStyle.richText = false;
+        rankedPilotNameStyle.fontSize = size;
+        var name = pilot.Profile?.name;
+        var label = new GUIContent(string.IsNullOrWhiteSpace(name) ? "Player" : name);
+        float width = rankedPilotNameStyle.CalcSize(label).x;
+        if (width > bounds.width)
+            rankedPilotNameStyle.fontSize = Mathf.Max(11, Mathf.FloorToInt(size * bounds.width / width));
+        GUI.Label(bounds, label, rankedPilotNameStyle);
+    }
+
+    private static int RankingAvatar(RankedPilot pilot) =>
+        Mathf.Clamp(pilot.Profile?.avatar ?? 0, 0, ProfileAvatars.Length - 1);
+
+    private void DrawPodiumPilot(RankedPilot pilot)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        var rank = pilot.Rank;
+        var style = RankingMedals[rank - 1];
+        // Keep the three podium cards separated. The center card is taller and sits above the side cards.
+        var card = rank == 1 ? new Rect(140, 116, 120, 169) :
+            rank == 2 ? new Rect(24, 150, 110, 124) : new Rect(266, 154, 110, 120);
+        var avatarSize = rank == 1 ? 62f : 52f;
+        var avatar = new Rect(card.center.x - avatarSize * .5f, card.y + 17, avatarSize, avatarSize);
+        var wave = Mathf.Sin(Time.unscaledTime * 2.8f + rank * 1.6f);
+
+        DrawRankingCrown(new Rect(card.center.x - 27, card.y - 20, 54, 25), style.Medal);
+        DrawPassGradient(card, style.Rim, style.Medal, 16);
+        DrawPassGradient(new Rect(card.x + 2, card.y + 2, card.width - 4, card.height - 6), style.Face,
+            new Color32(style.Face.r, style.Face.g, style.Face.b, 220), 14);
+        DrawPassGradient(new Rect(avatar.x - 4, avatar.y - 4, avatar.width + 8, avatar.height + 8),
+            Color.white, style.Rim, 16);
+        DrawProfileAvatar(avatar, RankingAvatar(pilot));
+        DrawRankingSparkle(new Vector2(avatar.xMax + 3, avatar.y + 4), 5 + wave, style.Medal);
+        DrawRankingSparkle(new Vector2(avatar.x - 4, avatar.y + 12), 4, Color.white);
+
+        DrawPilotName(pilot, new Rect(card.x + 7, card.y + 83, card.width - 14, 24), rank == 1 ? 18 : 16,
+            TextAnchor.MiddleCenter);
+        var levelPill = new Rect(card.x + 16, card.y + 108, card.width - 32, 24);
+        DrawPassGradient(levelPill, style.Ribbon, style.Rim, 12);
+        ArtText(levelPill, "Lv. " + pilot.Level, 14, Color.white, RankInk);
+
+        var medal = new Rect(card.center.x - 19, card.yMax - 22, 38, 38);
+        DrawPassGradient(new Rect(medal.x - 4, medal.y - 4, medal.width + 8, medal.height + 8), style.Rim, style.Medal, 20);
+        DrawPassGradient(medal, style.Face, style.Medal, 18);
+        ArtText(medal, rank.ToString(), 22, RankInk);
+    }
+
+    private static void DrawRankingCrown(Rect bounds, Color color)
+    {
+        var baseBand = new Rect(bounds.x + 5, bounds.y + 13, bounds.width - 10, 9);
+        DrawPassGradient(baseBand, color, new Color32(190, 105, 20, 255), 4);
+        PaintPopupLayer(new Rect(bounds.x + 8, bounds.y + 5, 10, 13), color, 5);
+        PaintPopupLayer(new Rect(bounds.center.x - 5, bounds.y, 10, 18), color, 5);
+        PaintPopupLayer(new Rect(bounds.xMax - 18, bounds.y + 5, 10, 13), color, 5);
+        PaintPopupLayer(new Rect(bounds.center.x - 2, bounds.y + 9, 4, 4), PassGold, 2);
     }
 
     private void DrawRankedPilot(RankedPilot pilot, Rect row)
     {
-        if (Event.current.type != EventType.Repaint)
-            return;
-        if (pilot.Rank >= 1 && pilot.Rank <= RankingMedals.Length)
-            DrawRankMedal(row, pilot.Rank);
-        else
-        {
-            var background = pilot.IsLocalPlayer ? new Color32(255, 211, 118, 255) : new Color32(255, 245, 219, 255);
-            PaintPopupLayer(row, background, 8);
-            ArtText(new Rect(row.x + 1, row.y, 57, row.height), "#" + pilot.Rank, 16, Cocoa);
-        }
-        if (pilot.IsLocalPlayer && pilot.Rank >= 1 && pilot.Rank <= RankingMedals.Length)
-            PaintPopupLayer(new Rect(row.x + 3, row.y + 10, 3, row.height - 20), new Color32(72, 151, 62, 255), 2);
-        var avatar = Mathf.Clamp(pilot.Profile?.avatar ?? 0, 0, ProfileAvatars.Length - 1);
-        DrawProfileAvatar(new Rect(row.x + 60, row.center.y - 16, 32, 32), avatar);
-        rankedPilotNameStyle ??= MakeStyle(16, Cocoa, TextAnchor.MiddleLeft);
-        rankedPilotNameStyle.clipping = TextClipping.Clip;
-        rankedPilotNameStyle.richText = false;
-        var name = pilot.Profile?.name;
-        GUI.Label(new Rect(row.x + 98, row.y, 145, row.height),
-            string.IsNullOrWhiteSpace(name) ? "Player" : name, rankedPilotNameStyle);
-        ArtText(new Rect(row.xMax - 51, row.y, 49, row.height), pilot.Level.ToString(), 17, Cocoa);
-    }
-
-    private void DrawRankMedal(Rect row, int rank)
-    {
-        var style = RankingMedals[rank - 1];
-        var time = Time.unscaledTime * 2.8f + rank * 1.6f;
-        var glow = .5f + .5f * Mathf.Sin(time);
-        PaintPopupLayer(row, style.Rim, 9);
-        PaintPopupLayer(new Rect(row.x + 2, row.y + 2, row.width - 4, row.height - 4), style.Face, 7);
-        var reflection = Color.white;
-        reflection.a = Mathf.Lerp(.26f, .63f, glow);
-        PaintPopupLayer(new Rect(row.x + 11, row.y + 3, row.width - 22, 2), reflection, 1);
-
-        var center = new Vector2(row.x + 29, row.center.y - 2 + Mathf.Sin(time) * 1.1f);
-        PaintPopupLayer(new Rect(center.x - 8, center.y + 8, 6, 11), style.Ribbon, 2);
-        PaintPopupLayer(new Rect(center.x + 2, center.y + 8, 6, 11), style.Ribbon, 2);
-
-        var medal = new Rect(center.x - 14, center.y - 14, 28, 28);
-        PaintPopupLayer(medal, style.Rim, 14);
-        PaintPopupLayer(new Rect(medal.x + 2, medal.y + 2, 24, 24), style.Medal, 12);
-        PaintPopupLayer(new Rect(center.x - 7, center.y - 9, 14, 2), reflection, 1);
-        ArtText(medal, rank.ToString(), 15, Cocoa);
-        DrawRankingSparkle(center + new Vector2(16, -9), Mathf.Lerp(2f, 5f, glow), reflection);
-        DrawRankingSparkle(center + new Vector2(-15, 7), Mathf.Lerp(4f, 1.5f, glow), reflection);
+        var local = pilot.IsLocalPlayer;
+        var rim = local ? new Color32(39, 153, 81, 255) : new Color32(210, 194, 160, 255);
+        var top = local ? new Color32(244, 255, 212, 255) : new Color32(255, 252, 238, 255);
+        var bottom = local ? new Color32(211, 250, 173, 255) : new Color32(246, 234, 205, 255);
+        PaintPopupLayer(new Rect(row.x, row.y + 2, row.width, row.height), new Color32(34, 27, 90, 150), 13);
+        PaintPopupLayer(row, rim, 13);
+        DrawPassGradient(new Rect(row.x + 2, row.y + 2, row.width - 4, row.height - 5), top, bottom, 11);
+        var rank = pilot.Rank.ToString();
+        ArtText(new Rect(row.x + 3, row.y, 43, row.height), rank, rank.Length > 3 ? 13 : 20, RankInk);
+        DrawPassGradient(new Rect(row.x + 44, row.y + 3, 48, 48), Color.white,
+            local ? new Color32(130, 227, 62, 255) : new Color32(246, 177, 40, 255), 13);
+        DrawProfileAvatar(new Rect(row.x + 47, row.y + 6, 42, 42), RankingAvatar(pilot));
+        DrawPilotName(pilot, new Rect(row.x + 100, row.y, row.width - 185, row.height), 19, TextAnchor.MiddleLeft);
+        var level = new Rect(row.xMax - 76, row.y + 21, 66, 26);
+        ArtText(new Rect(level.x, row.y + 1, level.width, 20), "Level", 13, RankInk);
+        DrawPassGradient(level, local ? new Color32(39, 164, 58, 255) : new Color32(66, 101, 211, 255),
+            local ? new Color32(94, 210, 55, 255) : new Color32(95, 143, 229, 255), 13);
+        ArtText(level, pilot.Level.ToString(), 19, Color.white, RankInk);
     }
 
     private static void DrawRankingSparkle(Vector2 point, float size, Color color)
@@ -425,3 +483,6 @@ public sealed partial class PantryGameplay
         PaintPopupLayer(new Rect(point.x - 1, point.y - size, 2, size * 2), color, 1);
     }
 }
+
+
+
