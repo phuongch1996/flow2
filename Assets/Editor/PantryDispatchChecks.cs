@@ -220,6 +220,8 @@ public static class PantryDispatchChecks
     {
         Set(game, "atHome", false);
         Set(game, "tutorialOpen", false);
+        Set(game, "pendingSpeedTutorial", false);
+        Set(game, "pendingBoosterIntroduction", Enum.Parse(Get(game, "pendingBoosterIntroduction").GetType(), "None"));
         Set(game, "attemptActive", false);
         for (var turn = 0; turn < sequence.Length; turn++)
         {

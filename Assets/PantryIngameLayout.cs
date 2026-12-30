@@ -10,7 +10,7 @@ public sealed partial class PantryGameplay
     private const string RateUsPromptSeenKey = "Pantry.RateUsPromptSeen";
     private const string RateUsClickedKey = "Pantry.RateUsClicked";
     private const string RateUsDismissedKey = "Pantry.RateUsDismissed";
-    private const string RateUsUrl = "https://play.google.com/store/apps/details?id=com.vik.flow";
+    private const string RateUsUrl = "https://play.google.com/store/apps/details?id=com.vik.orbithunt";
     private const int RateUsCampaignLevel = 4;
     private const int RatingMilestoneGold = 100;
     private bool ratingPromptOpen;
@@ -71,11 +71,11 @@ public sealed partial class PantryGameplay
         var testHeight = 0;
 #if UNITY_EDITOR
         if (!atHome && showHomeTestTools)
-            testHeight = 57 + (homeTestToolsOpen ? 143 : 0);
+            testHeight = 57 + (homeTestToolsOpen ? 143 + (levelCleared ? 0 : 48) : 0);
 #endif
-        var extraRows = 1 + (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
+        var extraRows = (atHome ? 1 : 0) + (showResults ? 1 : 0) + (showPrivacy ? 1 : 0);
         var panel = new Rect(57, 106, 286, 188 + (SettingsHasNavigationRow ? 57 : 0) + (showRateUs ? 57 : 0) + extraRows * 40 + testHeight +
-            (settingsPurchaseStatus ? 42 : 0));
+            (atHome && settingsPurchaseStatus ? 42 : 0));
         var previousMatrix = GUI.matrix;
         GUI.matrix = previousMatrix * Matrix4x4.Translate(new Vector3(0, Mathf.Min(0, 688 - panel.yMax), 0));
         try
@@ -138,27 +138,8 @@ public sealed partial class PantryGameplay
 #endif
         if (SettingsHasNavigationRow)
             y += 57;
-        var store = PantryIap.Instance;
-        var retryStore = store != null && !store.Ready && store.CanRetry;
-        var wasEnabled = GUI.enabled;
-        GUI.enabled = wasEnabled && store != null && !store.Busy && (store.Ready || retryStore);
-        if (ArtButton(new Rect(101, y, 198, 30), "green",
-            retryStore ? "Reconnect to store" : "Restore previous purchases",
-            retryStore ? "Reconnect Store" : "Restore Purchases", 15))
-        {
-            settingsPurchaseStatus = true;
-            if (retryStore)
-                store.RetryConnection();
-            else
-                store.RestorePurchases();
-        }
-        GUI.enabled = wasEnabled;
-        y += 40;
-        if (settingsPurchaseStatus)
-        {
-            ArtText(new Rect(73, y, 254, 38), store?.Message ?? "Store unavailable.", 13, Cocoa);
-            y += 42;
-        }
+        if (atHome)
+            y = DrawSettingsRestore(y);
         if (showResults)
         {
             if (ArtButton(new Rect(148, y, 104, 30), "green", "Results", "Results", 14))
@@ -192,9 +173,35 @@ public sealed partial class PantryGameplay
                 homeTestToolsOpen = !homeTestToolsOpen;
             }
             if (homeTestToolsOpen)
-                DrawTestToolsPanel(new Rect(101, y + 57, 198, 143));
+                DrawTestToolsPanel(new Rect(101, y + 57, 198, 143 + (levelCleared ? 0 : 48)));
         }
 #endif
+    }
+
+    private int DrawSettingsRestore(int y)
+    {
+        var store = PantryIap.Instance;
+        var retryStore = store != null && !store.Ready && store.CanRetry;
+        var wasEnabled = GUI.enabled;
+        GUI.enabled = wasEnabled && store != null && !store.Busy && (store.Ready || retryStore);
+        if (ArtButton(new Rect(101, y, 198, 30), "green",
+            retryStore ? "Reconnect to store" : "Restore previous purchases",
+            retryStore ? "Reconnect Store" : "Restore Purchases", 15))
+        {
+            settingsPurchaseStatus = true;
+            if (retryStore)
+                store.RetryConnection();
+            else
+                store.RestorePurchases();
+        }
+        GUI.enabled = wasEnabled;
+        y += 40;
+        if (settingsPurchaseStatus)
+        {
+            ArtText(new Rect(73, y, 254, 38), store?.Message ?? "Store unavailable.", 13, Cocoa);
+            y += 42;
+        }
+        return y;
     }
 
 #if !UNITY_IOS
@@ -221,8 +228,7 @@ public sealed partial class PantryGameplay
             return false;
 
         PlayerPrefs.SetInt(RateUsPromptSeenKey, 1);
-        PlayerPrefs.SetInt(GoldKey, Gold + RatingMilestoneGold);
-        SaveEconomy();
+        AddGold(RatingMilestoneGold);
         ratingPromptOpen = true;
         return ratingPromptOpen;
     }

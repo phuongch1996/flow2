@@ -26,6 +26,109 @@ public sealed partial class PantryGameplay
     private static (int Row, int A, int B)[] AuthoredLinkSwaps(int number) =>
         number == 83 ? LinkSwaps83 : number == 88 ? LinkSwaps88 : null;
 
+    private bool AreLinkColumnsAdjacent(int firstLane, int secondLane) =>
+        System.Math.Abs(AircraftColumn(firstLane) - AircraftColumn(secondLane)) == 1;
+
+    private void EnsureAdjacentDealtLinks()
+    {
+        var firstLaneByGroup = new Dictionary<int, int>();
+        bool needsRepair = false;
+        for (int lane = 0; lane < pending.Length; lane++)
+        foreach (var plane in pending[lane])
+        {
+            if (plane.LinkGroup == 0) continue;
+            if (firstLaneByGroup.TryGetValue(plane.LinkGroup, out int firstLane))
+                needsRepair |= !AreLinkColumnsAdjacent(firstLane, lane);
+            else
+                firstLaneByGroup.Add(plane.LinkGroup, lane);
+        }
+        if (!needsRepair) return;
+
+        for (int lane = 0; lane < pending.Length; lane++)
+        for (int row = 0; row < pending[lane].Count; row++)
+        {
+            var plane = pending[lane][row];
+            if (plane.LinkGroup == 0) continue;
+            plane.LinkGroup = 0;
+            if (plane.Rule == BlockRule.Linked)
+                plane.Rule = BlockRule.Normal;
+            pending[lane][row] = plane;
+        }
+        AttachDealtLinks(firstLaneByGroup.Count);
+    }
+
+    private void AttachDealtLinks(int pairCount)
+    {
+        if (pairCount == 0) return;
+
+        var lanesByColumn = new int[pending.Length];
+        var availableRows = new Queue<int>[pending.Length];
+        var remainingByColumn = new int[pending.Length];
+        for (int lane = 0; lane < pending.Length; lane++)
+        {
+            int column = AircraftColumn(lane);
+            lanesByColumn[column] = lane;
+            var rows = availableRows[column] = new Queue<int>();
+            for (int row = 0; row < pending[lane].Count; row++)
+            {
+                var plane = pending[lane][row];
+                if (plane.Remaining > 0 && !plane.InPipe && BlockMechanicCount(plane) == 0 &&
+                    !HasAdjacentCurseSource(lane, row))
+                    rows.Enqueue(row);
+            }
+            remainingByColumn[column] = rows.Count;
+        }
+
+        int total = System.Math.Min(pairCount, CountAdjacentLinks(remainingByColumn));
+        for (int group = 1; group <= total; group++)
+        {
+            int bestColumn = -1;
+            int bestDepth = int.MaxValue;
+            for (int column = 0; column + 1 < availableRows.Length; column++)
+            {
+                if (remainingByColumn[column] == 0 || remainingByColumn[column + 1] == 0)
+                    continue;
+                int depth = availableRows[column].Peek() + availableRows[column + 1].Peek();
+                if (depth >= bestDepth) continue;
+
+                // Prefer shallow pairs without using slots needed by the rest of the deal.
+                remainingByColumn[column]--;
+                remainingByColumn[column + 1]--;
+                bool enoughSlots = CountAdjacentLinks(remainingByColumn) >= total - group;
+                remainingByColumn[column]++;
+                remainingByColumn[column + 1]++;
+                if (!enoughSlots) continue;
+                bestColumn = column;
+                bestDepth = depth;
+            }
+
+            // Consuming each column in FIFO order prevents cyclic link dependencies.
+            for (int column = bestColumn; column <= bestColumn + 1; column++)
+            {
+                int lane = lanesByColumn[column];
+                int row = availableRows[column].Dequeue();
+                var plane = pending[lane][row];
+                plane.LinkGroup = group;
+                pending[lane][row] = plane;
+                remainingByColumn[column]--;
+            }
+        }
+    }
+
+    private static int CountAdjacentLinks(int[] available)
+    {
+        int pairs = 0;
+        int left = available[0];
+        for (int column = 1; column < available.Length; column++)
+        {
+            // The leftmost column has only one remaining neighbor.
+            int matched = System.Math.Min(left, available[column]);
+            pairs += matched;
+            left = available[column] - matched;
+        }
+        return pairs;
+    }
+
     // Authored full-frame missions have smaller inventories. Keep their proven
     // order and attach the pair to neighboring queue heads instead of looking
     // for capacities extracted from the previous, much denser picture.

@@ -37,7 +37,7 @@ public static class PantrySpeedChecks
             AircraftTimers(game);
             EndgamePreservesManualSpeed(game);
             RewardedAdLifecycle(game);
-            Debug.Log("SPEED_CHECK PASS: " + assertions + " assertions; level3 tutorial, offers, exact expiry, persistence, real aircraft rescaling, endgame speed and ad reward lifecycle.");
+            Debug.Log("SPEED_CHECK PASS: " + assertions + " assertions; level2 tutorial, offers, exact expiry, persistence, real aircraft rescaling, endgame speed and ad reward lifecycle.");
         }
         catch (Exception error) { code = 1; Debug.LogError("SPEED_CHECK FAIL: " + error); }
         finally
@@ -49,7 +49,7 @@ public static class PantrySpeedChecks
         EditorApplication.Exit(code);
     }
 
-    private static void Fixture(PantryGameplay game, int level = 3)
+    private static void Fixture(PantryGameplay game, int level = 2)
     {
         PlayerPrefs.SetInt(Campaign, level);
         PlayerPrefs.DeleteKey(PurchasePending);
@@ -77,8 +77,8 @@ public static class PantrySpeedChecks
     private static void LevelGatesAndTutorial(PantryGameplay game)
     {
         PlayerPrefs.DeleteKey(Seen);
-        Fixture(game, 2);
-        Require(!(bool)Get(game, "SpeedUnlocked"), "Speed unlocked before level3");
+        Fixture(game, 1);
+        Require(!(bool)Get(game, "SpeedUnlocked"), "Speed unlocked before level2");
         Require(!(bool)Call(game, "TryBuySpeed15", Clock, 100f), "Locked speed accepted gold purchase");
         Require(!(bool)Call(game, "GrantDoubleSpeed", Clock, 100f), "Locked speed accepted double-speed grant");
         Call(game, "OpenSpeedPopup");
@@ -86,9 +86,9 @@ public static class PantrySpeedChecks
         Call(game, "PrepareSpeedTutorial");
         Require(!(bool)Get(game, "pendingSpeedTutorial"), "Speed tutorial queued below unlock");
         Fixture(game);
-        Require((bool)Get(game, "SpeedUnlocked"), "Speed did not unlock at level3");
+        Require((bool)Get(game, "SpeedUnlocked"), "Speed did not unlock at level2");
         Call(game, "PrepareSpeedTutorial");
-        Require((bool)Get(game, "pendingSpeedTutorial"), "Level3 did not queue speed tutorial");
+        Require((bool)Get(game, "pendingSpeedTutorial"), "Level2 did not queue speed tutorial");
         foreach (var blocker in new[] { "atHome", "settingsOpen", "tutorialOpen", "heartShopOpen" })
         {
             Set(game, blocker, true); Call(game, "TryOpenSpeedTutorial");
@@ -111,7 +111,7 @@ public static class PantrySpeedChecks
         Call(game, "RequestDoubleSpeedAd");
         Require((long)Get(game, "speed2Until") == 0, "Tutorial allowed ad speed instead of paid1.5x");
         var resumed = game.gameObject.AddComponent<PantryGameplay>();
-        Set(resumed, "level", 3); Call(resumed, "LoadSpeedState"); Call(resumed, "PrepareSpeedTutorial");
+        Set(resumed, "level", 2); Call(resumed, "LoadSpeedState"); Call(resumed, "PrepareSpeedTutorial");
         Call(resumed, "TryOpenSpeedTutorial");
         Require((bool)Get(resumed, "speedPopupOpen") && (bool)Get(resumed, "SpeedTutorialPurchaseRequired"),
             "Restart forgot mandatory tutorial purchase");

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed partial class PantryGameplay
@@ -16,7 +17,82 @@ public sealed partial class PantryGameplay
     private const int WinGold = 40;
     private const int WinAdMultiplier = 3;
 
+    // Gold grants outside the level-win, daily-gift and Orbit Pass presentations
+    // use the same ten-coin flight as the level-win popup.
+    private const float GoldFlightHold = .65f;
+    private const float GoldFlightDuration = .65f;
+    private const float GoldFlightStagger = .035f;
+    private const float GoldFlightFade = .2f;
+    private readonly List<(int Amount, Vector2 Origin, float StartedAt)> goldFlights =
+        new List<(int, Vector2, float)>();
+    private static PantryGameplay activeInstance;
+
     private int Gold => PlayerPrefs.GetInt(GoldKey, 0);
+
+    private float GoldFlightEnd(float startedAt) => startedAt + GoldFlightHold + GoldFlightDuration +
+        (VictoryCoinCount - 1) * GoldFlightStagger;
+
+    private int GoldFlightPending(float now)
+    {
+        var pending = 0;
+        foreach (var flight in goldFlights)
+        {
+            if (now >= GoldFlightEnd(flight.StartedAt))
+                continue;
+            var arrived = 0;
+            for (var index = 0; index < VictoryCoinCount; index++)
+                if (now >= flight.StartedAt + GoldFlightHold + index * GoldFlightStagger + GoldFlightDuration)
+                    arrived++;
+            pending += flight.Amount - flight.Amount * arrived / VictoryCoinCount;
+        }
+        return pending;
+    }
+
+    private int DisplayedGoldWithFlights => Mathf.Max(0, Gold - GoldFlightPending(Time.unscaledTime));
+
+    private void StartGoldFlight(int amount, Vector2? origin = null)
+    {
+        if (amount <= 0)
+            return;
+        goldFlights.Add((amount, origin ?? new Vector2(200f, 420f), Time.unscaledTime));
+    }
+
+    internal static void NotifyGoldGranted(int amount)
+    {
+        activeInstance?.StartGoldFlight(amount);
+    }
+
+    private void DrawGoldFlights(float headerTop)
+    {
+        if (Event.current.type != EventType.Repaint)
+            return;
+
+        var now = Time.unscaledTime;
+        var targetBounds = GoldCounterBounds(headerTop);
+        var target = new Vector2(targetBounds.x + targetBounds.height * .49f,
+            targetBounds.y + targetBounds.height * .44f);
+        for (var index = goldFlights.Count - 1; index >= 0; index--)
+        {
+            var flight = goldFlights[index];
+            var elapsed = now - flight.StartedAt;
+            if (elapsed >= GoldFlightEnd(flight.StartedAt) - flight.StartedAt + GoldFlightFade)
+            {
+                goldFlights.RemoveAt(index);
+                continue;
+            }
+            if (elapsed < GoldFlightHold)
+                continue;
+            var coinElapsed = elapsed - GoldFlightHold;
+            if (coinElapsed < GoldFlightDuration + (VictoryCoinCount - 1) * GoldFlightStagger)
+                DrawCoinFlight(coinElapsed, flight.Origin, target);
+            else
+            {
+                var fade = Mathf.Clamp01(1f - (coinElapsed - GoldFlightDuration) / GoldFlightFade);
+                DrawRankingSparkle(target + new Vector2(13f, -11f), 10f * fade,
+                    new Color(1f, 1f, .8f, fade));
+            }
+        }
+    }
 
     private void InitializeGold()
     {
@@ -56,8 +132,8 @@ public sealed partial class PantryGameplay
             return;
         winRewardGranted = true;
         RecordBattlePassWin();
-        PlayerPrefs.SetInt(GoldKey, Gold + WinGold);
-        SaveEconomy();
+        RecordStreakWin();
+        AddGold(WinGold, animate: false);
     }
 
     private void AwardWinAdBonus(int version)
@@ -66,10 +142,19 @@ public sealed partial class PantryGameplay
             return;
         boostedWin = true;
         var bonus = (WinAdMultiplier - 1) * WinGold;
-        PlayerPrefs.SetInt(GoldKey, Gold + bonus);
-        SaveEconomy();
+        AddGold(bonus, animate: false);
         if (victoryPresentationStarted)
             StartVictoryCoinFlight(bonus, Time.unscaledTime);
+    }
+
+    private void AddGold(int amount, bool animate = true, Vector2? origin = null)
+    {
+        if (amount <= 0)
+            return;
+        PlayerPrefs.SetInt(GoldKey, checked(Gold + amount));
+        SaveEconomy();
+        if (animate)
+            StartGoldFlight(amount, origin);
     }
 
     private void OpenBoosterPurchase(Booster option)
@@ -95,10 +180,15 @@ public sealed partial class PantryGameplay
 
     private void GrantBooster(Booster option, int count)
     {
+        AddBoosterInventory(option, count);
+        SaveEconomy();
+    }
+
+    private void AddBoosterInventory(Booster option, int count)
+    {
         var index = (int)option;
         boosterInventory[index] += count;
         PlayerPrefs.SetInt(BoosterKey + index, boosterInventory[index]);
-        SaveEconomy();
     }
 
     private void BuyBooster()
@@ -129,6 +219,9 @@ public sealed partial class PantryGameplay
         });
     }
 
+    private static Rect HeartCounterBounds(float headerTop) => new Rect(163, headerTop + 2, 105, 40);
+    private static Rect GoldCounterBounds(float headerTop) => new Rect(275, headerTop + 2, 110, 40);
+
     private void DrawGold(Rect bounds, int? displayedGold = null)
     {
         var coinSize = bounds.height;
@@ -136,7 +229,7 @@ public sealed partial class PantryGameplay
             bounds.width - coinSize * .35f, bounds.height * .74f), "goldPill", shadow: true);
         PaintCoin(new Rect(bounds.x, bounds.y, coinSize, coinSize));
         ArtText(new Rect(bounds.x + coinSize, bounds.y, bounds.width - coinSize, bounds.height),
-            (displayedGold ?? Gold).ToString(), 20, Cocoa);
+            (displayedGold ?? DisplayedGoldWithFlights).ToString(), 20, Cocoa);
     }
 
     private void DrawHomeGoldCounter(Rect bounds, int amount, bool interactive)
@@ -160,8 +253,8 @@ public sealed partial class PantryGameplay
         var name = BoosterName(option);
         var description = BoosterDescription(option);
         DimScreen();
-        DrawHeartCounter(new Rect(163, headerTop + 2, 105, 40), false);
-        DrawGold(new Rect(275, headerTop + 2, 110, 40));
+        DrawHeartCounter(HeartCounterBounds(headerTop), false);
+        DrawGold(GoldCounterBounds(headerTop));
         var panel = new Rect(39, 175, 322, 428);
         DrawPopupSurface(panel);
         DrawPopupTitle(panel, "Booster", 28);

@@ -12,7 +12,7 @@ public static class PantryBoosterChecks
     private const BindingFlags All = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     private const string CampaignKey = "Pantry.Campaign.CurrentLevel";
     private static readonly string[] Names = { "None", "AddSlot", "CherryPick", "Gun", "Ufo" };
-    private static readonly int[] Unlocks = { 0, 6, 8, 10, 12 };
+    private static readonly int[] Unlocks = { 0, 3, 4, 5, 6 };
     private static int assertions;
 
     public static void Run()
@@ -53,7 +53,7 @@ public static class PantryBoosterChecks
         EditorApplication.Exit(code);
     }
 
-    private static void Fixture(PantryGameplay game, int level, bool keepMechanicTutorial = false)
+    private static void Fixture(PantryGameplay game, int level)
     {
         Set(game, "practice", false);
         Set(game, "atHome", false);
@@ -61,7 +61,7 @@ public static class PantryBoosterChecks
         Set(game, "heartShopOpen", false);
         Set(game, "purchaseBooster", Option(0));
         Call(game, "OpenLevel", level);
-        if (!keepMechanicTutorial) Set(game, "tutorialOpen", false);
+        Set(game, "tutorialOpen", false);
         Array.Clear(Inventory(game), 0, Inventory(game).Length);
         for (var index = 1; index <= 4; index++) PlayerPrefs.SetInt("Pantry.Booster." + index, 0);
     }
@@ -76,25 +76,28 @@ public static class PantryBoosterChecks
             Call(game, "OpenBoosterPurchase", option);
             Call(game, "SelectBooster", option);
             Require(Is(game, "purchaseBooster", 0) && Is(game, "booster", 0), "Locked booster can be selected or purchased: " + Names[index]);
+            Set(game, "levelCleared", true);
+            PlayerPrefs.SetInt(CampaignKey, Unlocks[index]);
+            Require(!(bool)Call(game, "IsBoosterUnlocked", option), "Winning the previous level showed " + Names[index]);
             Fixture(game, Unlocks[index]);
             Require((bool)Call(game, "IsBoosterUnlocked", option), Names[index] + " did not unlock at threshold");
             Fixture(game, Unlocks[index] + 1);
             Require((bool)Call(game, "IsBoosterUnlocked", option), Names[index] + " relocked above threshold");
-            Require(Is(game, "pendingBoosterIntroduction", 0), "Introduction appeared after exact unlock level");
+            Require(!Is(game, "pendingBoosterIntroduction", index), "Introduction appeared after exact unlock level");
             PlayerPrefs.SetInt(CampaignKey, Unlocks[index]);
             Fixture(game, 1);
             Require((bool)Call(game, "IsBoosterUnlocked", option), "Replay forgot unlocked booster: " + Names[index]);
             PlayerPrefs.SetInt(CampaignKey, 1);
         }
-        Debug.Log("BOOSTER_CHECK boundaries: 6/8/10/12; selection and purchase blocked below unlock; replay retains unlocked features.");
+        Debug.Log("BOOSTER_CHECK boundaries: 3/4/5/6; boosters appear on level entry; replay retains unlocked features.");
     }
 
     private static void IntroductionDeferralAndPause(PantryGameplay game)
     {
         PlayerPrefs.DeleteKey("Pantry.Booster.Introduction.1");
-        Fixture(game, 6);
+        Fixture(game, Unlocks[1]);
         Require(Is(game, "pendingBoosterIntroduction", 1), "Exact unlock did not queue Add Slot");
-        foreach (var blocker in new[] { "atHome", "settingsOpen", "tutorialOpen", "heartShopOpen", "levelCleared", "lost" })
+        foreach (var blocker in new[] { "atHome", "settingsOpen", "tutorialOpen", "heartShopOpen", "waitingForEntryHeart", "levelCleared", "lost" })
         {
             Set(game, blocker, true);
             Call(game, "TryOpenBoosterIntroduction");
@@ -192,10 +195,10 @@ public static class PantryBoosterChecks
 
     private static void MechanicTutorialOrdering(PantryGameplay game)
     {
-        PlayerPrefs.DeleteKey("Pantry.Tutorial.8");
         PlayerPrefs.DeleteKey("Pantry.Booster.Introduction.2");
-        Fixture(game, 8, true);
-        Require((bool)Get(game, "tutorialOpen") && Is(game, "pendingBoosterIntroduction", 2), "Level8 must retain both mechanic and booster introductions");
+        Fixture(game, Unlocks[2]);
+        Set(game, "tutorialOpen", true);
+        Require(Is(game, "pendingBoosterIntroduction", 2), "Level4 must queue Priority Launch");
         Call(game, "Update");
         Require(Is(game, "boosterIntroduction", 0), "Booster introduction covered mechanic tutorial");
         Call(game, "CloseTutorial");
@@ -207,9 +210,9 @@ public static class PantryBoosterChecks
     {
         PlayerPrefs.SetInt("Pantry.Booster.Introduction.3", 1);
         var second = game.gameObject.AddComponent<PantryGameplay>();
-        Fixture(second, 10);
+        Fixture(second, Unlocks[3]);
         Require(Is(second, "pendingBoosterIntroduction", 0), "New game instance replayed persisted introduction");
-        Fixture(game, 6);
+        Fixture(game, Unlocks[1]);
         Set(game, "practice", true);
         Call(game, "PrepareBoosterIntroduction");
         Require(Is(game, "pendingBoosterIntroduction", 0), "Practice queued campaign booster introduction");

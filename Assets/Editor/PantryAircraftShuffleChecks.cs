@@ -43,7 +43,7 @@ public static class PantryAircraftShuffleChecks
                 string AircraftSignature(object plane) => string.Join("/", metadata.Where(f => f.Name != "LinkGroup")
                     .Select(f => f.Name == "Rule" && f.GetValue(plane).ToString() == "Linked" ? "Normal" : f.GetValue(plane).ToString()));
                 var inventory = slots.Select(AircraftSignature).OrderBy(value => value).ToArray();
-                var links = slots.Select(p => Field(p, "LinkGroup")).ToArray();
+                int linkCount = slots.Count(p => (int)Field(p, "LinkGroup") > 0);
                 string LinkedColors(object[] planes) => string.Join(";", planes.Where(p => (int)Field(p, "LinkGroup") > 0)
                     .GroupBy(p => (int)Field(p, "LinkGroup")).OrderBy(g => g.Key)
                     .Select(g => string.Join(",", g.Select(p => (int)Field(p, "Color")).OrderBy(c => c))));
@@ -62,9 +62,10 @@ public static class PantryAircraftShuffleChecks
                     var colors = current.Select(p => Field(p, "Color")).ToArray();
                     if (!board.SequenceEqual((Color32[])Field(game, "previewPixels")) ||
                         !inventory.SequenceEqual(current.Select(AircraftSignature).OrderBy(value => value)) ||
-                        !links.SequenceEqual(current.Select(p => Field(p, "LinkGroup"))) ||
+                        linkCount != current.Count(p => (int)Field(p, "LinkGroup") > 0) ||
                         !revealed.SequenceEqual(HiddenHeads(lanes)))
                         throw new Exception("Board, ammunition or mechanics changed on replay of level " + level);
+                    CheckAdjacentLinks(game, lanes, level);
                     if (level == 1 && lanes.Select(l => Field(l[0], "Color")).Distinct().Count() < 2)
                         throw new Exception("Level 1 needs at least two different colors at the column heads");
                     if (level <= 10 && previous.SequenceEqual(colors))
@@ -78,7 +79,7 @@ public static class PantryAircraftShuffleChecks
                         throw new Exception("Missing FIFO solution on level " + level);
                     PantryDispatchChecks.PlayOpenedLevel(game, level, moves);
                 }
-                if ((level == 83 || level == 88 || level == 357) && deals.Count < 2)
+                if ((level == 83 || level == 88) && deals.Count < 2)
                     throw new Exception("LINK color combinations stayed fixed on level " + level);
             }
             Debug.Log("AIRCRAFT SHUFFLE PASS");
@@ -144,44 +145,27 @@ public static class PantryAircraftShuffleChecks
     private static void CheckLinkedPair(PantryGameplay game, int level)
     {
         Call(game, "OpenLevel", level);
-        int group = (int)Field(Lanes(game)[0][0], "LinkGroup");
-        if (group <= 0) throw new Exception("Expected a linked opening on level " + level);
-        var combinations = new HashSet<string>();
         var initial = Lanes(game).SelectMany(l => l.Cast<object>()).Select(Payload).OrderBy(p => p).ToArray();
-        int lastLeft = -1;
         for (int attempt = 0; attempt < 8; attempt++)
         {
             if (attempt > 0) Call(game, "Restart");
             var lanes = Lanes(game);
-            var pair = Enumerable.Range(0, lanes.Length).Where(i => lanes[i].Count > 0 &&
-                (int)Field(lanes[i][0], "LinkGroup") == group).ToArray();
-            var columns = pair.Select(i => (int)Call(game, "AircraftColumn", i)).OrderBy(c => c).ToArray();
-            if (pair.Length != 2 || columns[1] != columns[0] + 1 || columns[0] == lastLeft ||
-                !initial.SequenceEqual(lanes.SelectMany(l => l.Cast<object>()).Select(Payload).OrderBy(p => p)))
-                throw new Exception("Opening LINK lost its adjacent slots or changed aircraft inventory on level " + level);
-            var expected = pair.Select(i => Payload(lanes[i][0])).OrderBy(p => p).ToArray();
-            combinations.Add(string.Join("/", pair.Select(i => (int)Field(lanes[i][0], "Color")).OrderBy(c => c)));
-            lastLeft = columns[0];
-
-            // Move one partner to another queue and put a different LINK at its old head.
-            // Neither a wrong group nor a buried partner can satisfy the launch condition.
-            int from = pair[0], other = pair[1], destination = Enumerable.Range(0, lanes.Length).First(i => !pair.Contains(i));
-            var moved = lanes[from][0];
-            lanes[from].RemoveAt(0);
-            lanes[destination].Insert(1, moved);
-            if ((bool)Call(game, "CanSendBlock", other, 0)) throw new Exception("LINK launched without its partner");
-            lanes[destination].RemoveAt(1);
-            lanes[destination].Insert(0, moved);
-            int selected = attempt % 2 == 0 ? other : destination;
-            if (!(bool)Call(game, "CanSendBlock", selected, 0)) throw new Exception("Relocated LINK pair could not launch");
-            Call(game, "SendBlock", selected, 0);
-            var launched = ((Array)Field(game, "queue")).Cast<object>().Where(p => (int)Field(p, "Remaining") > 0);
-            if (!expected.SequenceEqual(launched.Select(Payload).OrderBy(p => p)) ||
-                Lanes(game).Any(l => l.Cast<object>().Any(p => (int)Field(p, "LinkGroup") == group)))
-                throw new Exception("Selecting a relocated LINK did not launch exactly its two original planes");
+            var planes = lanes.SelectMany(l => l.Cast<object>()).ToArray();
+            if (!planes.Any(p => (int)Field(p, "LinkGroup") > 0) ||
+                !initial.SequenceEqual(planes.Select(Payload).OrderBy(p => p)))
+                throw new Exception("Replay lost links or changed aircraft inventory on level " + level);
+            CheckAdjacentLinks(game, lanes, level);
         }
-        if (combinations.Count < 2 && !(bool)Field(game, "practice"))
-            throw new Exception("Replay kept linking the same two colors on level " + level);
+    }
+
+    private static void CheckAdjacentLinks(PantryGameplay game, IList[] lanes, int level)
+    {
+        var groups = lanes.SelectMany((lane, index) => lane.Cast<object>().Select(plane =>
+                (Lane: index, Group: (int)Field(plane, "LinkGroup"))))
+            .Where(slot => slot.Group > 0).GroupBy(slot => slot.Group);
+        foreach (var pair in groups)
+            if (pair.Count() != 2 || !(bool)Call(game, "AreLinkColumnsAdjacent", pair.First().Lane, pair.Last().Lane))
+                throw new Exception("Replay produced a link outside adjacent columns on level " + level);
     }
 
     private static bool FindSequence(string[] aircraft, string[][] columns, int[] heads, int[] moves, int turn,

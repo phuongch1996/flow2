@@ -13,7 +13,7 @@ public sealed class PantrySubmitBuildChecks : IPostBuildPlayerScriptDLLs
 {
     private static readonly string[] TestMembers =
     {
-        "showHomeTestTools", "homeTestToolsOpen", "DrawHomeTestTools", "DrawTestToolsPanel",
+        "showHomeTestTools", "homeTestToolsOpen", "DrawHomeTestTools", "DrawTestToolsPanel", "AutoWinTestLevel",
         "levelPickerOpen", "levelEntry", "levelEntryInvalid", "DrawLevelPicker", "DrawLevelEntry",
         "DrawLevelRange", "SelectHomeMode", "get_HomeLevelLimit", "get_HomeInputStyle",
         "DrawClearDataConfirmation", "ClearLocalData", "clearDataConfirmationOpen", "clearingLocalData",

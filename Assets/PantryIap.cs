@@ -12,6 +12,7 @@ internal sealed class PantryIap : MonoBehaviour
 {
     internal const string NoAdsId = "com.vik.orbithunt.no_ads";
     internal const string Gold1000Id = "com.vik.orbithunt.gold_1000";
+    internal const string OrbitPassId = "com.vik.orbithunt.orbit_pass";
     internal static PantryIap Instance { get; private set; }
     internal static bool NoAds => PantryIapLedger.NoAds;
     internal static bool StoreBusy => Instance != null &&
@@ -29,7 +30,9 @@ internal sealed class PantryIap : MonoBehaviour
     internal bool Busy => connecting || fetchingProducts || fetchingPurchases || purchasing || restoring;
     internal bool Ready => connected && products.Count > 0 && purchasesReady && validationReady;
     internal bool CanRetry => Supported && validationReady && !Busy &&
-        (!Ready || products.Count < 2 || recoveryNeeded);
+        (!Ready || !products.ContainsKey(NoAdsId) || !products.ContainsKey(Gold1000Id) || recoveryNeeded);
+    internal bool CanRetryProduct(string id) => Supported && validationReady && !Busy &&
+        (!Ready || !products.ContainsKey(id) || recoveryNeeded);
     internal string Message { get; private set; } = "Connecting to store...";
     private static bool Supported => Application.isEditor || Application.isMobilePlatform;
 
@@ -91,8 +94,12 @@ internal sealed class PantryIap : MonoBehaviour
         }
     }
 
+    internal static bool SupportsProduct(string id) => id == NoAdsId || id == Gold1000Id || id == OrbitPassId;
+
     internal bool CanBuy(string id) => Ready && !Busy && confirming.Count == 0 && !deferred.Contains(id) &&
-        !(id == NoAdsId && NoAds) && products.TryGetValue(id, out var product) && product.availableToPurchase;
+        !(id == NoAdsId && NoAds) && !(id == OrbitPassId && (PantryIapLedger.OrbitPassCredits > 0 ||
+            PantryIapLedger.OwnsOrbitPass(PantryIapLedger.OrbitPassSeason(DateTime.UtcNow)))) &&
+        products.TryGetValue(id, out var product) && product.availableToPurchase;
 
     internal string PriceLabel(string id)
     {
@@ -168,7 +175,8 @@ internal sealed class PantryIap : MonoBehaviour
         store.FetchProductsWithNoRetries(new List<ProductDefinition>
         {
             new ProductDefinition(NoAdsId, ProductType.NonConsumable),
-            new ProductDefinition(Gold1000Id, ProductType.Consumable)
+            new ProductDefinition(Gold1000Id, ProductType.Consumable),
+            new ProductDefinition(OrbitPassId, ProductType.Consumable)
         });
     }
 
@@ -177,7 +185,7 @@ internal sealed class PantryIap : MonoBehaviour
         fetchingProducts = false;
         products.Clear();
         foreach (var product in fetched)
-            if ((product.definition.id == NoAdsId || product.definition.id == Gold1000Id) && product.availableToPurchase)
+            if (SupportsProduct(product.definition.id) && product.availableToPurchase)
                 products[product.definition.id] = product;
         if (products.Count == 0)
         {
@@ -263,7 +271,7 @@ internal sealed class PantryIap : MonoBehaviour
             RememberDeferred(order);
         foreach (var order in orders.ConfirmedOrders)
         {
-            // Consumed gold must never be re-granted during restore.
+            // Confirmed consumables were fulfilled before confirmation.
             if (!Contains(order, NoAdsId)) continue;
             if (Validate(order, out _)) owned = true;
             else valid = false;
@@ -306,9 +314,16 @@ internal sealed class PantryIap : MonoBehaviour
         try
         {
             bool granted = PantryIapLedger.Grant(item.Product.definition.id, order.Info.TransactionID, item.Quantity);
+            if (granted && item.Product.definition.id == Gold1000Id)
+                PantryGameplay.NotifyGoldGranted(1000);
             deferred.Remove(item.Product.definition.id);
-            Message = item.Product.definition.id == NoAdsId ? "No Ads unlocked." :
-                granted ? "1,000 gold added!" : "Purchase already delivered.";
+            Message = item.Product.definition.id switch
+            {
+                NoAdsId => "No Ads unlocked.",
+                OrbitPassId when granted => "Orbit Pass purchased.",
+                Gold1000Id when granted => "1,000 gold added!",
+                _ => "Purchase already delivered."
+            };
             if (confirming.Add(order.Info.TransactionID))
                 store.ConfirmPurchase(order);
             FinishOrder(order);
@@ -333,7 +348,7 @@ internal sealed class PantryIap : MonoBehaviour
                 string.IsNullOrWhiteSpace(order.Info?.TransactionID)) return false;
             item = items[0];
             string id = item.Product.definition.id;
-            if (id != NoAdsId && id != Gold1000Id) return false;
+            if (!SupportsProduct(id)) return false;
 #if UNITY_EDITOR
             return true; // Unity's Editor Fake Store only; excluded from device builds.
 #elif UNITY_ANDROID

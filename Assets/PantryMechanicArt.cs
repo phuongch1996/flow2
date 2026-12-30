@@ -147,8 +147,8 @@ public sealed partial class PantryGameplay
 
     private bool ShouldDrawLinkConnection(int lane, int row, int other, int index)
     {
-        if (!LinkMechanicActive || pending == null || (lane == other && (!NativeFullFrameLinks || row == index)) || lane < 0 || other < 0 ||
-            lane >= pending.Length || other >= pending.Length || row < 0 || index < 0 ||
+        if (!LinkMechanicActive || pending == null || lane < 0 || other < 0 ||
+            lane >= pending.Length || other >= pending.Length || !AreLinkColumnsAdjacent(lane, other) || row < 0 || index < 0 ||
             row >= MaxVisibleLaneRows || index >= MaxVisibleLaneRows ||
             row >= pending[lane].Count || index >= pending[other].Count) return false;
         var first = pending[lane][row];
@@ -163,7 +163,7 @@ public sealed partial class PantryGameplay
         return members == 2;
     }
 
-    private void DrawLaneConnections(float rowHeight)
+    private void DrawLaneConnections(Rect laneArea, float rowHeight)
     {
         if (Event.current.type != EventType.Repaint) return;
         for (var lane = 0; lane < pending.Length; lane++)
@@ -171,7 +171,8 @@ public sealed partial class PantryGameplay
         {
             var block = pending[lane][row];
             if ((!LinkMechanicActive || block.LinkGroup == 0) && block.SwapGroup == 0) continue;
-            var from = PendingAircraftBounds(lane, row, rowHeight).center;
+            var from = laneArea.position + PendingAircraftBounds(lane, row, rowHeight).center;
+            if (!laneArea.Contains(from)) continue;
             for (var other = lane; other < pending.Length; other++)
             for (var index = other == lane ? row + 1 : 0; index < Mathf.Min(pending[other].Count, MaxVisibleLaneRows); index++)
             {
@@ -179,7 +180,8 @@ public sealed partial class PantryGameplay
                 var linked = ShouldDrawLinkConnection(lane, row, other, index);
                 var swaps = block.SwapGroup != 0 && block.SwapGroup == partner.SwapGroup;
                 if (!linked && !swaps) continue;
-                var to = PendingAircraftBounds(other, index, rowHeight).center;
+                var to = laneArea.position + PendingAircraftBounds(other, index, rowHeight).center;
+                if (!laneArea.Contains(to)) continue;
                 var middle = (from + to) * .5f;
                 if (linked)
                 {
@@ -188,9 +190,10 @@ public sealed partial class PantryGameplay
                     if (fromTexture == null || toTexture == null) continue;
                     var previous = GUI.matrix;
                     var delta = to - from;
-                    GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, middle);
+                    GUI.matrix = HomeItemRotation(previous, middle, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
                     float half = delta.magnitude * .5f;
-                    var segment = new Rect(middle.x - half, middle.y + rowHeight * .12f, half, rowHeight * .15f);
+                    float thickness = rowHeight * .15f;
+                    var segment = new Rect(middle.x - half, middle.y - thickness * .5f, half, thickness);
                     GUI.DrawTextureWithTexCoords(segment, fromTexture, new Rect(0, 0, .5f, 1));
                     segment.x = middle.x;
                     GUI.DrawTextureWithTexCoords(segment, toTexture, new Rect(.5f, 0, .5f, 1));

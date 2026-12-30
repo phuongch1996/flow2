@@ -2,7 +2,7 @@
 
 Cập nhật ngày 12/12/2026. Project dùng Unity `6000.3.30f1` và Unity IAP `5.6.2`.
 
-Code đã khai báo hai sản phẩm dưới đây. **Chưa xác minh trạng thái hiện tại của sản phẩm trên Google Play Console và App Store Connect; cần tạo hoặc đối chiếu cấu hình trước khi kiểm thử thanh toán trên thiết bị.** Tài liệu này không xác nhận đã kiểm thử sandbox hay đã phát hành IAP. Thông tin có thể sao chép vào App Store Connect và các mục còn phải hoàn tất nằm trong [AppStore-IAP-Checklist.md](AppStore-IAP-Checklist.md).
+Đối chiếu danh mục và trạng thái bên dưới trên Google Play Console và App Store Connect trước khi kiểm thử thanh toán trên thiết bị. Thông tin khai báo iOS nằm trong [AppStore-IAP-Checklist.md](AppStore-IAP-Checklist.md).
 
 ## Danh mục cần tạo trên cả hai store
 
@@ -12,14 +12,15 @@ Android package name và iOS bundle ID: **`com.vik.orbithunt`**.
 | --- | --- | --- | --- |
 | No Ads | `com.vik.orbithunt.no_ads` | Non-consumable | Tắt quảng cáo tự động: banner/collapsible, interstitial, app-open, MREC và native. Video nhận thưởng vẫn do người chơi chủ động chọn. |
 | 1,000 Gold | `com.vik.orbithunt.gold_1000` | Consumable | Cộng 1.000 Gold cho mỗi giao dịch hợp lệ, có thể mua lại. |
+| Orbit Pass Premium | `com.vik.orbithunt.orbit_pass` | Consumable | Mở tuyến Premium và Bonus Bank cho một mùa Orbit Pass. |
 
-Giữ nguyên chính tả và chữ hoa/thường của ID. Trên Google Play, tạo hai one-time products; code xử lý No Ads là non-consumable và Gold là consumable. **Không bật multi-quantity**: mỗi giao dịch hiện chỉ hỗ trợ một đơn vị của một sản phẩm.
+Trên Google Play, tạo các sản phẩm theo loại one-time product với tùy chọn Buy. Game xử lý No Ads là non-consumable, Gold và Orbit Pass Premium là consumable. Mỗi giao dịch hỗ trợ một đơn vị sản phẩm. [Cấu hình one-time products trên Google Play](https://support.google.com/googleplay/android-developer/answer/16430488?hl=en)
 
-Chọn giá, quốc gia bán, tên và mô tả trong từng store. Code không đặt giá tiền; shop hiển thị giá theo tiền tệ do store trả về. Không cần tạo subscription hay Battle Pass cho phần tích hợp này.
+Đặt giá Orbit Pass Premium ở thị trường Mỹ là **9,99 USD**, ngang với giá Food Pass niêm yết trên App Store Mỹ. Màn mua hiển thị giá bản địa do cửa hàng trả về. [Food Hunt trên App Store Mỹ](https://apps.apple.com/us/app/food-hunt-pixel-puzzle/id6769314786) · [Đặt giá IAP trên App Store Connect](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase)
 
 ## Android
 
-1. Mở ứng dụng `com.vik.orbithunt` trên Play Console, tạo hai sản phẩm ở bảng trên, đặt giá và bật trạng thái bán cho thị trường kiểm thử.
+1. Mở ứng dụng `com.vik.orbithunt` trên Play Console, tạo các sản phẩm ở bảng trên, đặt giá và bật trạng thái bán cho thị trường kiểm thử.
 2. Lấy **RSA public licensing key dạng Base64** của đúng ứng dụng trong **Monetization setup**. Vị trí này được mô tả trong [hướng dẫn license key của Unity](https://docs.unity.com/en-us/iap/add-a-google-license-key-to-your-project).
 3. Điền chuỗi đó vào `Assets/Resources/PantryIapSettings.json`:
 
@@ -34,7 +35,7 @@ Chọn giá, quốc gia bán, tên và mô tả trong từng store. Code không 
 
 ## iOS
 
-1. Mở ứng dụng có bundle ID `com.vik.orbithunt` trong App Store Connect. Tạo No Ads kiểu **Non-Consumable** và 1,000 Gold kiểu **Consumable**, dùng đúng ID trong bảng.
+1. Mở ứng dụng có bundle ID `com.vik.orbithunt` trong App Store Connect. Tạo No Ads kiểu **Non-Consumable**, 1,000 Gold và Orbit Pass Premium kiểu **Consumable**, dùng đúng ID trong bảng.
 2. Hoàn tất thông tin sản phẩm, giá, thị trường và các mục tài khoản còn thiếu. Paid Apps Agreement phải có hiệu lực để mua hàng hoạt động trong môi trường review. Xem [hướng dẫn chuẩn bị IAP cho sandbox/review của Apple](https://developer.apple.com/help/app-review/before-submitting-for-review/configure-in-app-purchases).
 3. Giữ deployment target **iOS 15.0 trở lên** và **StoreKit 2**. Game không chấp nhận StoreKit 1; không cần điền Google Play public key cho bản iOS.
 4. Kiểm thử trên thiết bị bằng Sandbox Apple Account hoặc bản TestFlight phù hợp. Xem [tổng quan sandbox của Apple](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/overview-of-testing-in-sandbox/) và [cách tạo Sandbox Apple Account](https://developer.apple.com/help/app-store-connect/test-in-app-purchases/create-a-sandbox-apple-account).
@@ -44,6 +45,7 @@ Chọn giá, quốc gia bán, tên và mô tả trong từng store. Code không 
 - Shop có giá từ store, trạng thái Owned, nút Restore dưới hai gói IAP và nút thử kết nối lại. Settings cũng có Restore Purchases để dùng trước khi Home/shop mở ở level 6.
 - Chỉ cấp hàng sau khi giao dịch hợp lệ. Android kiểm tra chữ ký receipt bằng public key và kiểm tra thông tin ứng dụng/sản phẩm/giao dịch. iOS dùng giao dịch được StoreKit 2 xác minh. Unity mô tả hai cơ chế và giới hạn của xác minh cục bộ trong [Receipt validation](https://docs.unity.com/en-us/iap/receipt-validation).
 - Lịch sử giao dịch đã cấp hàng và Gold được lưu cục bộ trước khi xác nhận với store. Một callback giao dịch bị gửi lại không được cộng Gold lần thứ hai trên cùng dữ liệu lưu.
+- Orbit Pass mở sau khi thắng Level 24. Giao dịch Premium hợp lệ cấp một lượt kích hoạt được lưu cục bộ trước khi xác nhận với store. Lượt mua áp dụng cho mùa đang mở khi game kích hoạt. Nếu mùa đó đã có Premium, lượt mua sẽ chờ đến mùa kế tiếp. Clear Data giữ lượt mua, quyền Premium và tiến trình của mùa đã mua.
 - Restore khôi phục No Ads và tiếp tục xử lý giao dịch chưa hoàn tất. Nó **không khôi phục số dư Gold đã tiêu thụ, không đồng bộ Gold giữa các thiết bị**. Clear Data giữ quyền No Ads và lịch sử giao dịch, nhưng xóa Gold và tiến trình chơi.
 - Khi mua hoặc restore, quảng cáo bị chặn để không che màn hình thanh toán. No Ads chỉ được cập nhật theo kết quả lấy quyền sở hữu thành công; lỗi mạng không tự xóa quyền đang lưu.
 - Công cụ Test, Levels (chọn Campaign/Practice, nhập level/Go), Clear Data và bảng debug Mechanics/Numbers/Try rules chỉ được biên dịch trong Unity Editor. Tất cả player build Android/iOS, bao gồm TestFlight và Development Build trên thiết bị, đều loại bỏ các nút, popup và handler này. Settings tại Home tự thu gọn hàng Levels; Restore Purchases vẫn có trước khi Home mở ở level 6.

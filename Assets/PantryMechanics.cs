@@ -253,7 +253,7 @@ public sealed partial class PantryGameplay
         if (selected.LinkGroup != 0)
         {
             if ((index != 0 && !cherryPick) || !HasTwoOpenBays()) return false;
-            if (!FindSelectableLinkedPartner(lane, selected, out var linkedLane, out var linkedRow, cherryPick, index)) return false;
+            if (!FindSelectableLinkedPartner(lane, selected, out var linkedLane, out var linkedRow, cherryPick)) return false;
             return LinkedMemberReady(lane, index) && LinkedMemberReady(linkedLane, linkedRow);
         }
         switch (pending[lane][index].Rule)
@@ -306,7 +306,7 @@ public sealed partial class PantryGameplay
     {
         for (int other = 0; other < pending.Length; other++)
         {
-            if (other == lane) continue;
+            if (!AreLinkColumnsAdjacent(lane, other)) continue;
             int row = rows == null ? 0 : rows[other];
             if (row < pending[other].Count && plane.IsLinkedTo(pending[other][row]))
                 return other;
@@ -314,18 +314,15 @@ public sealed partial class PantryGameplay
         return Empty;
     }
 
-    private bool NativeFullFrameLinks => IsReferenceBoard && PantryFullFrameLevels.HasNativeMechanics(level);
-
-    private bool FindSelectableLinkedPartner(int lane, AntBlock plane, out int partnerLane, out int partnerRow, bool pickWaitingRows = false, int selectedRow = 0)
+    private bool FindSelectableLinkedPartner(int lane, AntBlock plane, out int partnerLane, out int partnerRow, bool pickWaitingRows = false)
     {
         var cherryPick = pickWaitingRows || booster == Booster.CherryPick;
         for (var other = 0; other < pending.Length; other++)
         {
-            if (other == lane && !NativeFullFrameLinks) continue;
-            var rows = cherryPick ? PantryLevelCatalog.BlockRows : other == lane ? 2 : 1;
+            if (!AreLinkColumnsAdjacent(lane, other)) continue;
+            var rows = cherryPick ? PantryLevelCatalog.BlockRows : 1;
             for (var row = 0; row < rows && row < pending[other].Count; row++)
             {
-                if (other == lane && row == selectedRow) continue;
                 if (plane.IsLinkedTo(pending[other][row]))
                 {
                     partnerLane = other;
@@ -377,20 +374,12 @@ public sealed partial class PantryGameplay
             return;
         }
         int partnerLane = Empty, partnerRow = Empty;
-        if (block.LinkGroup != 0 && !FindSelectableLinkedPartner(lane, block, out partnerLane, out partnerRow, false, index)) return;
+        if (block.LinkGroup != 0 && !FindSelectableLinkedPartner(lane, block, out partnerLane, out partnerRow)) return;
         var queueOrigin = PendingAircraftPosition(lane, index);
         var partner = partnerLane == Empty ? default : pending[partnerLane][partnerRow];
         var partnerOrigin = partnerLane == Empty ? default : PendingAircraftPosition(partnerLane, partnerRow);
-        if (partnerLane == lane)
-        {
-            RemovePendingAircraft(lane, Math.Max(index, partnerRow));
-            RemovePendingAircraft(lane, Math.Min(index, partnerRow));
-        }
-        else
-        {
-            RemovePendingAircraft(lane, index);
-            if (partnerLane != Empty) RemovePendingAircraft(partnerLane, partnerRow);
-        }
+        RemovePendingAircraft(lane, index);
+        if (partnerLane != Empty) RemovePendingAircraft(partnerLane, partnerRow);
         ClearSwapPartner(block.SwapGroup);
         var collectorOpened = false;
         if (partnerLane != Empty)

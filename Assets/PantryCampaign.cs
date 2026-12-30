@@ -215,7 +215,8 @@ public sealed partial class PantryGameplay
         }
         ApplyReferenceHiddenBoxes();
         ApplyReferenceHiddenPixels();
-        ApplyReferenceLinkedPairs();
+        if (AuthoredLinkSwaps(level) != null)
+            ApplyReferenceLinkedPairs();
         ApplyReferencePipeBoxes();
         ApplyReferenceFrozenBoxes();
         ApplyReferenceLocks();
@@ -957,6 +958,11 @@ public sealed partial class PantryGameplay
         if (row.Length != 2 || !int.TryParse(row[0], out var id) || id != level)
             throw new InvalidDataException("Invalid linked-pair data for level " + level);
         var pairs = row[1].Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+        if (AuthoredLinkSwaps(level) == null)
+        {
+            AttachDealtLinks(pairs.Length);
+            return;
+        }
         for (var group = 0; group < pairs.Length; group++)
         {
             var pair = pairs[group].Split(',');

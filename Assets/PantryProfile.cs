@@ -4,9 +4,9 @@ public sealed partial class PantryGameplay
 {
     private const string ProfileNameKey = "Pantry.Profile.Name";
     private const string ProfileAvatarKey = "Pantry.Profile.Avatar";
-    private const string DefaultProfileName = "Yume";
     private const string ProfileNameControl = "ProfileDisplayName";
     private const int ProfileNameLimit = 20;
+    private const int GeneratedPilotIdLength = 7;
 
     // The saved avatar is a zero-based slot in this order.
     private static readonly string[] ProfileAvatars = { "Yellow", "Pink", "Blue", "Green", "Orange", "Purple", "Indigo", "Red" };
@@ -15,6 +15,49 @@ public sealed partial class PantryGameplay
     private static Texture2D profilePencil;
     private static int SavedProfileAvatar =>
         Mathf.Clamp(PlayerPrefs.GetInt(ProfileAvatarKey, 0), 0, ProfileAvatars.Length - 1);
+    private static string SavedProfileName => PlayerPrefs.GetString(ProfileNameKey);
+
+    private static void InitializeProfileName()
+    {
+        var saved = SavedProfileName;
+        if (!string.IsNullOrWhiteSpace(saved))
+        {
+            // Existing generated names used twelve random characters. Keep custom
+            // names intact while shortening those legacy pilot labels by five.
+            var prefix = "Pilot-";
+            if (saved.StartsWith(prefix, System.StringComparison.Ordinal) &&
+                saved.Length > prefix.Length + GeneratedPilotIdLength)
+            {
+                PlayerPrefs.SetString(ProfileNameKey, saved.Substring(0, prefix.Length + GeneratedPilotIdLength));
+                PlayerPrefs.Save();
+            }
+            InitializeProfileAvatar(saved);
+            return;
+        }
+
+        var pilotId = System.Guid.NewGuid().ToString("N").Substring(0, GeneratedPilotIdLength).ToUpperInvariant();
+        var generatedName = "Pilot-" + pilotId;
+        PlayerPrefs.SetString(ProfileNameKey, generatedName);
+        InitializeProfileAvatar(generatedName);
+        PlayerPrefs.Save();
+    }
+
+    private static void InitializeProfileAvatar(string seed)
+    {
+        if (PlayerPrefs.HasKey(ProfileAvatarKey))
+            return;
+
+        unchecked
+        {
+            uint hash = 2166136261u;
+            foreach (var character in seed)
+            {
+                hash ^= character;
+                hash *= 16777619u;
+            }
+            PlayerPrefs.SetInt(ProfileAvatarKey, (int)(hash % (uint)ProfileAvatars.Length));
+        }
+    }
 
     private bool profileOpen;
     private bool editingProfile;
@@ -28,7 +71,7 @@ public sealed partial class PantryGameplay
 
     private void OpenPlayerInfo()
     {
-        profileNameDraft = PlayerPrefs.GetString(ProfileNameKey, DefaultProfileName);
+        profileNameDraft = SavedProfileName;
         profileAvatarDraft = SavedProfileAvatar;
         profileOpen = true;
     }
@@ -93,7 +136,7 @@ public sealed partial class PantryGameplay
         profileNameStyle.fontSize = 32;
         var textWidth = profileNameStyle.CalcSize(new GUIContent(name)).x;
         if (textWidth > nameField.width)
-            profileNameStyle.fontSize = Mathf.Max(18, Mathf.FloorToInt(32 * nameField.width / textWidth));
+            profileNameStyle.fontSize = Mathf.Max(9, Mathf.FloorToInt(32 * nameField.width / textWidth));
         if (profileKeyboard != null)
         {
             var cursor = profileKeyboard.canGetSelection ? profileKeyboard.selection.start : profileNameDraft.Length;

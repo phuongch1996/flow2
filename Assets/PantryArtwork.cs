@@ -7,7 +7,7 @@ public sealed partial class PantryGameplay
     private static readonly Color Cocoa = new Color32(101, 46, 13, 255);
     private static readonly Color CoolInk = new Color32(24, 54, 89, 255);
     private static Texture2D homeIconShadow;
-    private static Texture2D homeAircraftBadge;
+    private static Texture2D homeRoundBadge;
     private static Texture2D popupBanner;
     private static HomeIconArtwork homeTrophyArt;
     private static HomeIconArtwork homeAvatarArt;
@@ -627,11 +627,11 @@ public sealed partial class PantryGameplay
     private static Color SampleHomeArtwork(Texture2D source, Vector2 point) =>
         source.GetPixelBilinear(point.x / 400f, 1f - point.y / 704f);
 
-    private static void DrawHomeAircraftBadge(Rect bounds)
+    private static void DrawHomeRoundBadge(Rect bounds)
     {
         if (Event.current.type != EventType.Repaint)
             return;
-        if (homeAircraftBadge == null)
+        if (homeRoundBadge == null)
         {
             const int size = 128;
             var pixels = new Color32[size * size];
@@ -655,10 +655,10 @@ public sealed partial class PantryGameplay
                 color.a = Mathf.Clamp01((1f - radius) * size * .5f);
                 pixels[y * size + x] = color;
             }
-            homeAircraftBadge = MakeUiTexture("Home Aircraft Badge", size, size, pixels);
+            homeRoundBadge = MakeUiTexture("Home Round Badge", size, size, pixels);
         }
-        DrawArtShadow(bounds, homeAircraftBadge, ScaleMode.StretchToFill);
-        GUI.DrawTexture(bounds, homeAircraftBadge);
+        DrawArtShadow(bounds, homeRoundBadge, ScaleMode.StretchToFill);
+        GUI.DrawTexture(bounds, homeRoundBadge);
     }
 
     private void PaintHomeBackground(Rect artBounds)

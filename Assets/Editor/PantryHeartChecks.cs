@@ -36,7 +36,7 @@ public static class PantryHeartChecks
             FirstUnlockAndRestart(game);
             ChargesAndRecovery(game);
             ConfirmReplayAndHome(game);
-            Debug.Log("HEART_CHECK PASS: " + assertions + " assertions; free levels 1-5, heart recovery, and Replay/Home confirmations.");
+            Debug.Log("HEART_CHECK PASS: " + assertions + " assertions; free levels 1-10, heart recovery, and Replay/Home confirmations.");
         }
         catch (Exception error) { code = 1; Debug.LogError("HEART_CHECK FAIL: " + error); }
         finally
@@ -52,7 +52,7 @@ public static class PantryHeartChecks
     {
         PlayerPrefs.DeleteKey(Initialized);
         PlayerPrefs.SetInt("Pantry.Gold", 1000);
-        for (var level = 1; level <= 5; level++)
+        for (var level = 1; level <= 10; level++)
         {
             PlayerPrefs.SetInt(Campaign, level);
             PlayerPrefs.SetInt("Pantry.Hearts", 0);
@@ -85,7 +85,7 @@ public static class PantryHeartChecks
 
     private static void FirstUnlockAndRestart(PantryGameplay game)
     {
-        PlayerPrefs.SetInt(Campaign, 6);
+        PlayerPrefs.SetInt(Campaign, 11);
         PlayerPrefs.DeleteKey(Initialized);
         PlayerPrefs.SetInt("Pantry.Hearts", 0);
         PlayerPrefs.SetString("Pantry.HeartDue", "1");
@@ -133,11 +133,15 @@ public static class PantryHeartChecks
 
     private static void ConfirmReplayAndHome(PantryGameplay game)
     {
-        PlayerPrefs.SetInt(Campaign, 7);
+        PlayerPrefs.SetInt(Campaign, 12);
         PlayerPrefs.SetInt("Pantry.DailyUnlockSeen", 1);
         Set(game, "atHome", false);
         Set(game, "attemptActive", true);
         Call(game, "OpenSavedLevel");
+        Call(game, "RequestReturnHome");
+        Require((bool)Get(game, "atHome") && !(bool)Get(game, "AttemptExitOpen") && (int)Get(game, "hearts") == 5,
+            "Leaving before dispatch must open Home without confirmation or heart cost");
+        Call(game, "ResumeFromHome");
         var version = (int)Get(game, "resultVersion");
 
         Call(game, "RequestReplay");
@@ -148,15 +152,18 @@ public static class PantryHeartChecks
         Require(!(bool)Get(game, "AttemptExitOpen") && (int)Get(game, "hearts") == 5 &&
             (int)Get(game, "resultVersion") == version, "Cancel must keep the current attempt and its heart");
 
+        var lanes = (Array)Get(game, "pending");
+        var lane = Enumerable.Range(0, lanes.Length).First(i => (bool)Call(game, "CanSendBlock", i, 0));
+        Call(game, "SendBlock", lane, 0);
         Call(game, "RequestReturnHome");
         Require(Get(game, "pendingAttemptExit").ToString() == "Home" && (int)Get(game, "hearts") == 5,
-            "Home must still ask before charging a heart");
+            "Home must ask before charging a heart after a dispatch");
         Call(game, "CancelAttemptExit");
         Call(game, "RequestReplay");
         Call(game, "ConfirmAttemptExit");
         Call(game, "ConfirmAttemptExit");
         Require(!(bool)Get(game, "AttemptExitOpen") && !(bool)Get(game, "atHome") && (int)Get(game, "hearts") == 4 &&
-            (int)Get(game, "resultVersion") == version + 1 && (int)Get(game, "level") == 7,
+            (int)Get(game, "resultVersion") == version + 1 && (int)Get(game, "level") == 12,
             "Confirmed Replay must spend exactly one heart and restart the same level once");
 
         Set(game, "lost", true);

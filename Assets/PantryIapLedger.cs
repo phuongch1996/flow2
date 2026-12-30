@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json.Linq;
@@ -11,7 +12,10 @@ internal static class PantryIapLedger
 {
     internal const string NoAdsKey = "Pantry.IAP.NoAds";
     internal const string TransactionsKey = "Pantry.IAP.Transactions.v1";
+    internal const string OrbitPassStateKey = "Pantry.BattlePass.v1";
     private const string GoldKey = "Pantry.Gold";
+    private const string OrbitPassCreditsKey = "Pantry.IAP.OrbitPass.Credits";
+    private const string OrbitPassSeasonKey = "Pantry.IAP.OrbitPass.Season";
 
     [Serializable]
     private sealed class Transactions
@@ -20,10 +24,24 @@ internal static class PantryIapLedger
     }
 
     internal static bool NoAds => PlayerPrefs.GetInt(NoAdsKey, 0) == 1;
+    internal static int OrbitPassCredits => PlayerPrefs.GetInt(OrbitPassCreditsKey, 0);
+    internal static string OrbitPassSeason(DateTime utc) => utc.ToUniversalTime().ToString("yyyy-MM", CultureInfo.InvariantCulture);
+    internal static bool OwnsOrbitPass(string season) => season == PlayerPrefs.GetString(OrbitPassSeasonKey, "");
+
+    // The caller saves the entitlement, redeemed credit and season state together.
+    internal static bool ActivateOrbitPass(string season)
+    {
+        int credits = OrbitPassCredits;
+        if (credits <= 0 || string.CompareOrdinal(season, PlayerPrefs.GetString(OrbitPassSeasonKey, "")) <= 0)
+            return false;
+        PlayerPrefs.SetInt(OrbitPassCreditsKey, credits - 1);
+        PlayerPrefs.SetString(OrbitPassSeasonKey, season);
+        return true;
+    }
 
     internal static bool Grant(string productId, string transactionId, int quantity)
     {
-        if ((productId != PantryIap.NoAdsId && productId != PantryIap.Gold1000Id) ||
+        if (!PantryIap.SupportsProduct(productId) ||
             string.IsNullOrWhiteSpace(transactionId) || quantity != 1)
             throw new InvalidOperationException("Unsupported or incomplete IAP order.");
 
@@ -34,10 +52,12 @@ internal static class PantryIapLedger
         bool duplicate = ledger.fulfilled.Contains(key);
         if (productId == PantryIap.NoAdsId)
             PlayerPrefs.SetInt(NoAdsKey, 1);
-        else if (!duplicate)
-            PlayerPrefs.SetInt(GoldKey, checked(PlayerPrefs.GetInt(GoldKey, 0) + 1000));
         if (!duplicate)
         {
+            if (productId == PantryIap.Gold1000Id)
+                PlayerPrefs.SetInt(GoldKey, checked(PlayerPrefs.GetInt(GoldKey, 0) + 1000));
+            else if (productId == PantryIap.OrbitPassId)
+                PlayerPrefs.SetInt(OrbitPassCreditsKey, checked(OrbitPassCredits + 1));
             ledger.fulfilled.Add(key);
             PlayerPrefs.SetString(TransactionsKey, JsonUtility.ToJson(ledger));
         }
@@ -57,10 +77,17 @@ internal static class PantryIapLedger
         bool hasTransactions = PlayerPrefs.HasKey(TransactionsKey);
         string transactions = PlayerPrefs.GetString(TransactionsKey, "");
         bool owned = NoAds;
+        int credits = OrbitPassCredits;
+        string passSeason = PlayerPrefs.GetString(OrbitPassSeasonKey, "");
+        string seasonProgress = string.CompareOrdinal(passSeason, OrbitPassSeason(DateTime.UtcNow)) >= 0
+            ? PlayerPrefs.GetString(OrbitPassStateKey, "") : "";
         PlayerPrefs.DeleteAll();
         PlayerPrefs.SetInt(NoAdsKey, owned ? 1 : 0);
         if (hasTransactions)
             PlayerPrefs.SetString(TransactionsKey, transactions);
+        if (credits > 0) PlayerPrefs.SetInt(OrbitPassCreditsKey, credits);
+        if (passSeason.Length > 0) PlayerPrefs.SetString(OrbitPassSeasonKey, passSeason);
+        if (seasonProgress.Length > 0) PlayerPrefs.SetString(OrbitPassStateKey, seasonProgress);
         PlayerPrefs.Save();
     }
 

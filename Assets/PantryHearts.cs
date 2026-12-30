@@ -42,6 +42,12 @@ public sealed partial class PantryGameplay
         SaveEconomy();
     }
 
+    private void ExtendUnlimitedHearts(int minutes)
+    {
+        unlimitedHeartsUntil = Math.Max(HeartClock, unlimitedHeartsUntil) + minutes * 60L;
+        PlayerPrefs.SetString(UnlimitedHeartsKey, unlimitedHeartsUntil.ToString(CultureInfo.InvariantCulture));
+    }
+
     private void RefreshHearts(long now)
     {
         if (!HeartsUnlocked)
@@ -73,11 +79,19 @@ public sealed partial class PantryGameplay
         SaveHearts();
     }
 
+    private bool WouldSpendHeart => HeartsUnlocked && attemptActive && !attemptCharged &&
+        !levelCleared && unlimitedHeartsUntil <= HeartClock && hearts > 0;
+
     private void ChargeAttempt()
     {
         if (!HeartsUnlocked || !attemptActive || attemptCharged || levelCleared)
             return;
         attemptCharged = true;
+        SpendAttemptHeart();
+    }
+
+    private void SpendAttemptHeart()
+    {
         var now = HeartClock;
         RefreshHearts(now);
         if (unlimitedHeartsUntil > now)
@@ -131,7 +145,10 @@ public sealed partial class PantryGameplay
         heartShopOpen = true;
     }
 
-    private void DrawHeartCounter(Rect bounds, bool interactive)
+    private void DrawHeartCounter(Rect bounds, bool interactive) =>
+        DrawHeartCounterUntil(bounds, interactive, unlimitedHeartsUntil);
+
+    private void DrawHeartCounterUntil(Rect bounds, bool interactive, long displayUntil)
     {
         if (!HeartsUnlocked)
             return;
@@ -141,7 +158,7 @@ public sealed partial class PantryGameplay
         var plate = DrawCounterPlate(art, heartWidth);
         var heart = new Rect(art.x, art.y, heartWidth, art.height * .88f);
         PaintArt(heart, "heart", scaleMode: ScaleMode.ScaleToFit, shadow: true);
-        var unlimitedSeconds = unlimitedHeartsUntil - HeartClock;
+        var unlimitedSeconds = displayUntil - HeartClock;
         ArtText(new Rect(heart.x, heart.y, heart.width, heart.height * .92f),
             unlimitedSeconds > 0 ? "∞" : hearts.ToString(), 24,
             new Color32(255, 246, 188, 255), new Color32(116, 19, 14, 255));

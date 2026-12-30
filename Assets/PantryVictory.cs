@@ -11,11 +11,16 @@ public sealed partial class PantryGameplay
     private bool victoryPresentationStarted;
     private float victoryCoinStartedAt;
     private int victoryCoinAmount;
+    private (int Tier, int Cores) victoryPass;
+    private float victoryPassStartedAt;
 
     private void ResetVictoryPresentation()
     {
         victoryPresentationStarted = false;
         victoryCoinAmount = 0;
+        victoryPass = default;
+        victoryStreak = 0;
+        victoryPrize = -1;
     }
 
     private void BeginVictoryPresentation(float now)
@@ -23,6 +28,7 @@ public sealed partial class PantryGameplay
         if (victoryPresentationStarted)
             return;
         victoryPresentationStarted = true;
+        victoryPassStartedAt = now;
         StartVictoryCoinFlight(winRewardGranted ? (boostedWin ? WinAdMultiplier * WinGold : WinGold) : 0, now);
     }
 
@@ -82,11 +88,12 @@ public sealed partial class PantryGameplay
     private int VictoryDisplayedGold(float now) => Mathf.Max(0, Gold - victoryCoinAmount +
         victoryCoinAmount * VictoryCoinsArrived(now) / VictoryCoinCount);
 
-    private float VictoryPanelBottom(float now) => 560f;
+    private float VictoryPassInset => victoryPass.Tier > 0 ? 28f : 0f;
+    private float VictoryPanelBottom(float now) => 560f + VictoryPassInset;
 
     private bool TryShowDailyUnlockAfterVictory()
     {
-        if (!levelCleared || !HomeUnlocked || PlayerPrefs.GetInt(DailyUnlockSeenKey, 0) != 0 ||
+        if (!levelCleared || !DailyUnlockDue ||
             !victoryPresentationStarted || !VictoryButtonsReady(Time.unscaledTime))
             return false;
         OpenDailyUnlock();
@@ -108,7 +115,18 @@ public sealed partial class PantryGameplay
             DrawAircraftUnlock();
             return;
         }
-        var panel = Rect.MinMaxRect(33, 146, 367, VictoryPanelBottom(now));
+        if (ready && TryShowBattlePassUnlockAfterVictory())
+        {
+            DrawBattlePassUnlock();
+            return;
+        }
+        if (ready && StreakUnlockDue && !practice && !IsMechanicPreview && level == StreakUnlockLevel - 1)
+        {
+            DrawStreakUnlock();
+            return;
+        }
+        var inset = VictoryPassInset;
+        var panel = Rect.MinMaxRect(33, 146 - inset, 367, VictoryPanelBottom(now));
         DrawVictoryFireworks(now - victoryPopupAt);
         DrawRaisedPopup(panel, "Level Complete!", 31);
         if (VictoryNextButtonReady(now) && HomeUnlocked && PopupCloseButton(panel, "Back to Home"))
@@ -116,26 +134,30 @@ public sealed partial class PantryGameplay
             ReturnHome();
             return;
         }
-        ArtText(new Rect(84, 195, 232, 31), "Level " + level, 23, Cocoa);
-        var picture = new Rect(115, 234, 170, 170);
+        ArtText(new Rect(84, 195 - inset, 232, 31), "Level " + level, 23, Cocoa);
+        var picture = new Rect(115, 234 - inset, 170, 170);
         DrawBoardFrame(picture, shadow: true);
         DrawBoardPreview(picture);
-        var goldBounds = new Rect(275, headerTop + 2, 110, 40);
+        if (victoryStreak > 0)
+            DrawVictoryStreak(picture, VictoryNextButtonReady(now));
+        if (victoryPass.Tier > 0)
+            DrawVictoryBattlePassProgress(now);
+        var goldBounds = GoldCounterBounds(headerTop);
         DrawGold(goldBounds, VictoryDisplayedGold(now));
 
         if (!ready)
         {
             if (now < victoryCoinStartedAt + VictoryCoinHold)
             {
-                PaintCoin(new Rect(151, 433, 48, 44), pile: true);
-                ArtText(new Rect(204, 433, 56, 44), victoryCoinAmount.ToString(), 28, Color.white, Cocoa);
+                PaintCoin(new Rect(151, 433 + inset, 48, 44), pile: true);
+                ArtText(new Rect(204, 433 + inset, 56, 44), victoryCoinAmount.ToString(), 28, Color.white, Cocoa);
             }
-            DrawVictoryFlyingCoins(now, new Vector2(175, 455), new Vector2(goldBounds.x + 20, goldBounds.y + 20));
+            DrawVictoryFlyingCoins(now, new Vector2(175, 455 + inset), new Vector2(goldBounds.x + 20, goldBounds.y + 20));
             return;
         }
 
         var showRewardAd = winRewardGranted && !boostedWin;
-        if (showRewardAd && DrawVictoryButton(new Rect(117, 426, 166, 50.6f), "play", "Watch an ad to triple coins",
+        if (showRewardAd && DrawVictoryButton(new Rect(117, 426 + inset, 166, 50.6f), "play", "Watch an ad to triple coins",
                 $"▶ ×{WinAdMultiplier} Coins", 0, now, fontSize: 22))
         {
             var version = resultVersion;
@@ -145,9 +167,9 @@ public sealed partial class PantryGameplay
                 return;
         }
         if (showRewardAd && rewardUnavailable)
-            ArtText(new Rect(85, 477, 230, 16), "Reward ad unavailable", 14, Color.white, Cocoa);
+            ArtText(new Rect(85, 477 + inset, 230, 16), "Reward ad unavailable", 14, Color.white, Cocoa);
         var actionLabel = nextLabel == "Next level" ? "Next Level" : nextLabel;
-        var actionY = showRewardAd ? 493f : 437f;
+        var actionY = (showRewardAd ? 493f : 437f) + inset;
         if (DrawVictoryButton(new Rect(126, actionY, 148, 46), "orange", actionLabel, actionLabel,
                 showRewardAd ? 1 : 0, now))
             ContinueAfterVictory();
@@ -155,6 +177,17 @@ public sealed partial class PantryGameplay
 
     private void DrawVictoryFlyingCoins(float now, Vector2 origin, Vector2 target) =>
         DrawCoinFlight(now - victoryCoinStartedAt - VictoryCoinHold, origin, target);
+
+    // The ad bonus restarts only the coins. The Core is awarded once per new level.
+    private float VictoryDisplayedCores(float now) =>
+        Mathf.SmoothStep(victoryPass.Cores - 1, victoryPass.Cores, (now - victoryPassStartedAt) / VictoryCoinHold);
+
+    private void DrawVictoryBattlePassProgress(float now)
+    {
+        var meter = new Rect(112, 401, 174, 32);
+        DrawBattlePassMeter(meter, victoryPass.Tier, VictoryDisplayedCores(now));
+        ArtText(new Rect(meter.x + 5, meter.y + 16, 35, 24), "+1", 19, Color.white, PassInk);
+    }
 
     private void DrawCoinFlight(float elapsedSinceLaunch, Vector2 origin, Vector2 target)
     {

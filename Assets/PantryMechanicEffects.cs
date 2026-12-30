@@ -18,7 +18,6 @@ public sealed partial class PantryGameplay
         public Color Color;
         public float StartedAt;
         public float EndAt;
-        public int ShotsPlayed;
         public readonly List<(Rect Bounds, Color Color)> Pixels = new List<(Rect, Color)>();
     }
     private readonly List<MechanicEffect> mechanicEffects = new List<MechanicEffect>();
@@ -128,18 +127,6 @@ public sealed partial class PantryGameplay
 
     private void UpdateMechanicEffects(float now)
     {
-        foreach (var effect in mechanicEffects)
-        {
-            if (effect.Kind != MechanicEffectKind.Gun && effect.Kind != MechanicEffectKind.Ufo)
-                continue;
-            var progress = (now - effect.StartedAt) / (effect.EndAt - effect.StartedAt);
-            while (effect.ShotsPlayed < effect.Pixels.Count &&
-                progress >= BoosterImpactTime(effect, effect.ShotsPlayed) - .045f)
-            {
-                effect.ShotsPlayed++;
-                PlaySound(SoundCue.Shot);
-            }
-        }
         mechanicEffects.RemoveAll(effect => now >= effect.EndAt);
         if (!float.IsNaN(mechanicPauseStartedAt) && now >= mechanicPauseUntil)
         {

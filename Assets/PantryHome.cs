@@ -8,12 +8,16 @@ public sealed partial class PantryGameplay
     private const string DailyClaimKey = "Pantry.DailyClaim";
     private const string DailyBoxKey = "Pantry.DailyBox";
     private const string DailyAmountKey = "Pantry.DailyAmount";
+    private const string DailyReclaimDayKey = "Pantry.DailyReclaimDay";
+    private const string DailyReclaimBoxKey = "Pantry.DailyReclaimBox";
+    private const string DailyReclaimAmountKey = "Pantry.DailyReclaimAmount";
     private const string DailyShownKey = "Pantry.DailyShown";
     private const string DailyUnlockSeenKey = "Pantry.DailyUnlockSeen";
     private const string DailyUnlockClaimPendingKey = "Pantry.DailyUnlockClaimPending";
-    private const int HomeUnlockLevel = 6;
+    private const int HomeUnlockLevel = 11;
     private static bool HomeUnlocked => PlayerPrefs.GetInt(CampaignProgressKey, 1) >= HomeUnlockLevel;
     private static bool DailyRewardUnlocked => HomeUnlocked;
+    private static bool DailyUnlockDue => DailyRewardUnlocked && PlayerPrefs.GetInt(DailyUnlockSeenKey, 0) == 0;
     private static bool DailyClaimRequired => DailyRewardUnlocked && PlayerPrefs.GetInt(DailyUnlockClaimPendingKey, 0) != 0;
     private bool dailyUnlockOpen;
     private bool DailyUnlockOpen => dailyUnlockOpen;
@@ -36,6 +40,7 @@ public sealed partial class PantryGameplay
     private const float DailyCoinDelay = DailyGiftOpenDuration + DailyGiftRevealDuration + .18f;
     private int dailyCoinAmount;
     private int dailyCoinBox;
+    private bool dailyReclaimAdUnavailable;
     private bool DailyGoldFlightActive => dailyCoinAmount > 0 &&
         DailyGiftOpenTime < DailyCoinDelay + VictoryCoinDuration + (VictoryCoinCount - 1) * VictoryCoinStagger;
     private double dailyGiftOpenedAt = double.NegativeInfinity;
@@ -63,7 +68,7 @@ public sealed partial class PantryGameplay
 
     private void StartSession()
     {
-        if (HomeUnlocked && PlayerPrefs.GetInt(DailyUnlockSeenKey, 0) == 0)
+        if (DailyUnlockDue)
             OpenDailyUnlock();
         else if (AircraftUnlockDue && !DailyClaimRequired)
             OpenAircraftUnlock();
@@ -74,6 +79,7 @@ public sealed partial class PantryGameplay
             atHome = false;
             attemptActive = RequireHeart();
             waitingForEntryHeart = !attemptActive;
+            SavePendingAttempt();
         }
     }
 
@@ -95,7 +101,7 @@ public sealed partial class PantryGameplay
 
     private void OpenDailyUnlock()
     {
-        if (!DailyRewardUnlocked || PlayerPrefs.GetInt(DailyUnlockSeenKey, 0) != 0)
+        if (!DailyUnlockDue)
             return;
         atHome = false;
         dailyUnlockOpen = true;
@@ -103,7 +109,7 @@ public sealed partial class PantryGameplay
 
     private void ReturnHome()
     {
-        if (HomeUnlocked && PlayerPrefs.GetInt(DailyUnlockSeenKey, 0) == 0)
+        if (DailyUnlockDue)
         {
             OpenDailyUnlock();
             return;
@@ -115,7 +121,7 @@ public sealed partial class PantryGameplay
         }
         if (!HomeUnlocked || atHome)
             return;
-        ChargeAttempt();
+        AbandonAttempt(replay: false);
         attemptActive = false;
         reviveOfferOpen = false;
         homeAnimationStartedAt = Time.unscaledTimeAsDouble;
@@ -129,7 +135,7 @@ public sealed partial class PantryGameplay
 
     private void ResumeFromHome()
     {
-        if (DailyUnlockOpen || AircraftUnlockOpen || DailyClaimRequired || !RequireHeart())
+        if (DailyUnlockOpen || AircraftUnlockOpen || battlePassUnlockOpen || battlePassOpen || streakOpen || DailyClaimRequired || !RequireHeart())
             return;
         attemptActive = true;
         if (homePractice != practice)
@@ -159,8 +165,8 @@ public sealed partial class PantryGameplay
         }
         if (!DailyRewardUnlocked || DailyUnlockOpen ||
             PlayerPrefs.GetString(DailyClaimKey) == day || PlayerPrefs.GetString(DailyShownKey) == day ||
-            goldShopOpen || (BattlePassEnabled && battlePassOpen) || settingsOpen || LevelPickerOpen || leaderboardOpen || heartShopOpen || profileOpen || aircraftGalleryOpen ||
-            dailyOpen || videoBarOpen || ClearDataConfirmationOpen || queuedHomePopup != HomeIconPopup.None)
+            goldShopOpen || settingsOpen || LevelPickerOpen || leaderboardOpen || heartShopOpen || profileOpen || aircraftGalleryOpen ||
+            dailyOpen || videoBarOpen || battlePassUnlockOpen || ClearDataConfirmationOpen || queuedHomePopup != HomeIconPopup.None)
             return;
 
         dailyOpen = true;
@@ -192,12 +198,16 @@ public sealed partial class PantryGameplay
             Event.current.Use();
 
         var interactive = GUI.enabled;
-        GUI.enabled = interactive && !goldShopOpen && !DailyUnlockOpen && !settingsOpen && !LevelPickerOpen && !leaderboardOpen && !heartShopOpen && !profileOpen &&
-            !aircraftGalleryOpen && !dailyOpen && !videoBarOpen && !(BattlePassEnabled && battlePassOpen) && !ClearDataConfirmationOpen;
+        var homeAvailable = !goldShopOpen && !DailyUnlockOpen && !settingsOpen && !LevelPickerOpen && !leaderboardOpen && !heartShopOpen && !profileOpen &&
+            !aircraftGalleryOpen && !dailyOpen && !videoBarOpen && !ClearDataConfirmationOpen;
+        if (homeAvailable && !battlePassUnlockOpen && queuedHomePopup == HomeIconPopup.None)
+            TryOpenBattlePassUnlock();
+        var showStreakUnlock = homeAvailable && !battlePassUnlockOpen && queuedHomePopup == HomeIconPopup.None && StreakUnlockDue;
+        GUI.enabled = interactive && homeAvailable && !battlePassUnlockOpen && !showStreakUnlock;
         if (ArtButton(new Rect(9, headerTop, 44, 44), "gear", "Settings"))
             OpenSettings();
-        DrawHeartCounter(HomeCounterBounds(87, headerTop), true);
-        DrawHomeGoldCounter(HomeCounterBounds(256, headerTop), Gold - DailyPendingGold(DailyGiftOpenTime), true);
+        DrawHeartCounter(HeartCounterBounds(headerTop), true);
+        DrawHomeGoldCounter(GoldCounterBounds(headerTop), DisplayedGoldWithFlights - DailyPendingGold(DailyGiftOpenTime), true);
         DrawAnimatedHomeItem("daily", new Rect(12, 113, 69, 69), 0f);
         PaintArt(new Rect(11, 166, 71, 25), "pill");
         ArtText(new Rect(11, 165, 71, 23), "Daily", 16, CoolInk);
@@ -218,6 +228,7 @@ public sealed partial class PantryGameplay
 
         DrawHomeAircraftEntry();
         DrawHomeBattlePass();
+        DrawHomeStreak();
 
         var avatar = new Rect(8, footerBottom - 91, 88, 85);
         DrawHomeIconPress(avatar, "Open player info", trophy: false, avatarBounds: avatar);
@@ -227,8 +238,13 @@ public sealed partial class PantryGameplay
             PaintPopupLayer(name, Color.white, 5f);
             homeNameStyle ??= MakeStyle(20, Cocoa, TextAnchor.MiddleLeft);
             homeNameStyle.clipping = TextClipping.Clip;
-            GUI.Label(new Rect(name.x + 10, name.y, name.width - 20, name.height),
-                PlayerPrefs.GetString(ProfileNameKey, DefaultProfileName), homeNameStyle);
+            var label = new GUIContent(SavedProfileName);
+            var labelBounds = new Rect(name.x + 6, name.y, name.width - 12, name.height);
+            homeNameStyle.fontSize = 24;
+            float labelWidth = homeNameStyle.CalcSize(label).x;
+            if (labelWidth > labelBounds.width)
+                homeNameStyle.fontSize = Mathf.Max(9, Mathf.FloorToInt(24 * labelBounds.width / labelWidth));
+            GUI.Label(labelBounds, label, homeNameStyle);
         }
         if (AudioButton(avatar, "Open player info"))
             QueueHomeIconPopup(HomeIconPopup.Profile);
@@ -277,8 +293,10 @@ public sealed partial class PantryGameplay
             DrawDailyReward();
         else if (videoBarOpen)
             DrawVideoBar();
-        else if (BattlePassEnabled && battlePassOpen)
-            DrawBattlePass();
+        else if (battlePassUnlockOpen)
+            DrawBattlePassUnlock();
+        else if (showStreakUnlock)
+            DrawStreakUnlock();
         if (dailyOpen || DailyGoldFlightActive)
             DrawDailyGoldFlight(headerTop);
     }
@@ -338,6 +356,31 @@ public sealed partial class PantryGameplay
             GUI.FocusControl(null);
             clearDataConfirmationOpen = true;
         }
+        if (!atHome && !levelCleared && ArtButton(new Rect(panel.center.x - 64, panel.y + 140, 128, 42),
+                "green", "Finish the current test level", "Auto Win", 18))
+            AutoWinTestLevel();
+    }
+
+    private void AutoWinTestLevel()
+    {
+        if (atHome || levelCleared)
+            return;
+
+        CloseSettings();
+        homeTestToolsOpen = false;
+        ResetWorkerTrips();
+        ResetBoardMechanics();
+        // The victory popup waits for a repaint. No key, worm or other overlay
+        // may sample a cleared cell's Empty value as a palette index.
+        Array.Fill(board, Empty);
+        Array.Fill(pixelRules, PixelRule.Normal);
+        Array.Clear(pixelHp, 0, pixelHp.Length);
+        remaining = 0;
+        boardTextureDirty = true;
+        lost = reviewingLoss = false;
+        levelCleared = true;
+        AwardWin();
+        RecordCompletion(updateRanking: false);
     }
 
 #endif
@@ -679,8 +722,8 @@ public sealed partial class PantryGameplay
     private void DrawDailyGoldFlight(float headerTop)
     {
         var elapsed = DailyGiftOpenTime;
-        var goldBounds = HomeCounterBounds(256, headerTop);
-        DrawHomeGoldCounter(goldBounds, Gold - DailyPendingGold(elapsed), false);
+        var goldBounds = GoldCounterBounds(headerTop);
+        DrawHomeGoldCounter(goldBounds, DisplayedGoldWithFlights - DailyPendingGold(elapsed), false);
         if (dailyCoinAmount <= 0)
             return;
         var gift = DailyGiftBounds(dailyCoinBox);
@@ -693,17 +736,49 @@ public sealed partial class PantryGameplay
         if (!DailyRewardUnlocked || DailyUnlockOpen || index < 0 || index >= DailyGiftLayout.Length ||
             PlayerPrefs.GetString(DailyClaimKey) == Today)
             return false;
-        var amount = 100 + UnityEngine.Random.Range(0, 5) * 25;
+        var amount = RollDailyGiftAmount();
         PlayerPrefs.SetString(DailyClaimKey, Today);
         PlayerPrefs.SetInt(DailyBoxKey, index);
         PlayerPrefs.SetInt(DailyAmountKey, amount);
-        PlayerPrefs.SetInt(GoldKey, Gold + amount);
         PlayerPrefs.SetInt(DailyUnlockClaimPendingKey, 0);
-        SaveEconomy();
+        dailyReclaimAdUnavailable = false;
+        AwardDailyGift(index, amount);
+        return true;
+    }
+
+    private static int RollDailyGiftAmount() => 100 + UnityEngine.Random.Range(0, 5) * 25;
+
+    private bool CanReclaimDailyGift(string day)
+    {
+        int firstBox = PlayerPrefs.GetInt(DailyBoxKey, -1);
+        return DailyRewardUnlocked && day == Today && PlayerPrefs.GetString(DailyClaimKey) == day &&
+            PlayerPrefs.GetString(DailyReclaimDayKey) != day && firstBox >= 0 && firstBox < DailyGiftLayout.Length;
+    }
+
+    private bool ReclaimDailyGift(string day)
+    {
+        if (!CanReclaimDailyGift(day))
+            return false;
+
+        int firstBox = PlayerPrefs.GetInt(DailyBoxKey);
+        int index = UnityEngine.Random.Range(0, DailyGiftLayout.Length - 1);
+        if (index >= firstBox)
+            index++;
+        int amount = RollDailyGiftAmount();
+        PlayerPrefs.SetString(DailyReclaimDayKey, day);
+        PlayerPrefs.SetInt(DailyReclaimBoxKey, index);
+        PlayerPrefs.SetInt(DailyReclaimAmountKey, amount);
+        AwardDailyGift(index, amount);
+        return true;
+    }
+
+    private void AwardDailyGift(int index, int amount)
+    {
+        // Daily Gift has its own reveal and coin flight from the selected box.
+        AddGold(amount, animate: false);
         dailyGiftOpenedAt = Time.unscaledTimeAsDouble;
         dailyCoinAmount = amount;
         dailyCoinBox = index;
-        return true;
     }
 
     private void DrawDailyReward()
@@ -719,16 +794,19 @@ public sealed partial class PantryGameplay
         var day = Today;
         var claimed = PlayerPrefs.GetString(DailyClaimKey) == day;
         var selected = claimed ? PlayerPrefs.GetInt(DailyBoxKey, -1) : -1;
+        var reclaimed = claimed && PlayerPrefs.GetString(DailyReclaimDayKey) == day;
+        var reclaimedBox = reclaimed ? PlayerPrefs.GetInt(DailyReclaimBoxKey, -1) : -1;
         var elapsed = DailyGiftOpenTime;
         var previous = GUI.enabled;
         for (var index = 0; index < DailyGiftLayout.Length; index++)
         {
             var bounds = DailyGiftBounds(index);
             var gift = bounds;
-            if (index == selected)
+            if (index == selected || index == reclaimedBox)
             {
                 GUI.enabled = previous;
-                DrawClaimedDailyGift(bounds, gift, index, PlayerPrefs.GetInt(DailyAmountKey), elapsed);
+                int amount = PlayerPrefs.GetInt(index == reclaimedBox ? DailyReclaimAmountKey : DailyAmountKey);
+                DrawClaimedDailyGift(bounds, gift, index, amount, index == dailyCoinBox ? elapsed : float.PositiveInfinity);
                 continue;
             }
             GUI.enabled = previous;
@@ -750,8 +828,19 @@ public sealed partial class PantryGameplay
             ArtText(new Rect(49, 580, 302, 40), "Opening...", 24, Cocoa);
         else if (claimed)
         {
-            ArtText(new Rect(49, 573, 302, 40), "Reward received!", 24, Cocoa);
-            ArtText(new Rect(49, 600, 302, 35), "Come back tomorrow!", 22, Cocoa);
+            if (CanReclaimDailyGift(day) && !DailyGoldFlightActive)
+            {
+                if (ArtButton(new Rect(117, 573, 166, 40), "play", "Watch an ad to open another gift", "▶ Reclaim", 21))
+                    dailyReclaimAdUnavailable = ads == null || !ads.TryShowReward(() => ReclaimDailyGift(day));
+                ArtText(new Rect(49, 615, 302, 24),
+                    dailyReclaimAdUnavailable ? "Reward ad unavailable" : "Watch an ad for another gift", 16, Cocoa);
+            }
+            else
+            {
+                ArtText(new Rect(49, 573, 302, 40), "Reward received!", 24, Cocoa);
+                if (!DailyGoldFlightActive)
+                    ArtText(new Rect(49, 600, 302, 35), "Come back tomorrow!", 22, Cocoa);
+            }
         }
         else
         {

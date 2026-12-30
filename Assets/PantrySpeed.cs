@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
-    private const int SpeedUnlockLevel = 3;
+    private const int SpeedUnlockLevel = 2;
     private const int SpeedPrice = 500;
     private const int SpeedDuration = 15 * 60;
     private const string SpeedSelectedKey = "Pantry.Speed.Selected";
@@ -215,8 +215,7 @@ public sealed partial class PantryGameplay
         var outline = new Color32(32, 66, 12, 255);
         PaintArt(PressedButtonArt(bounds, tooltip, face), "green",
             GUI.enabled ? Color.white : new Color(.62f, .62f, .62f), shadow: true);
-        ArtText(PressedButtonArt(bounds, tooltip, new Rect(313, face.y, 13, face.height)), "\u25B6", 15, Color.white, outline);
-        ArtText(PressedButtonArt(bounds, tooltip, new Rect(324, face.y, 13, face.height)), "\u25B6", 15, Color.white, outline);
+        DrawSpeedChevrons(PressedButtonArt(bounds, tooltip, new Rect(313, face.y, 24, face.height)), 15, outline);
         var label = GameplaySpeed >= 2f ? "2×" : GameplaySpeed >= 1.5f ? "1.5×" : "1×";
         ArtText(PressedButtonArt(bounds, tooltip, new Rect(337, face.y, 49, face.height)), label, 18, Color.white, outline);
         var until = speedTier == 2 ? speed2Until : speedTier == 1 ? speed15Until : 0;
@@ -226,10 +225,17 @@ public sealed partial class PantryGameplay
             OpenSpeedPopup();
     }
 
+    private void DrawSpeedChevrons(Rect bounds, int size, Color outline)
+    {
+        var arrowWidth = bounds.width * (13f / 24f);
+        ArtText(new Rect(bounds.x, bounds.y, arrowWidth, bounds.height), "\u25B6", size, Color.white, outline);
+        ArtText(new Rect(bounds.xMax - arrowWidth, bounds.y, arrowWidth, bounds.height), "\u25B6", size, Color.white, outline);
+    }
+
     private void DrawSpeedPopup(float headerTop)
     {
         DimScreen();
-        DrawGold(new Rect(275, headerTop + 2, 110, 40));
+        DrawGold(GoldCounterBounds(headerTop));
         var panel = new Rect(39, 171, 322, 417);
         DrawRaisedPopup(panel, "Speed Up", 32);
         if (!SpeedTutorialPurchaseRequired && PopupCloseButton(panel, "Close speed controls"))

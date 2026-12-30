@@ -57,7 +57,7 @@ public sealed partial class PantryGameplay
         var panel = new Rect(39, 204, 322, 350);
         DrawRaisedPopup(panel, "Aircraft", 32);
         ArtText(new Rect(69, 256, 262, 36), "Unlocked!", 28, Cocoa);
-        DrawHomeAircraftBadge(new Rect(145, 297, 110, 110));
+        DrawHomeRoundBadge(new Rect(145, 297, 110, 110));
         DrawAircraft(new Rect(153, 302, 94, 102), AircraftEntryColor, shadow: true, design: 0);
         ArtText(new Rect(64, 413, 272, 52), "Discover new aircraft\nand unique abilities!", 20, Cocoa);
         if (ArtButton(new Rect(109, 478, 182, 53), "orange", "Go to Aircraft", "Go To", 24, fitLabel: false))
@@ -70,7 +70,7 @@ public sealed partial class PantryGameplay
             return;
         var target = new Rect(317, 225, 72, 78);
         const string tooltip = "Aircraft";
-        DrawHomeAircraftBadge(PressedButtonArt(target, tooltip, new Rect(318.5f, 225, 69, 69)));
+        DrawHomeRoundBadge(PressedButtonArt(target, tooltip, new Rect(318.5f, 225, 69, 69)));
         if (Event.current.type == EventType.Repaint)
         {
             var plane = AnimatedHomeItem(new Rect(329, 231, 48, 51), 5.1f);

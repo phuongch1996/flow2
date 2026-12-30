@@ -49,7 +49,7 @@ public static class PantryLinkChecks
             FrontAndCapacity(g);
             MemberBlockers(g);
             DepletedPartner(g);
-            NativeStackedPairs(g);
+            AdjacentColumnsOnly(g);
             CampaignGroups(g);
             ConnectionVisibility(g);
             CampaignConnectionSchedule(g);
@@ -179,36 +179,31 @@ public static class PantryLinkChecks
             "Leaving Linked practice retained connections");
     }
 
-    private static void NativeStackedPairs(PantryGameplay g)
+    private static void AdjacentColumnsOnly(PantryGameplay g)
     {
-        void Prepare(int leading)
+        void Prepare(int partnerLane)
         {
             Set(g, "practice", false); Call(g, "OpenLevel", 140);
             foreach (var column in Lanes(g)) column.Clear();
             Array.Clear(Tray(g), 0, Tray(g).Length); ((IList)Get(g, "workerTrips")).Clear();
-            Set(g, "booster", Booster("None")); Set(g, "lost", false);
-            if (leading > 0) Lanes(g)[0].Add(Plane(2, 9));
-            Lanes(g)[0].Add(Plane(0, 7, 41)); Lanes(g)[0].Add(Plane(1, 13, 41));
+            Set(g, "booster", Booster("CherryPick")); Set(g, "lost", false);
+            Lanes(g)[0].Add(Plane(0, 7, 41));
+            if (partnerLane != 0) Lanes(g)[partnerLane].Add(Plane(2, 9));
+            Lanes(g)[partnerLane].Add(Plane(1, 13, 41));
         }
         Prepare(0);
-        Check((bool)Get(g, "NativeFullFrameLinks"), "Native Link metadata was not loaded");
-        Check(!(bool)Call(g, "ShouldDrawLinkConnection", 0, 0, 0, 0), "Native Link drew a connector to itself");
-        Check((bool)Call(g, "ShouldDrawLinkConnection", 0, 0, 0, 1), "Same-column native pair lost its connector");
-        Check((bool)Call(g, "CanSendBlock", 0, 0), "Native adjacent same-column Link cannot launch");
-        Call(g, "SendBlock", 0, 0);
-        Check(Lanes(g)[0].Count == 0 && ((IList)Get(g, "workerTrips")).Count == 2, "Native same-column dispatch did not remove exactly two planes");
-        Prepare(1); Set(g, "booster", Booster("CherryPick"));
-        Check((bool)Call(g, "CanSendBlock", 0, 2), "Cherry Pick cannot select the lower native Link member");
-        Call(g, "SendBlock", 0, 2);
-        Check(Lanes(g)[0].Count == 1 && (int)Get(Lanes(g)[0][0], "Remaining") == 9, "Native Cherry Pick removed an unrelated head");
-        Check(((IList)Get(g, "workerTrips")).Count == 2, "Native Cherry Pick did not dispatch both members");
-        Prepare(0); var tray = Tray(g);
-        for (int i = 0; i < 4; i++) tray.SetValue(Plane(2, 9), i);
-        Check(!(bool)Call(g, "CanSendBlock", 0, 0), "Native stacked Link bypassed its two-bay requirement");
-        Prepare(0); var partner = Lanes(g)[0][1]; Set(partner, "FrozenRemaining", 2); Lanes(g)[0][1] = partner;
-        Check(!(bool)Call(g, "CanSendBlock", 0, 0), "Native stacked Link bypassed a frozen partner");
-        Prepare(0); partner = Lanes(g)[0][1]; Set(partner, "InPipe", true); Lanes(g)[0][1] = partner;
-        Check(!(bool)Call(g, "CanSendBlock", 0, 0), "Native stacked Link pulled a buried pipe member");
+        Check(!(bool)Call(g, "ShouldDrawLinkConnection", 0, 0, 0, 1), "Same-column pair drew a connector");
+        Check(!(bool)Call(g, "CanSendBlock", 0, 0), "Same-column pair could launch");
+        Prepare(2);
+        Check(!(bool)Call(g, "ShouldDrawLinkConnection", 0, 0, 2, 1), "A connector skipped a column");
+        Check(!(bool)Call(g, "CanSendBlock", 0, 0), "A pair that skips a column could launch");
+        Prepare(1);
+        Check((bool)Call(g, "ShouldDrawLinkConnection", 0, 0, 1, 1), "Adjacent cross-row pair lost its connector");
+        Check((bool)Call(g, "CanSendBlock", 1, 1), "Priority Launch could not select the lower member of an adjacent pair");
+        Call(g, "SendBlock", 1, 1);
+        Check(Lanes(g)[0].Count == 0 && Lanes(g)[1].Count == 1 && (int)Get(Lanes(g)[1][0], "Remaining") == 9,
+            "Cross-row dispatch removed the wrong aircraft");
+        Check(((IList)Get(g, "workerTrips")).Count == 2, "Cross-row dispatch did not launch both members");
     }
 
     private static void CampaignConnectionSchedule(PantryGameplay g)
@@ -237,7 +232,8 @@ public static class PantryLinkChecks
             var groups = lanes.SelectMany((l, c) => l.Cast<object>().Select((p, r) => new { p, c, r }))
                 .Where(s => (int)Get(s.p, "LinkGroup") > 0).GroupBy(s => (int)Get(s.p, "LinkGroup"));
             foreach (var group in groups)
-                Check(group.Count() == 2 && (group.Select(s => s.c).Distinct().Count() == 2 || (bool)Get(g, "NativeFullFrameLinks")),
+                Check(group.Count() == 2 &&
+                    (bool)Call(g, "AreLinkColumnsAdjacent", group.First().c, group.Last().c),
                     "Malformed LINK group in level " + n);
             var heads = new int[lanes.Length]; bool moved;
             do
@@ -249,12 +245,8 @@ public static class PantryLinkChecks
                     var p = lanes[c][heads[c]]; int group = (int)Get(p, "LinkGroup");
                     if (group > 0)
                     {
-                        if ((bool)Get(g, "NativeFullFrameLinks") && heads[c] + 1 < lanes[c].Count &&
-                            (int)Get(lanes[c][heads[c] + 1], "LinkGroup") == group)
-                        {
-                            heads[c] += 2; moved = true; continue;
-                        }
-                        int partner = Enumerable.Range(0, lanes.Length).Where(l => l != c && heads[l] < lanes[l].Count &&
+                        int partner = Enumerable.Range(0, lanes.Length).Where(l =>
+                            (bool)Call(g, "AreLinkColumnsAdjacent", c, l) && heads[l] < lanes[l].Count &&
                             (int)Get(lanes[l][heads[l]], "LinkGroup") == group).DefaultIfEmpty(-1).First();
                         if (partner < 0) continue;
                         heads[partner]++;

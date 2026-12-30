@@ -21,6 +21,7 @@ public sealed partial class PantryGameplay
         public readonly BlockRule Rule;
         public readonly int Design;
         public bool HasFired;
+        public bool TakeoffSoundPlayed;
         public readonly Vector2 Tray;
         public readonly Vector2 QueueOrigin;
         public float TransferStart;
@@ -85,7 +86,6 @@ public sealed partial class PantryGameplay
     private void LaunchPendingAircraft(AntBlock block, Vector2? queueOrigin)
     {
         var bay = FindOpenBay();
-        PlaySound(SoundCue.Launch);
         queue[bay] = block;
         noReachableTarget[bay] = false;
         var startOnLeft = flightRandom.Next(2) == 0;

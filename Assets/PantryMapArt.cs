@@ -429,6 +429,8 @@ public sealed partial class PantryGameplay
 
     private void OnDestroy()
     {
+        if (activeInstance == this)
+            activeInstance = null;
         if (homeCometTexture != null) Destroy(homeCometTexture);
         if (driftingStars != null) Destroy(driftingStars);
         if (boardTexture != null)

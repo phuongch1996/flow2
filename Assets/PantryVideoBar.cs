@@ -1,5 +1,3 @@
-using System;
-using System.Globalization;
 using UnityEngine;
 
 public sealed partial class PantryGameplay
@@ -138,12 +136,9 @@ public sealed partial class PantryGameplay
 
         var (coins, minutes) = VideoRewards[step];
         PlayerPrefs.SetInt(key, step + 1);
-        PlayerPrefs.SetInt(GoldKey, Gold + coins);
+        AddGold(coins);
         if (minutes > 0)
-        {
-            unlimitedHeartsUntil = Math.Max(HeartClock, unlimitedHeartsUntil) + minutes * 60L;
-            PlayerPrefs.SetString(UnlimitedHeartsKey, unlimitedHeartsUntil.ToString(CultureInfo.InvariantCulture));
-        }
+            ExtendUnlimitedHearts(minutes);
         SaveEconomy();
     }
 }

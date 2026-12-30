@@ -2,7 +2,7 @@
 
 Đối chiếu mã nguồn và tài liệu Apple ngày **12/12/2026**. Bundle ID: **`com.vik.orbithunt`**.
 
-Code hiện có đúng **hai IAP** dưới đây, dùng Unity IAP 5.6.2 và StoreKit 2 trên iOS 15 trở lên. Có mua hàng, giá do store trả về, khôi phục No Ads và chống cấp Gold lặp trên cùng dữ liệu lưu. **Chưa kiểm tra tài khoản App Store Connect hoặc thanh toán sandbox trên thiết bị trong lần rà này**; các ô bên dưới cần xác nhận trực tiếp. Chi tiết kỹ thuật và các ca kiểm thử nằm trong [IAP-Setup.md](IAP-Setup.md).
+Game dùng Unity IAP 5.6.2 và StoreKit 2 trên iOS 15 trở lên. Đối chiếu trạng thái sản phẩm và giá trong App Store Connect, rồi kiểm thử bằng sandbox. Chi tiết kỹ thuật nằm trong [IAP-Setup.md](IAP-Setup.md).
 
 ## Thông tin có thể điền ngay
 
@@ -21,17 +21,29 @@ Vào **Apps → Orbit Hunt → Monetization → In-App Purchases → +**, tạo 
 
 Hai tên dài 6/10 ký tự, hai mô tả dài 45/31 ký tự, đúng giới hạn tên 2–30 và mô tả tối đa 45. Product ID không sửa được sau khi lưu; cần kiểm tra kỹ trước khi tạo. Phải có ít nhất một ngôn ngữ. [Thông tin IAP của Apple](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/).
 
-Không tạo subscription hoặc Battle Pass: code không bán các sản phẩm đó. Giá thực tế lấy từ store, không cần sửa code sau khi chọn mức giá.
+### Orbit Pass Premium
+
+| Trường | Giá trị |
+| --- | --- |
+| Type | **Consumable** |
+| Reference Name | `Orbit Hunt - Orbit Pass` |
+| Product ID | `com.vik.orbithunt.orbit_pass` |
+| Localization | English (U.S.) |
+| Display Name | `Orbit Pass Premium` |
+| Description | `Unlock Premium for one Orbit Pass season.` |
+| Giá | **9,99 USD** tại Mỹ |
+
+Giá tham chiếu là Food Pass trên App Store Mỹ. Game hiển thị giá bản địa do store trả về. [Food Hunt trên App Store Mỹ](https://apps.apple.com/us/app/food-hunt-pixel-puzzle/id6769314786) · [Đặt giá IAP](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/set-a-price-for-an-in-app-purchase)
 
 ## Phần còn phải hoàn tất trên tài khoản
 
 - [ ] Kiểm tra **Paid Apps Agreement** đã có hiệu lực trong **Business**, hoàn tất các mục thuế/ngân hàng App Store Connect yêu cầu. IAP trả phí không hoạt động khi review nếu agreement chưa có hiệu lực. [Chuẩn bị IAP cho review](https://developer.apple.com/help/app-review/before-submitting-for-review/configure-in-app-purchases/).
-- [ ] Tạo hoặc đối chiếu đúng hai Product ID/type ở bảng trên trong ứng dụng `com.vik.orbithunt`.
+- [ ] Tạo hoặc đối chiếu các Product ID và loại sản phẩm trong ứng dụng `com.vik.orbithunt`.
 - [ ] Điền localization, chọn mức giá, lịch giá và các thị trường bán; kiểm tra các mục thiếu mà trang sản phẩm báo.
 - [ ] Upload **App Review Screenshot** cho từng IAP: chụp Shop của bản build gửi review, thấy rõ gói và quyền lợi; dùng kích thước screenshot thiết bị được ứng dụng hỗ trợ. Ảnh này chỉ phục vụ review. [Quy định screenshot IAP](https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information/).
 - [ ] Dán Review Notes ở dưới; đối chiếu lại đường mở Shop trên bản build cuối cùng.
 - [ ] Chạy các ca sandbox bên dưới và lưu kết quả.
-- [ ] Thêm cả hai IAP và app version mới vào **cùng một draft submission**, kiểm tra danh sách trước khi **Submit for Review**. Apple yêu cầu sản phẩm đầu tiên của **từng loại** IAP đi kèm một app version mới; dùng **Add for Review** để thêm sản phẩm vào submission. [Gửi IAP để review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/).
+- [ ] Thêm IAP vào draft submission phù hợp. Apple yêu cầu sản phẩm đầu tiên của **từng loại** IAP đi kèm một app version mới. [Gửi IAP để review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-in-app-purchase/).
 
 Không cần chờ IAP được duyệt trước mới thử trong sandbox/review; vẫn phải cấu hình sản phẩm và tài khoản để store tải được chúng. [Apple: cấu hình sandbox trước review](https://developer.apple.com/help/app-review/before-submitting-for-review/configure-in-app-purchases/).
 
@@ -55,6 +67,12 @@ Restore is available in the Shop. Restore Purchases is also available from the g
 No game account is required. On a fresh install, complete campaign levels 1-5 to unlock Home at level 6. Finish or close any introduction/reward popup, then tap the Gold counter (+) at the top right of Home to open the Shop. Select 1,000 Gold and tap its price button.
 
 This is a consumable purchase. Each successful purchase adds 1,000 Gold to the player's local balance and can be purchased again. Gold is used for in-game items. Restore does not restore previously consumed Gold or synchronize the Gold balance between devices.
+```
+
+**Orbit Pass Premium**
+
+```text
+Complete campaign level 24, then open Orbit Pass from Home and select Premium. The localized price opens the store checkout. Each purchase unlocks the Premium reward track and Bonus Bank for one season.
 ```
 
 ## Xác nhận trên TestFlight trước khi gửi review

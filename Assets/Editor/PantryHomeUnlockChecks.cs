@@ -22,8 +22,8 @@ public static class PantryHomeUnlockChecks
 
     public static void Run()
     {
-        var intKeys = new[] { Campaign, RankedCampaign, "Pantry.Mechanics.CurrentLevel", UnlockSeen, "Pantry.DailyUnlockClaimPending", "Pantry.DailyBox", "Pantry.DailyAmount", "Pantry.Gold", "Pantry.Hearts", "Pantry.Booster.Introduction.1", "Pantry.Hearts.Initialized" };
-        var stringKeys = new[] { "Pantry.DailyClaim", "Pantry.DailyShown", "Pantry.HeartDue", "Pantry.UnlimitedHeartsUntil" };
+        var intKeys = new[] { Campaign, RankedCampaign, "Pantry.Mechanics.CurrentLevel", UnlockSeen, "Pantry.DailyUnlockClaimPending", "Pantry.DailyBox", "Pantry.DailyAmount", "Pantry.Gold", "Pantry.Hearts", "Pantry.Booster.Introduction.4", "Pantry.Hearts.Initialized", "Pantry.DailyReclaimBox", "Pantry.DailyReclaimAmount" };
+        var stringKeys = new[] { "Pantry.DailyClaim", "Pantry.DailyShown", "Pantry.HeartDue", "Pantry.UnlimitedHeartsUntil", "Pantry.Profile.Name", "Pantry.DailyReclaimDay", "Pantry.BattlePass.v1" };
         var integers = intKeys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? (int?)PlayerPrefs.GetInt(k) : null);
         var strings = stringKeys.ToDictionary(k => k, k => PlayerPrefs.HasKey(k) ? PlayerPrefs.GetString(k) : null);
         var host = new GameObject("Home unlock checks"); host.SetActive(false);
@@ -32,9 +32,10 @@ public static class PantryHomeUnlockChecks
         {
             PlayerPrefs.DeleteKey(UnlockSeen);
             PlayerPrefs.DeleteKey("Pantry.DailyUnlockClaimPending");
-            PlayerPrefs.DeleteKey("Pantry.Booster.Introduction.1");
+            PlayerPrefs.DeleteKey("Pantry.Booster.Introduction.4");
             PlayerPrefs.DeleteKey("Pantry.DailyClaim");
             PlayerPrefs.DeleteKey("Pantry.DailyShown");
+            PlayerPrefs.DeleteKey("Pantry.DailyReclaimDay");
             for (var level = 1; level <= 5; level++)
             {
                 Fixture(game, level);
@@ -52,23 +53,34 @@ public static class PantryHomeUnlockChecks
             Require(PlayerPrefs.GetInt(RankedCampaign) == 4, "Legacy saves must rank the last cleared level");
             Require(!(bool)Get(game, "HomeUnlocked"), "Entering level5 must not unlock Home");
             ClearBoardAndWin(game);
-            Require(PlayerPrefs.GetInt(Campaign) == 6 && (bool)Get(game, "HomeUnlocked"), "Winning level5 must persist level6/Home unlock");
+            Require(PlayerPrefs.GetInt(Campaign) == 6 && !(bool)Get(game, "HomeUnlocked"), "Winning level5 must persist level6 without unlocking Home");
             Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "Campaign win must rank the cleared level");
+            Require(!(bool)Get(game, "DailyRewardUnlocked"), "Winning level5 unlocked Daily too early");
+            Call(game, "ContinueAfterVictory");
+            Require(!(bool)Get(game, "atHome") && !(bool)Get(game, "DailyUnlockOpen") && (int)Get(game, "level") == 6,
+                "Winning level5 must continue directly into level6");
+            Call(game, "TryOpenBoosterIntroduction");
+            Require(Get(game, "boosterIntroduction").ToString() == "Ufo", "Level6 must retain Saucer Beam introduction");
+            Fixture(game, 10);
+            Require(!(bool)Get(game, "DailyRewardUnlocked"), "Daily opened before winning level10");
+            ClearBoardAndWin(game);
+            Require(PlayerPrefs.GetInt(Campaign) == 11 && (bool)Get(game, "HomeUnlocked") && (bool)Get(game, "DailyRewardUnlocked"),
+                "Winning level10 must unlock Home and Daily together");
             var gold = PlayerPrefs.GetInt("Pantry.Gold");
             Set(game, "hearts", 0);
             Call(game, "BeginVictoryPresentation", Time.unscaledTime);
             Require(!(bool)Call(game, "TryShowDailyUnlockAfterVictory"), "Unlock popup interrupted coin flight");
             Set(game, "victoryCoinStartedAt", Time.unscaledTime - 3f);
-            Require((bool)Call(game, "TryShowDailyUnlockAfterVictory"), "Win5 did not automatically open unlock popup after coins");
-            Require(!(bool)Get(game, "atHome") && (bool)Get(game, "DailyUnlockOpen"), "Win5 unlock popup must stay on ingame even without hearts");
-            Require((int)Get(game, "level") == 5, "Unlock flow skipped directly into level6");
+            Require((bool)Call(game, "TryShowDailyUnlockAfterVictory"), "Win10 did not automatically open unlock popup after coins");
+            Require(!(bool)Get(game, "atHome") && (bool)Get(game, "DailyUnlockOpen"), "Win10 unlock popup must stay on ingame even without hearts");
+            Require((int)Get(game, "level") == 10, "Unlock flow skipped directly into level11");
             Call(game, "ShowDailyRewardIfDue");
             Require(!(bool)Get(game, "dailyOpen") && !PlayerPrefs.HasKey("Pantry.DailyShown"), "Daily reward covered unlock introduction");
             Call(game, "ResumeFromHome");
             Require(!(bool)Get(game, "atHome") && (bool)Get(game, "DailyUnlockOpen"), "Play bypassed ingame unlock introduction");
             Require(!(bool)Call(game, "ClaimDailyGift", 0), "Gift claim bypassed Go To");
             var beforeGoTo = host.AddComponent<PantryGameplay>();
-            Fixture(beforeGoTo, 6); Call(beforeGoTo, "StartSession");
+            Fixture(beforeGoTo, 11); Call(beforeGoTo, "StartSession");
             Require(!(bool)Get(beforeGoTo, "atHome") && (bool)Get(beforeGoTo, "DailyUnlockOpen"),
                 "Restart before Go To must retain unlock popup on ingame");
             Call(beforeGoTo, "TryOpenBoosterIntroduction");
@@ -83,11 +95,11 @@ public static class PantryHomeUnlockChecks
             Call(game, "ShowDailyRewardIfDue");
             Require((bool)Get(game, "dailyOpen"), "Mandatory gift allowed dismissal before claim");
             Call(game, "ResumeFromHome");
-            Require((bool)Get(game, "atHome") && (int)Get(game, "level") == 5, "Play bypassed mandatory gift claim");
+            Require((bool)Get(game, "atHome") && (int)Get(game, "level") == 10, "Play bypassed mandatory gift claim");
             Call(game, "ContinueAfterVictory");
-            Require((bool)Get(game, "atHome") && (int)Get(game, "level") == 5, "Next Level bypassed mandatory gift claim");
+            Require((bool)Get(game, "atHome") && (int)Get(game, "level") == 10, "Next Level bypassed mandatory gift claim");
             var interrupted = host.AddComponent<PantryGameplay>();
-            Fixture(interrupted, 6); Call(interrupted, "StartSession");
+            Fixture(interrupted, 11); Call(interrupted, "StartSession");
             Call(interrupted, "ShowDailyRewardIfDue");
             Require(!(bool)Get(interrupted, "DailyUnlockOpen") && (bool)Get(interrupted, "dailyOpen") &&
                 (bool)Get(interrupted, "DailyClaimRequired"), "Restart forgot mandatory gift step after Go To");
@@ -111,16 +123,26 @@ public static class PantryHomeUnlockChecks
                 (int)Get(interrupted, "dailyCoinBox") == 2, "Repeated click duplicated gift reward or restarted animation");
             Set(interrupted, "dailyGiftOpenedAt", Time.unscaledTimeAsDouble - 3);
             Require(!(bool)Get(interrupted, "DailyGoldFlightActive"), "Daily animation did not finish");
+            string claimDay = PlayerPrefs.GetString("Pantry.DailyClaim");
+            int beforeReclaim = PlayerPrefs.GetInt("Pantry.Gold");
+            Require(!(bool)Call(interrupted, "ReclaimDailyGift", "20000101"), "Stale ad callback claimed a gift");
+            Require((bool)Call(interrupted, "ReclaimDailyGift", claimDay), "Rewarded reclaim failed");
+            int secondBox = PlayerPrefs.GetInt("Pantry.DailyReclaimBox", -1);
+            int extraGold = PlayerPrefs.GetInt("Pantry.DailyReclaimAmount");
+            Require(secondBox >= 0 && secondBox < 9 && secondBox != 2 && PlayerPrefs.GetInt("Pantry.DailyBox") == 2,
+                "Reclaim must preserve the first gift and pick a different box");
+            Require(extraGold >= 100 && extraGold <= 200 && PlayerPrefs.GetInt("Pantry.Gold") == beforeReclaim + extraGold &&
+                (bool)Get(interrupted, "DailyGoldFlightActive"), "Reclaim failed to credit and animate the bonus");
+            Require(!(bool)Call(game, "ReclaimDailyGift", claimDay) && PlayerPrefs.GetInt("Pantry.Gold") == beforeReclaim + extraGold,
+                "Repeated rewarded callback granted an extra gift");
             Set(game, "dailyOpen", false); Call(game, "ShowDailyRewardIfDue");
             Require(!(bool)Get(game, "dailyOpen"), "Gift reopened after completed first claim");
             Set(game, "hearts", 5);
             Call(game, "ResumeFromHome");
-            Require(!(bool)Get(game, "atHome") && (int)Get(game, "level") == 6, "Home Play must enter level6 after win5");
-            Call(game, "TryOpenBoosterIntroduction");
-            Require(Get(game, "boosterIntroduction").ToString() == "AddSlot", "Level6 must retain Add Slot introduction");
+            Require(!(bool)Get(game, "atHome") && (int)Get(game, "level") == 11, "Home Play must enter level11 after win10");
 
             var restarted = host.AddComponent<PantryGameplay>();
-            Fixture(restarted, 6);
+            Fixture(restarted, 11);
             Call(restarted, "StartSession");
             Require((bool)Get(restarted, "atHome") && !(bool)Get(restarted, "DailyUnlockOpen"), "Restart forgot unlocked Home or repeated unlock popup");
             Call(restarted, "ShowDailyRewardIfDue");
@@ -153,7 +175,21 @@ public static class PantryHomeUnlockChecks
             Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "A test jump over unfinished levels must not increase Campaign rank");
             Call(game, "InitializeLeaderboard");
             Require(PlayerPrefs.GetInt(RankedCampaign) == 5, "Reload must preserve ranked progress after a test jump");
-            Debug.Log("HOME_UNLOCK_CHECK PASS: " + assertions + " assertions; direct startup1-5, win5 unlock, persistence, forced Go To/claim, daily sequencing, hearts and practice.");
+            const string profileName = "Pantry.Profile.Name";
+            PlayerPrefs.DeleteKey(profileName);
+            Call(game, "InitializeProfileName");
+            string firstName = PlayerPrefs.GetString(profileName);
+            Require(firstName.StartsWith("Pilot-", StringComparison.Ordinal) && firstName.Length <= 20, "Invalid default profile name");
+            Call(game, "InitializeProfileName");
+            Require(PlayerPrefs.GetString(profileName) == firstName, "Restart changed the default name");
+            PlayerPrefs.DeleteKey(profileName);
+            Call(game, "InitializeProfileName");
+            Require(PlayerPrefs.GetString(profileName) != firstName, "A second profile received the same default name");
+            PlayerPrefs.SetString(profileName, "Custom Pilot");
+            Call(game, "InitializeProfileName");
+            Require(PlayerPrefs.GetString(profileName) == "Custom Pilot", "Initialization overwrote a saved name");
+            CheckAutoWin(game);
+            Debug.Log("HOME_UNLOCK_CHECK PASS: " + assertions + " assertions; Home and Daily after win10, reward flow and profile names.");
         }
         catch (Exception error) { code = 1; Debug.LogError("HOME_UNLOCK_CHECK FAIL: " + error); }
         finally
@@ -163,6 +199,31 @@ public static class PantryHomeUnlockChecks
             PlayerPrefs.Save(); UnityEngine.Object.DestroyImmediate(host);
         }
         EditorApplication.Exit(code);
+    }
+
+    private static void CheckAutoWin(PantryGameplay game)
+    {
+        Fixture(game, 111);
+        Call(game, "UpdateBoardTexture");
+        var overlays = (IList)Get(game, "boardOverlays");
+        var rules = (Array)Get(game, "pixelRules");
+        Require(overlays.Cast<int>().Any(i => rules.GetValue(i).ToString() == "Key"),
+            "Level 111 must exercise the key overlay regression");
+        var ranked = PlayerPrefs.GetInt(RankedCampaign);
+        Call(game, "OpenSettings");
+        Call(game, "AutoWinTestLevel");
+        Call(game, "UpdateBoardTexture");
+        Require(overlays.Count == 0 && !(bool)Get(game, "boardTextureDirty"),
+            "Auto Win left a drawable overlay on an empty board");
+        Require((bool)Get(game, "levelCleared") && !(bool)Get(game, "settingsOpen") &&
+            PlayerPrefs.GetInt(Campaign) == 112 && PlayerPrefs.GetInt(RankedCampaign) == ranked,
+            "Auto Win must close settings and advance only local progress");
+        var gold = PlayerPrefs.GetInt("Pantry.Gold");
+        Call(game, "AutoWinTestLevel");
+        Require(PlayerPrefs.GetInt("Pantry.Gold") == gold, "Duplicate Auto Win granted another reward");
+        Call(game, "AdvanceLevel");
+        Require((int)Get(game, "level") == 112 && !(bool)Get(game, "levelCleared") &&
+            (int)Get(game, "remaining") > 0, "Auto Win did not start a fresh board");
     }
 
     private static void Fixture(PantryGameplay game, int level)

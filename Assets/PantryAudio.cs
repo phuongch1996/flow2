@@ -6,12 +6,12 @@ public sealed partial class PantryGameplay
     private const string MusicKey = "Pantry.Music";
     private const float MusicVolume = .46f;
 
-    private enum SoundCue { Tap, Launch, Shot, Hit, Break, Booster, Win, Lose }
+    private enum SoundCue { Tap, Launch, Hit, Break, Booster, Win, Lose }
 
     private static readonly string[] SoundFiles =
-        { "tap", "launch", "shot", "hit", "break", "booster", "win", "lose" };
-    private static readonly float[] SoundVolumes = { .46f, .5f, .32f, .36f, .44f, .52f, .7f, .62f };
-    private static readonly float[] SoundCooldowns = { .06f, .10f, .085f, .09f, .08f, .15f, 0f, 0f };
+        { "tap", "launch", "hit", "break", "booster", "win", "lose" };
+    private static readonly float[] SoundVolumes = { .46f, .5f, .36f, .44f, .52f, .7f, .62f };
+    private static readonly float[] SoundCooldowns = { .06f, 0f, .09f, .08f, .15f, 0f, 0f };
 
     private AudioSource musicSource;
     private AudioSource soundSource;

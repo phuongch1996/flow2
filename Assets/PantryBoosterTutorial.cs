@@ -2,7 +2,7 @@ using UnityEngine;
 
 public sealed partial class PantryGameplay
 {
-    private static readonly int[] BoosterUnlockLevels = { 0, 6, 8, 10, 12 };
+    private static readonly int[] BoosterUnlockLevels = { 0, 3, 4, 5, 6 };
 
     private Booster pendingBoosterIntroduction;
     private Booster boosterIntroduction;
@@ -15,8 +15,20 @@ public sealed partial class PantryGameplay
     private bool BoosterIntroductionOpen => boosterIntroduction != Booster.None || boosterIntroductionFocus != Booster.None;
     private static string BoosterIntroductionKey(Booster option) => "Pantry.Booster.Introduction." + (int)option;
 
-    private bool IsBoosterUnlocked(Booster option) => option != Booster.None &&
-        (practice || Mathf.Max(level, PlayerPrefs.GetInt(CampaignProgressKey, 1)) >= BoosterUnlockLevels[(int)option]);
+    private bool IsBoosterUnlocked(Booster option)
+    {
+        if (option == Booster.None)
+            return false;
+        if (practice)
+            return true;
+
+        int unlockLevel = BoosterUnlockLevels[(int)option];
+        int savedLevel = PlayerPrefs.GetInt(CampaignProgressKey, 1);
+        // Victory saves the next level before its board is entered.
+        if (levelCleared && savedLevel == level + 1)
+            savedLevel = level;
+        return Mathf.Max(level, savedLevel) >= unlockLevel;
+    }
 
     private static string BoosterName(Booster option) => option switch
     {
@@ -53,7 +65,7 @@ public sealed partial class PantryGameplay
 
     private void TryOpenBoosterIntroduction()
     {
-        if (pendingBoosterIntroduction == Booster.None || atHome || DailyUnlockOpen || AircraftUnlockOpen || AttemptExitOpen || tutorialOpen || settingsOpen ||
+        if (pendingBoosterIntroduction == Booster.None || atHome || waitingForEntryHeart || DailyUnlockOpen || AircraftUnlockOpen || AttemptExitOpen || tutorialOpen || settingsOpen ||
             heartShopOpen || purchaseBooster != Booster.None || levelCleared || lost || BoosterIntroductionOpen || SpeedOverlayOpen)
             return;
         boosterIntroduction = pendingBoosterIntroduction;

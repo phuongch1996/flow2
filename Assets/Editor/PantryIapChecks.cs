@@ -17,6 +17,8 @@ public static class PantryIapChecks
     private static readonly Type Iap = typeof(PantryAds).Assembly.GetType("PantryIap", true);
     private static string GoldId => (string)Iap.GetField("Gold1000Id", Members).GetValue(null);
     private static string NoAdsId => (string)Iap.GetField("NoAdsId", Members).GetValue(null);
+    private static string OrbitPassId => (string)Iap.GetField("OrbitPassId", Members).GetValue(null);
+    private static int OrbitPassCredits => (int)Ledger.GetProperty("OrbitPassCredits", Members).GetValue(null);
     private static int assertions;
 
     public static void Run()
@@ -37,6 +39,7 @@ public static class PantryIapChecks
             RejectInvalidOrders();
             RejectOverflow();
             OwnershipAndReset();
+            OrbitPassPurchasesAndReset();
             RejectCorruptLedger();
             host = new GameObject("IAP ad gate checks");
             host.SetActive(false); // Never run Start or connect to an ad/store SDK.
@@ -171,6 +174,30 @@ public static class PantryIapChecks
         }
     }
 
+    private static void OrbitPassPurchasesAndReset()
+    {
+        Reset();
+        var now = DateTime.UtcNow;
+        var season = (string)Invoke(Ledger, null, "OrbitPassSeason", now);
+        var next = (string)Invoke(Ledger, null, "OrbitPassSeason", now.AddMonths(1));
+        var stateKey = (string)Ledger.GetField("OrbitPassStateKey", Members).GetValue(null);
+        Require(!(bool)Invoke(Ledger, null, "ActivateOrbitPass", season), "Premium activated without an order");
+        Require(Grant(OrbitPassId, "first-pass") && OrbitPassCredits == 1, "A pass order did not deliver one credit");
+        Require(!Grant(OrbitPassId, "first-pass") && OrbitPassCredits == 1, "Retry granted a duplicate pass credit");
+        Require((bool)Invoke(Ledger, null, "ActivateOrbitPass", season) && OrbitPassCredits == 0,
+            "The current season did not redeem the pass credit");
+        Require(Grant(OrbitPassId, "second-pass") && !(bool)Invoke(Ledger, null, "ActivateOrbitPass", season) && OrbitPassCredits == 1,
+            "Redeeming Premium twice in one season consumed the next credit");
+        Require(PlayerPrefs.GetInt(GoldKey) == 500 && !Owned, "Pass purchase granted unrelated items");
+        PlayerPrefs.SetString(stateKey, "Paid season progress");
+        Invoke(Ledger, null, "ClearProgress");
+        Require((bool)Invoke(Ledger, null, "OwnsOrbitPass", season) && OrbitPassCredits == 1 &&
+            PlayerPrefs.GetString(stateKey) == "Paid season progress", "Reset erased paid Orbit Pass state");
+        Require(!Grant(OrbitPassId, "first-pass") && OrbitPassCredits == 1, "Reset erased the receipt marker for a paid pass");
+        Require((bool)Invoke(Ledger, null, "ActivateOrbitPass", next) && OrbitPassCredits == 0 &&
+            !(bool)Invoke(Ledger, null, "OwnsOrbitPass", season), "Reserved credit did not activate in the next season");
+    }
+
     private static void AdEntitlementGates(PantryAds ads)
     {
         Reset();
@@ -248,8 +275,11 @@ public static class PantryIapChecks
     private static Product ProductFor(string id)
     {
         var definition = new ProductDefinition(id, id == NoAdsId ? ProductType.NonConsumable : ProductType.Consumable);
+        var metadata = id == OrbitPassId
+            ? new ProductMetadata("$9.99", "Orbit Pass Premium", "Test item", "USD", 9.99m)
+            : new ProductMetadata("$0.99", "Test item", "Test item", "USD", .99m);
         return (Product)Activator.CreateInstance(typeof(Product), Members, null,
-            new object[] { definition, new ProductMetadata("$0.99", "Test item", "Test item", "USD", .99m), true }, null);
+            new object[] { definition, metadata, true }, null);
     }
 
     private static IOrderInfo InfoFor(string transaction)
@@ -268,11 +298,13 @@ public static class PantryIapChecks
         {
             var goldProduct = ProductFor(GoldId);
             var noAdsProduct = ProductFor(NoAdsId);
+            var passProduct = ProductFor(OrbitPassId);
             var gold = new Cart(new CartItem(goldProduct));
             var noAds = new Cart(new CartItem(noAdsProduct));
             var products = (Dictionary<string, Product>)Iap.GetField("products", Members).GetValue(service);
             products.Add(GoldId, goldProduct);
             products.Add(NoAdsId, noAdsProduct);
+            products.Add(OrbitPassId, passProduct);
             var empty = new Orders(Array.Empty<ConfirmedOrder>(), Array.Empty<PendingOrder>(), Array.Empty<DeferredOrder>());
             void BeginGoldCheckout()
             {
@@ -300,11 +332,13 @@ public static class PantryIapChecks
 
             var restored = new Orders(new[] {
                 new ConfirmedOrder(gold, InfoFor("consumed-gold")),
+                new ConfirmedOrder(new Cart(new CartItem(passProduct)), InfoFor("consumed-orbit-pass")),
                 new ConfirmedOrder(noAds, InfoFor("restored-noads")),
             }, Array.Empty<PendingOrder>(), Array.Empty<DeferredOrder>());
             Iap.GetField("restoring", Members).SetValue(service, true);
             Invoke(Iap, service, "OnPurchasesFetched", restored);
             Require(Owned && PlayerPrefs.GetInt(GoldKey) == 500, "Restore lost No Ads or regranted a confirmed consumable");
+            Require(OrbitPassCredits == 0, "Restore regranted a confirmed Orbit Pass");
             Require(!(bool)Iap.GetField("restoring", Members).GetValue(service), "Completed restore remained locked");
             Invoke(Iap, service, "OnEntitlementRevoked", GoldId);
             Require(Owned, "An unrelated revocation removed No Ads ownership");
@@ -313,6 +347,15 @@ public static class PantryIapChecks
             Invoke(Ledger, null, "SetNoAds", true);
             Invoke(Iap, service, "OnPurchasesFetched", empty);
             Require(!Owned, "Complete store reconciliation did not clear an absent No Ads entitlement");
+            Iap.GetField("connected", Members).SetValue(service, true);
+            Iap.GetField("validationReady", Members).SetValue(service, true);
+            Require((string)Invoke(Iap, service, "PriceLabel", OrbitPassId) == "$9.99" &&
+                (bool)Invoke(Iap, service, "CanBuy", OrbitPassId), "Orbit Pass did not expose its store price and purchase option");
+            Require(Grant(OrbitPassId, "purchase-gate") && !(bool)Invoke(Iap, service, "CanBuy", OrbitPassId),
+                "An unused paid pass credit did not block another checkout");
+            var season = (string)Invoke(Ledger, null, "OrbitPassSeason", DateTime.UtcNow);
+            Require((bool)Invoke(Ledger, null, "ActivateOrbitPass", season) && !(bool)Invoke(Iap, service, "CanBuy", OrbitPassId),
+                "An active Premium season did not block a second checkout");
         }
         finally { instance.SetValue(null, null); }
     }
